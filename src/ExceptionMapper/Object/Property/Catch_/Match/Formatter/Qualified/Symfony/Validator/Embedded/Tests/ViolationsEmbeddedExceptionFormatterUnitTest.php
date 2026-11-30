@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Embedded\Tests;
 
+use Composer\InstalledVersions;
 use LogicException;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\ExceptionMapper;
@@ -21,10 +22,9 @@ use Symfony\Component\Validator\Validation;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
-use function array_diff_key;
-use function array_flip;
 use function sprintf;
 use function strtr;
+use function version_compare;
 
 /**
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Embedded\ViolationsEmbeddedExceptionFormatter
@@ -98,12 +98,15 @@ final class ViolationsEmbeddedExceptionFormatterUnitTest extends TestCase
             'This value is too long. It should have {{ limit }} character or less.|This value is too long. It should have {{ limit }} characters or less.',
             $violation->getMessageTemplate(),
         );
-        self::assertSame([
-            '{{ value }}' => '"123"',
-            '{{ limit }}' => '2',
-            '{{ value_length }}' => '3',
-            // older versions have no '{{ max }}' param
-        ], array_diff_key($violation->getParameters(), array_flip(['{{ max }}'])));
+
+        if (version_compare((string)InstalledVersions::getVersion('symfony/validator'), '8.2', '>=')) {
+            self::assertSame([
+                '{{ value }}' => '"123"',
+                '{{ limit }}' => 2,
+                '{{ max }}' => 2,
+                '{{ value_length }}' => 3,
+            ], $violation->getParameters());
+        }
 
         self::assertSame(2, $violation->getPlural());
         self::assertSame($message, $violation->getRoot());
