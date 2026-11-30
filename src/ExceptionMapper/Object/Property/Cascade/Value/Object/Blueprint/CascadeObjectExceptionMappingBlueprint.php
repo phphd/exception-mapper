@@ -29,6 +29,10 @@ final class CascadeObjectExceptionMappingBlueprint implements ExceptionMappingBl
             return null;
         }
 
+        if ($embracingNode->stemsFrom($object)) {
+            return null;
+        }
+
         $objectPrint = $this->printRegistry->getMappingBlueprint($object::class);
 
         /** @noinspection PhpNullSafeOperatorCanBeUsedInspection */

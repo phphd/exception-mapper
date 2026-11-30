@@ -10,9 +10,12 @@ use PhPhD\ExceptionMapper\Object\Property\Path\PropertyPath;
 /** @api */
 interface ExceptionMappingNode extends ExceptionMatcher
 {
-    public function getOwner(): ?self;
+    /** @return iterable<ExceptionMappingNode> */
+    public function getTrace(): iterable;
 
     public function getRootObject(): object;
+
+    public function stemsFrom(object $object): bool;
 
     public function getLeafObject(): object;
 

@@ -1,4 +1,7 @@
 {
     "$schema":"./vendor/phpbench/phpbench/phpbench.schema.json",
-    "runner.bootstrap": "vendor/autoload.php"
+    "runner.bootstrap": "vendor/autoload.php",
+    "runner.php_config": {
+        "xdebug.mode": "off"
+    }
 }
