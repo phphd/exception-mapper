@@ -35,15 +35,22 @@ final class CatchExceptionMappingNode implements ExceptionMappingNode, MatchCond
         return $reciprocal->match($this);
     }
 
-    /** @codeCoverageIgnore - not used */
-    public function getOwner(): ExceptionMappingNode
+    /** @return iterable<ExceptionMappingNode> */
+    public function getTrace(): iterable
     {
-        return $this->property;
+        yield $this;
+
+        yield from $this->property->getTrace();
     }
 
     public function getRootObject(): object
     {
         return $this->property->getRootObject();
+    }
+
+    public function stemsFrom(object $object): bool
+    {
+        return $this->property->stemsFrom($object);
     }
 
     public function getLeafObject(): object

@@ -32,15 +32,22 @@ final class ItemOfIterableExceptionMappingNode implements ExceptionMappingNode
         return false;
     }
 
-    /** @codeCoverageIgnore - not used */
-    public function getOwner(): ExceptionMappingNode
+    /** @return iterable<ExceptionMappingNode> */
+    public function getTrace(): iterable
     {
-        return $this->propertyNode;
+        yield $this;
+
+        yield from $this->propertyNode->getTrace();
     }
 
     public function getRootObject(): object
     {
         return $this->propertyNode->getRootObject();
+    }
+
+    public function stemsFrom(object $object): bool
+    {
+        return $this->propertyNode->stemsFrom($object);
     }
 
     public function getLeafObject(): object
