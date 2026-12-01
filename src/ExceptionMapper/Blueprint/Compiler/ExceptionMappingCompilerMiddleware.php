@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
+
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
+use Reflector;
+
+/**
+ * Wraps every compiler of a graph that {@see ExceptionMappingCompiler::enwrap()} rebuilds.
+ *
+ * @internal
+ */
+interface ExceptionMappingCompilerMiddleware
+{
+    /**
+     * @template TReflector of Reflector
+     * @template TPrint of ExceptionMappingBlueprint
+     *
+     * @param ExceptionMappingCompiler<TReflector,TPrint> $compiler
+     *
+     * @return ExceptionMappingCompiler<TReflector,TPrint>
+     */
+    public function wrap(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler;
+}

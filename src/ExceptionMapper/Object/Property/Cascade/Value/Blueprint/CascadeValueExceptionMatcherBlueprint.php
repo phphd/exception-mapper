@@ -19,7 +19,11 @@ final class CascadeValueExceptionMatcherBlueprint
 
     private readonly CascadeIterableExceptionMatcherIteratorBlueprint $cascadeIterableBlueprint;
 
-    /** @param ObjectExceptionMappingBlueprintRegistry<object> $printRegistry */
+    /**
+     * @api
+     *
+     * @param ObjectExceptionMappingBlueprintRegistry<object> $printRegistry
+     */
     public function __construct(ObjectExceptionMappingBlueprintRegistry $printRegistry)
     {
         $this->cascadeObjectBlueprint = new CascadeObjectExceptionMappingBlueprint($printRegistry);

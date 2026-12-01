@@ -9,7 +9,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Keeps a mapping failure from shadowing the original exception:
+ * Keeps mapping failure from shadowing the original exception:
  * failure is reported, and the caller can rethrow the original exception.
  *
  * @internal

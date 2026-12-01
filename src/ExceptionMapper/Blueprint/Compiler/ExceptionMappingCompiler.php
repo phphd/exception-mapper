@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
-use Psr\Log\LoggerInterface;
 use Reflector;
 
 /**
@@ -19,8 +18,12 @@ use Reflector;
  */
 interface ExceptionMappingCompiler
 {
-    /** @return self<TReflector,TPrint> */
-    public function reportingTo(LoggerInterface $reporter): self;
+    /**
+     * Rebuilds the compiler with its child compilers enwrapped by the middleware.
+     *
+     * @return self<TReflector,TPrint>
+     */
+    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): self;
 
     /**
      * @param TReflector $reflector

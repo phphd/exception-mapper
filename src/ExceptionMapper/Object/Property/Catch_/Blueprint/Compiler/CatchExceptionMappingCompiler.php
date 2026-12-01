@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler;
 
-use Closure;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMappingBlueprint;
@@ -23,7 +23,6 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Regis
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterDoesNotTakeExceptionTypeException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\UnregisteredExceptionMatchFormatterException;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use ReflectionAttribute;
 use ReflectionProperty;
 use Reflector;
@@ -37,6 +36,7 @@ use Webmozart\Assert\Assert;
  */
 final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
 {
+    /** @api */
     public function __construct(
         /** @var MatchConditionCompiler<Throwable> */
         private readonly MatchConditionCompiler $matchConditionCompiler,
@@ -44,25 +44,26 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
         private readonly ContainerInterface $exceptionFormatterRegistry,
         /** @var ContainerInterface<class-string<ExceptionMatchFormatter<Throwable,mixed>>,ExceptionMatchFormatterClassGenericNameUnion> */
         private readonly ContainerInterface $formatterClassGenericNameRegistry,
-        private readonly ?LoggerInterface $errorReporter = null,
     ) {
     }
 
-    public function reportingTo(LoggerInterface $reporter): self
+    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
     {
-        return new self($this->matchConditionCompiler, $this->exceptionFormatterRegistry, $this->formatterClassGenericNameRegistry, $reporter);
+        return $middleware->wrap($this);
     }
 
     /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */
-    public function compile(Reflector $reflector, ?ReflectionProperty $property = null): ?CatchExceptionMappingBlueprint
+    public function compile(Reflector $reflector, ?ReflectionProperty $property = null): CatchExceptionMappingBlueprint
     {
         Assert::notNull($property);
 
-        return $this->except(function (ReflectionProperty $property) use ($reflector): CatchExceptionMappingBlueprint {
+        try {
             $catch = $this->instantiateCatch($reflector);
 
             return $this->doCompile($property, $catch);
-        }, $property);
+        } catch (Throwable $e) {
+            throw new CatchExceptionMappingPrintCompilationFailedException($property, $e);
+        }
     }
 
     /** @param CatchExceptionMappingBlueprint<Throwable> $blueprint */
@@ -70,7 +71,7 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     {
         Assert::notNull($property);
 
-        $this->except(function () use ($blueprint): void {
+        try {
             $conditionPrint = $blueprint->getConditionPrint();
 
             if (!$conditionPrint instanceof CompositeMatchConditionBlueprint) {
@@ -82,7 +83,9 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
             if (0 === $conditionsCount) {
                 throw new LogicException('#[Catch_] condition is compiled to an empty condition, so it matches any exception');
             }
-        }, $property);
+        } catch (Throwable $e) {
+            throw new CatchExceptionMappingPrintCompilationFailedException($property, $e);
+        }
     }
 
     /**
@@ -155,31 +158,6 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
         }
 
         return $formatterId;
-    }
-
-    /**
-     * @template T
-     *
-     * @param Closure(ReflectionProperty):T $closure
-     *
-     * @return ?T
-     */
-    private function except(Closure $closure, ReflectionProperty $property): mixed
-    {
-        try {
-            return $closure($property);
-        } catch (Throwable $exception) {
-            $e = new CatchExceptionMappingPrintCompilationFailedException($property, $exception);
-
-            if (null !== $this->errorReporter) {
-                // One broken #[Catch_] won't spoil the whole match model.
-                $this->errorReporter->error($e->getMessage(), ['exception' => $e]);
-
-                return null;
-            }
-
-            throw $e;
-        }
     }
 
     /** @param class-string<ExceptionMatchFormatter<Throwable,mixed>> $formatterId */

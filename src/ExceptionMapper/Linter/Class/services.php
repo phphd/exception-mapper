@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Linter;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Linter\Class\ClassMappingLinter;
 use PhPhD\ExceptionMapper\Linter\Class\CompilationDefectCollector;
 use PhPhD\ExceptionMapper\Linter\Report\LintReport;
@@ -29,14 +30,8 @@ return static function (ContainerConfigurator $configurator): void {
             inline_service(CompilingObjectExceptionMappingBlueprintRegistry::class)
                 ->arg('$compiler', service(ClassMappingLinter::class.'::$objectCompiler')),
         )->arg('$objectCompiler', service(ClassMappingLinter::class.'::$objectCompiler'))
-        ->arg(
-            '$propertyCompiler',
-            inline_service(ExceptionMappingCompiler::class)
-                ->factory([
-                    service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMappingBlueprint::class.'>'),
-                    'reportingTo',
-                ])->args([service(CompilationDefectCollector::class.'::$compilationLogger')]),
-        )->arg('$compilationDefectCollector', service(CompilationDefectCollector::class))
+        ->arg('$propertyCompiler', service(ClassMappingLinter::class.'::$propertyCompiler'))
+        ->arg('$compilationDefectCollector', service(CompilationDefectCollector::class))
         ->tag(MappingLinter::class, ['id' => 'class-string'])
     ;
 
@@ -44,8 +39,22 @@ return static function (ContainerConfigurator $configurator): void {
         ->set(ClassMappingLinter::class.'::$objectCompiler', ExceptionMappingCompiler::class)
         ->factory([
             service(ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMappingBlueprint::class.'>'),
-            'reportingTo',
-        ])->args([service(CompilationDefectCollector::class.'::$compilationLogger')])
+            'enwrap',
+        ])->args([
+            inline_service(FaultTolerantExceptionMappingCompilerMiddleware::class)
+                ->args([service(CompilationDefectCollector::class.'::$compilationLogger')]),
+        ])
+    ;
+
+    $services // Lint-mode property compiler
+        ->set(ClassMappingLinter::class.'::$propertyCompiler', ExceptionMappingCompiler::class)
+        ->factory([
+            service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMappingBlueprint::class.'>'),
+            'enwrap',
+        ])->args([
+            inline_service(FaultTolerantExceptionMappingCompilerMiddleware::class)
+                ->args([service(CompilationDefectCollector::class.'::$compilationLogger')]),
+        ])
     ;
 
     $services
@@ -53,6 +62,6 @@ return static function (ContainerConfigurator $configurator): void {
         ->arg('$compilationLogger', service(CompilationDefectCollector::class.'::$compilationLogger'))
     ;
 
-    // Linter's own logger to collect compilation exceptions
+    // Linter's own logger to collect compilation errors
     $services->set(CompilationDefectCollector::class.'::$compilationLogger', SpyLogger::class);
 };

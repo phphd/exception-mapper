@@ -40,7 +40,7 @@ final class FaultTolerantExceptionMapperUnitTest extends TestCase
 
     public function testMapperFailurePropagatesUpTheStackWhenErrorReporterIsNotConfigured(): void
     {
-        $mapperFailure = new LogicException('The match condition has failed.');
+        $mapperFailure = new LogicException('Mapper failed.');
         $this->mapperThrows($mapperFailure);
 
         $mapper = new FaultTolerantExceptionMapper($this->decoratedMapper, errorReporter: null);
@@ -52,7 +52,7 @@ final class FaultTolerantExceptionMapperUnitTest extends TestCase
 
     public function testMapperFailureIsReportedAndNullIsReturnedWhenErrorReporterIsConfigured(): void
     {
-        $mapperFailure = new LogicException('The match condition has failed.');
+        $mapperFailure = new LogicException('Mapper failed.');
         $this->mapperThrows($mapperFailure);
 
         $null = $this->mapper->map($exception = new RuntimeException(), new stdClass());

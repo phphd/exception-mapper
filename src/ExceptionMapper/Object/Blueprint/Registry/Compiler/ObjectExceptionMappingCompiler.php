@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler;
 
-use Closure;
 use Generator;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMappingBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException;
@@ -16,7 +16,6 @@ use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExcep
 use PhPhD\ExceptionMapper\Object\Try_;
 use PhPhD\ExceptionMapper\Util\Iterator\IsEmptyIterable;
 use PhPhD\ExceptionMapper\Util\Iterator\MemoizingIteratorAggregate;
-use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionProperty;
 use Reflector;
@@ -31,10 +30,9 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
 {
     public function __construct(
         /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMappingBlueprint> */
-        private readonly ExceptionMappingCompiler $propertyCompiler,
+        public readonly ExceptionMappingCompiler $propertyCompiler,
         /** @var ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMappingBlueprint> */
-        private readonly ExceptionMappingCompiler $cascadePropertyCompiler,
-        private readonly ?LoggerInterface $errorReporter = null,
+        public readonly ExceptionMappingCompiler $cascadePropertyCompiler,
     ) {
     }
 
@@ -44,37 +42,42 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
         return [] !== $reflectionClass->getAttributes(Try_::class);
     }
 
-    public function reportingTo(LoggerInterface $reporter): self
+    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
     {
-        return new self(
-            $this->propertyCompiler->reportingTo($reporter),
-            $this->cascadePropertyCompiler->reportingTo($reporter),
-            $reporter,
-        );
+        return $middleware->wrap(new self(
+            $this->propertyCompiler->enwrap($middleware),
+            $this->cascadePropertyCompiler->enwrap($middleware),
+        ));
     }
 
     /** @param ReflectionClass<object> $reflector */
     public function compile(Reflector $reflector): ?ObjectExceptionMappingBlueprint
     {
-        return $this->except($this->doCompile(...), $reflector);
+        try {
+            return $this->doCompile($reflector);
+        } catch (Throwable $e) {
+            throw new ObjectExceptionMappingPrintCompilationFailedException($reflector, $e);
+        }
     }
 
     /** @param ObjectExceptionMappingBlueprint<object> $blueprint */
     public function forceFullCompilation(ExceptionMappingBlueprint $blueprint): void
     {
-        $this->except(
-            function () use ($blueprint): void {
-                foreach ($blueprint->catchPropertyPrints as $propertyPrint) {
-                    $this->propertyCompiler->forceFullCompilation($propertyPrint);
-                }
+        try {
+            foreach ($blueprint->catchPropertyPrints as $propertyPrint) {
+                $this->propertyCompiler->forceFullCompilation($propertyPrint);
+            }
+        } catch (Throwable $e) {
+            throw new ObjectExceptionMappingPrintCompilationFailedException(new ReflectionClass($blueprint->className), $e);
+        }
 
-                // Iterating compiles every cascade print, so that broken ones get reported
-                foreach ($blueprint->cascadePropertyPrints as $cascadePrint) {
-                    $this->cascadePropertyCompiler->forceFullCompilation($cascadePrint);
-                }
-            },
-            new ReflectionClass($blueprint->className),
-        );
+        try {
+            foreach ($blueprint->cascadePropertyPrints as $cascadePrint) {
+                $this->cascadePropertyCompiler->forceFullCompilation($cascadePrint);
+            }
+        } catch (Throwable $e) {
+            throw new ObjectExceptionMappingPrintCompilationFailedException(new ReflectionClass($blueprint->className), $e);
+        }
     }
 
     /**
@@ -131,32 +134,6 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
             if (null !== $cascadePropertyPrint = $this->cascadePropertyCompiler->compile($reflectionProperty)) {
                 yield $cascadePropertyPrint;
             }
-        }
-    }
-
-    /**
-     * @template T
-     *
-     * @param Closure(ReflectionClass<object>):T $closure
-     * @param ReflectionClass<object> $class
-     *
-     * @return ?T
-     */
-    private function except(Closure $closure, ReflectionClass $class): mixed
-    {
-        try {
-            return $closure($class);
-        } catch (Throwable $exception) {
-            $e = new ObjectExceptionMappingPrintCompilationFailedException($class, $exception);
-
-            if (null !== $this->errorReporter) {
-                // One broken class mapping won't spoil the whole situation.
-                $this->errorReporter->error($e->getMessage(), ['exception' => $e]);
-
-                return null;
-            }
-
-            throw $e;
         }
     }
 }
