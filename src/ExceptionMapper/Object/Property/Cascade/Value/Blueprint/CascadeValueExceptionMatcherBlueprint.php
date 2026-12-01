@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint;
 
-use ArrayIterator;
-use Iterator;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBlueprintRegistry;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint\CascadeIterableExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Object\Blueprint\CascadeObjectExceptionMatcherBlueprint;
 
-/** @internal */
-final class CascadeValueExceptionMatcherBlueprint
+/**
+ * @internal
+ *
+ * @implements ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher>
+ */
+final class CascadeValueExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
 {
     private readonly CascadeObjectExceptionMatcherBlueprint $cascadeObjectBlueprint;
 
@@ -30,17 +33,9 @@ final class CascadeValueExceptionMatcherBlueprint
         $this->cascadeIterableBlueprint = new CascadeIterableExceptionMatcherBlueprint($this);
     }
 
-    /** @return ?Iterator<int,ExceptionMatcher> */
-    public function bind(ExceptionMatcherNode $embracingNode): ?Iterator
+    public function bind(ExceptionMatcherNode $embracingNode): ?ExceptionMatcher
     {
-        if (null !== $objectNode = $this->cascadeObjectBlueprint->bind($embracingNode)) {
-            return new ArrayIterator([$objectNode]);
-        }
-
-        if (null !== $itemsMatcherIterator = $this->cascadeIterableBlueprint->bind($embracingNode)) {
-            return $itemsMatcherIterator->getIterator();
-        }
-
-        return null;
+        return $this->cascadeObjectBlueprint->bind($embracingNode)
+            ?? $this->cascadeIterableBlueprint->bind($embracingNode);
     }
 }
