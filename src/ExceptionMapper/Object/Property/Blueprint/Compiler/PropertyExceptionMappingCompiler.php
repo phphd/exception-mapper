@@ -7,11 +7,11 @@ namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler;
 use Generator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
-use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Util\Iterator\IsEmptyIterable;
 use PhPhD\ExceptionMapper\Util\Iterator\MemoizingIteratorAggregate;
 use ReflectionAttribute;
@@ -22,12 +22,12 @@ use Throwable;
 /**
  * @internal
  *
- * @implements ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMappingBlueprint>
+ * @implements ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>
  */
 final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
 {
     public function __construct(
-        /** @var ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMappingBlueprint<Throwable>> */
+        /** @var ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>> */
         public readonly ExceptionMappingCompiler $catchCompiler,
     ) {
     }
@@ -38,7 +38,7 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /** @param ReflectionProperty $reflector */
-    public function compile(Reflector $reflector): ?PropertyExceptionMappingBlueprint
+    public function compile(Reflector $reflector): ?PropertyExceptionMatcherBlueprint
     {
         try {
             return $this->doCompile($reflector);
@@ -47,8 +47,8 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
         }
     }
 
-    /** @param PropertyExceptionMappingBlueprint $blueprint */
-    public function forceFullCompilation(ExceptionMappingBlueprint $blueprint): void
+    /** @param PropertyExceptionMatcherBlueprint $blueprint */
+    public function forceFullCompilation(ExceptionMatcherBlueprint $blueprint): void
     {
         try {
             /** @psalm-suppress TooManyArguments */
@@ -60,11 +60,11 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
         }
     }
 
-    private function doCompile(ReflectionProperty $property): ?PropertyExceptionMappingBlueprint
+    private function doCompile(ReflectionProperty $property): ?PropertyExceptionMatcherBlueprint
     {
         $catchPrints = new MemoizingIteratorAggregate($this->compileCatchPrints($property));
 
-        $propertyPrint = new PropertyExceptionMappingBlueprint($property, $catchPrints);
+        $propertyPrint = new PropertyExceptionMatcherBlueprint($property, $catchPrints);
 
         if ((new IsEmptyIterable($propertyPrint->catchPrints))()) {
             return null;
@@ -76,7 +76,7 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
     /**
      * @psalm-suppress UnnecessaryVarAnnotation
      *
-     * @return Generator<int,CatchExceptionMappingBlueprint<Throwable>>
+     * @return Generator<int,CatchExceptionMatcherBlueprint<Throwable>>
      */
     private function compileCatchPrints(ReflectionProperty $property): Generator
     {

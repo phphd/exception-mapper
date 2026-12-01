@@ -7,9 +7,9 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Exception\CatchAttributeInstantiationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Exception\CatchExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionBlueprint;
@@ -32,7 +32,7 @@ use Webmozart\Assert\Assert;
 /**
  * @internal
  *
- * @implements ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMappingBlueprint<Throwable>>
+ * @implements ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>
  */
 final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
 {
@@ -53,7 +53,7 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */
-    public function compile(Reflector $reflector, ?ReflectionProperty $property = null): CatchExceptionMappingBlueprint
+    public function compile(Reflector $reflector, ?ReflectionProperty $property = null): CatchExceptionMatcherBlueprint
     {
         Assert::notNull($property);
 
@@ -66,8 +66,8 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
         }
     }
 
-    /** @param CatchExceptionMappingBlueprint<Throwable> $blueprint */
-    public function forceFullCompilation(ExceptionMappingBlueprint $blueprint, ?ReflectionProperty $property = null): void
+    /** @param CatchExceptionMatcherBlueprint<Throwable> $blueprint */
+    public function forceFullCompilation(ExceptionMatcherBlueprint $blueprint, ?ReflectionProperty $property = null): void
     {
         Assert::notNull($property);
 
@@ -105,11 +105,11 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     /**
      * @param Catch_<Throwable,Throwable> $catch
      *
-     * @return CatchExceptionMappingBlueprint<Throwable>
+     * @return CatchExceptionMatcherBlueprint<Throwable>
      */
-    private function doCompile(ReflectionProperty $property, Catch_ $catch): CatchExceptionMappingBlueprint
+    private function doCompile(ReflectionProperty $property, Catch_ $catch): CatchExceptionMatcherBlueprint
     {
-        return new CatchExceptionMappingBlueprint(
+        return new CatchExceptionMatcherBlueprint(
             $this->compileMatchConditionPrint($property, $catch),
             $this->compileExceptionMatchFormatter($catch),
             $catch->getMessage(),

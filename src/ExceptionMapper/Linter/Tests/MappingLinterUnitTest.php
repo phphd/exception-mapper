@@ -42,15 +42,15 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
  * @covers \PhPhD\ExceptionMapper\Linter\Report\Class\ClassReport
  * @covers \PhPhD\ExceptionMapper\Linter\Report\Defect\MappingDefect
  * @covers \PhPhD\ExceptionMapper\Linter\Report\Defect\Location\DefectLocation
- * @covers \PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMappingBlueprint
+ * @covers \PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint
  * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException
- * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMappingBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMappingBlueprint
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\CascadePropertyExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMappingBlueprint
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\CatchExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Exception\CatchAttributeInstantiationFailedException
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Exception\CatchExceptionMappingPrintCompilationFailedException

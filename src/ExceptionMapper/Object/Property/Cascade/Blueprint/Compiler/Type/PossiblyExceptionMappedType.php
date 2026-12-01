@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\Type;
 
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint\CascadeIterableExceptionMatcherIteratorBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Object\Blueprint\CascadeObjectExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint\CascadeIterableExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Object\Blueprint\CascadeObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Type\Specification\AnyType;
 use PhPhD\ExceptionMapper\Object\Property\Type\Specification\MixedType;
 use PhPhD\ExceptionMapper\Object\Property\Type\Specification\TypeSpecification;
@@ -21,11 +21,11 @@ final class PossiblyExceptionMappedType implements TypeSpecification
     /** @codeCoverageIgnore - not used */
     public function __invoke(mixed $value): bool
     {
-        if (CascadeIterableExceptionMatcherIteratorBlueprint::isIterable()($value)) {
+        if (CascadeIterableExceptionMatcherBlueprint::isIterable()($value)) {
             return true;
         }
 
-        if (CascadeObjectExceptionMappingBlueprint::isObject()($value)) {
+        if (CascadeObjectExceptionMatcherBlueprint::isObject()($value)) {
             return ObjectExceptionMappingCompiler::isMappedClass(new ReflectionClass($value::class));
         }
 
@@ -70,8 +70,8 @@ final class PossiblyExceptionMappedType implements TypeSpecification
 
         /** @phpstan-var AnyType */
         return $mixedTypesSpecification ??= new AnyType([
-            CascadeObjectExceptionMappingBlueprint::isObject(),
-            CascadeIterableExceptionMatcherIteratorBlueprint::isIterable(),
+            CascadeObjectExceptionMatcherBlueprint::isObject(),
+            CascadeIterableExceptionMatcherBlueprint::isIterable(),
             new MixedType(),
         ]);
     }

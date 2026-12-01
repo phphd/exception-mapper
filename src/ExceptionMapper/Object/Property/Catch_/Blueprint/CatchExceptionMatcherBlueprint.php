@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint;
 
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionBlueprint;
@@ -17,9 +17,9 @@ use Throwable;
  *
  * @template TException of Throwable
  *
- * @implements ExceptionMappingBlueprint<PropertyExceptionMatcherNode,CatchExceptionMatcherNode<TException>>
+ * @implements ExceptionMatcherBlueprint<PropertyExceptionMatcherNode,CatchExceptionMatcherNode<TException>>
  */
-final class CatchExceptionMappingBlueprint implements ExceptionMappingBlueprint
+final class CatchExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
 {
     public function __construct(
         /** @var MatchConditionBlueprint<TException> */

@@ -8,11 +8,11 @@ use Generator;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
-use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException;
-use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMappingBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Try_;
 use PhPhD\ExceptionMapper\Util\Iterator\IsEmptyIterable;
 use PhPhD\ExceptionMapper\Util\Iterator\MemoizingIteratorAggregate;
@@ -24,14 +24,14 @@ use Throwable;
 /**
  * @internal
  *
- * @implements ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMappingBlueprint<object>>
+ * @implements ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>
  */
 final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
 {
     public function __construct(
-        /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMappingBlueprint> */
+        /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint> */
         public readonly ExceptionMappingCompiler $propertyCompiler,
-        /** @var ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMappingBlueprint> */
+        /** @var ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint> */
         public readonly ExceptionMappingCompiler $cascadePropertyCompiler,
     ) {
     }
@@ -51,7 +51,7 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /** @param ReflectionClass<object> $reflector */
-    public function compile(Reflector $reflector): ?ObjectExceptionMappingBlueprint
+    public function compile(Reflector $reflector): ?ObjectExceptionMatcherBlueprint
     {
         try {
             return $this->doCompile($reflector);
@@ -60,8 +60,8 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
         }
     }
 
-    /** @param ObjectExceptionMappingBlueprint<object> $blueprint */
-    public function forceFullCompilation(ExceptionMappingBlueprint $blueprint): void
+    /** @param ObjectExceptionMatcherBlueprint<object> $blueprint */
+    public function forceFullCompilation(ExceptionMatcherBlueprint $blueprint): void
     {
         try {
             foreach ($blueprint->catchPropertyPrints as $propertyPrint) {
@@ -83,9 +83,9 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     /**
      * @param ReflectionClass<object> $reflectionClass
      *
-     * @return ?ObjectExceptionMappingBlueprint<object>
+     * @return ?ObjectExceptionMatcherBlueprint<object>
      */
-    private function doCompile(ReflectionClass $reflectionClass): ?ObjectExceptionMappingBlueprint
+    private function doCompile(ReflectionClass $reflectionClass): ?ObjectExceptionMatcherBlueprint
     {
         if (!self::isMappedClass($reflectionClass)) {
             return null;
@@ -95,7 +95,7 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
             throw new LogicException('#[Try_] on an abstract class has no effect: the attribute is not inherited by the subclasses.');
         }
 
-        $objectPrint = new ObjectExceptionMappingBlueprint(
+        $objectPrint = new ObjectExceptionMatcherBlueprint(
             $reflectionClass->getName(),
             new MemoizingIteratorAggregate($this->compilePropertyPrints($reflectionClass)),
             new MemoizingIteratorAggregate($this->compileCascadePropertyPrints($reflectionClass)),
@@ -112,7 +112,7 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     /**
      * @param ReflectionClass<object> $reflectionClass
      *
-     * @return Generator<int,PropertyExceptionMappingBlueprint>
+     * @return Generator<int,PropertyExceptionMatcherBlueprint>
      */
     private function compilePropertyPrints(ReflectionClass $reflectionClass): Generator
     {
@@ -126,7 +126,7 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     /**
      * @param ReflectionClass<object> $reflectionClass
      *
-     * @return Generator<int,CascadePropertyExceptionMappingBlueprint>
+     * @return Generator<int,CascadePropertyExceptionMatcherBlueprint>
      */
     private function compileCascadePropertyPrints(ReflectionClass $reflectionClass): Generator
     {

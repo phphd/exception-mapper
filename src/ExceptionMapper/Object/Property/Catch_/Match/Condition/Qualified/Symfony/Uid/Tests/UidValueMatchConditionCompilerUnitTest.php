@@ -7,12 +7,12 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified
 use InvalidArgumentException;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\Tests\Trait\AssertPropertyCompilationFailedOn;
-use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Uid\Tests\Stub\CancelOrderCommand;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Uid\UidValueMatchConditionCompiler;
 use PhPhD\ExceptionMapper\Tests\Trait\CatchException;
@@ -39,7 +39,7 @@ final class UidValueMatchConditionCompilerUnitTest extends TestCase
     use CatchException;
     use AssertPropertyCompilationFailedOn;
 
-    /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMappingBlueprint> */
+    /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint> */
     private ExceptionMappingCompiler $compiler;
 
     protected function setUp(): void
@@ -55,12 +55,12 @@ final class UidValueMatchConditionCompilerUnitTest extends TestCase
             'kernel.build_dir' => __DIR__.'/var',
         ]);
 
-        $container->addCompilerPass(new PublicServiceCompilerPass(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMappingBlueprint::class.'>'));
+        $container->addCompilerPass(new PublicServiceCompilerPass(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'));
 
         $container->compile();
 
-        /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMappingBlueprint> $compiler */
-        $compiler = $container->get(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMappingBlueprint::class.'>');
+        /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint> $compiler */
+        $compiler = $container->get(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>');
         $this->compiler = $compiler;
     }
 
@@ -72,7 +72,7 @@ final class UidValueMatchConditionCompilerUnitTest extends TestCase
         $this->expectExceptionMessage(UidValueMatchConditionCompiler::EXCEPTION_TYPE_GUARANTEE_MESSAGE);
 
         $compilationException = self::catchException(
-            fn(): ?ExceptionMappingBlueprint => $this->compiler->compile($property),
+            fn(): ?ExceptionMatcherBlueprint => $this->compiler->compile($property),
             PropertyExceptionMappingPrintCompilationFailedException::class,
         );
 
@@ -89,7 +89,7 @@ final class UidValueMatchConditionCompilerUnitTest extends TestCase
         $this->expectExceptionMessage(sprintf(UidValueMatchConditionCompiler::PROPERTY_TYPE_GUARANTEE_MESSAGE, 'int'));
 
         $compilationException = self::catchException(
-            fn(): ?ExceptionMappingBlueprint => $this->compiler->compile($property),
+            fn(): ?ExceptionMatcherBlueprint => $this->compiler->compile($property),
             PropertyExceptionMappingPrintCompilationFailedException::class,
         );
 
@@ -104,6 +104,6 @@ final class UidValueMatchConditionCompilerUnitTest extends TestCase
 
         $blueprint = $this->compiler->compile($property);
 
-        self::assertInstanceOf(PropertyExceptionMappingBlueprint::class, $blueprint);
+        self::assertInstanceOf(PropertyExceptionMatcherBlueprint::class, $blueprint);
     }
 }

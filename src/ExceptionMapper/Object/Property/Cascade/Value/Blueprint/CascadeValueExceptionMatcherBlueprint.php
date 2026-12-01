@@ -8,26 +8,26 @@ use ArrayIterator;
 use Iterator;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
-use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMappingBlueprintRegistry;
-use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint\CascadeIterableExceptionMatcherIteratorBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Object\Blueprint\CascadeObjectExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBlueprintRegistry;
+use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint\CascadeIterableExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Object\Blueprint\CascadeObjectExceptionMatcherBlueprint;
 
 /** @internal */
 final class CascadeValueExceptionMatcherBlueprint
 {
-    private readonly CascadeObjectExceptionMappingBlueprint $cascadeObjectBlueprint;
+    private readonly CascadeObjectExceptionMatcherBlueprint $cascadeObjectBlueprint;
 
-    private readonly CascadeIterableExceptionMatcherIteratorBlueprint $cascadeIterableBlueprint;
+    private readonly CascadeIterableExceptionMatcherBlueprint $cascadeIterableBlueprint;
 
     /**
      * @api
      *
-     * @param ObjectExceptionMappingBlueprintRegistry<object> $printRegistry
+     * @param ObjectExceptionMatcherBlueprintRegistry<object> $printRegistry
      */
-    public function __construct(ObjectExceptionMappingBlueprintRegistry $printRegistry)
+    public function __construct(ObjectExceptionMatcherBlueprintRegistry $printRegistry)
     {
-        $this->cascadeObjectBlueprint = new CascadeObjectExceptionMappingBlueprint($printRegistry);
-        $this->cascadeIterableBlueprint = new CascadeIterableExceptionMatcherIteratorBlueprint($this);
+        $this->cascadeObjectBlueprint = new CascadeObjectExceptionMatcherBlueprint($printRegistry);
+        $this->cascadeIterableBlueprint = new CascadeIterableExceptionMatcherBlueprint($this);
     }
 
     /** @return ?Iterator<int,ExceptionMatcher> */

@@ -13,7 +13,7 @@ use PhPhD\ExceptionMapper\ExceptionMatcherNode;
  *
  * @template-covariant TResultingNode of ExceptionMatcherNode
  */
-interface ExceptionMappingBlueprint
+interface ExceptionMatcherBlueprint
 {
     /**
      * @param TEmbracingNode $embracingNode

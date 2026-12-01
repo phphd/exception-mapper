@@ -6,7 +6,7 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Psr\Log\LoggerInterface;
 use Reflector;
 
@@ -21,7 +21,7 @@ final class FaultTolerantExceptionMappingCompilerMiddleware implements Exception
 
     /**
      * @template TReflector of Reflector
-     * @template TPrint of ExceptionMappingBlueprint
+     * @template TPrint of ExceptionMatcherBlueprint
      *
      * @param ExceptionMappingCompiler<TReflector,TPrint> $compiler
      *

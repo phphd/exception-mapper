@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Blueprint;
 
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Blueprint\Matcher\LateBindingExceptionMatcherIteratorAggregate;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\ObjectExceptionMatcherNode;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\PropertyExceptionMatcherNode;
 use ReflectionProperty;
 use Throwable;
@@ -16,13 +16,13 @@ use Throwable;
 /**
  * @internal
  *
- * @implements ExceptionMappingBlueprint<ObjectExceptionMatcherNode,PropertyExceptionMatcherNode>
+ * @implements ExceptionMatcherBlueprint<ObjectExceptionMatcherNode,PropertyExceptionMatcherNode>
  */
-final class PropertyExceptionMappingBlueprint implements ExceptionMappingBlueprint
+final class PropertyExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
 {
     public function __construct(
         public readonly ReflectionProperty $property,
-        /** @var iterable<CatchExceptionMappingBlueprint<Throwable>> */
+        /** @var iterable<CatchExceptionMatcherBlueprint<Throwable>> */
         public readonly iterable $catchPrints,
     ) {
     }

@@ -11,10 +11,10 @@ use PhPhD\ExceptionMapper\Linter\Report\Class\ClassReport;
 use PhPhD\ExceptionMapper\Linter\Report\Defect\Location\DefectLocation;
 use PhPhD\ExceptionMapper\Linter\Report\Defect\MappingDefect;
 use PhPhD\ExceptionMapper\Linter\Report\LintReport;
-use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMappingBlueprintRegistry;
-use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBlueprintRegistry;
+use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use ReflectionClass;
 use ReflectionProperty;
@@ -31,11 +31,11 @@ final class ClassMappingLinter implements MappingLinter
 {
     /** @api */
     public function __construct(
-        /** @var ObjectExceptionMappingBlueprintRegistry<object> */
-        private readonly ObjectExceptionMappingBlueprintRegistry $printRegistry,
-        /** @var ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMappingBlueprint<object>> */
+        /** @var ObjectExceptionMatcherBlueprintRegistry<object> */
+        private readonly ObjectExceptionMatcherBlueprintRegistry $printRegistry,
+        /** @var ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>> */
         private readonly ExceptionMappingCompiler $objectCompiler,
-        /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMappingBlueprint> */
+        /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint> */
         private readonly ExceptionMappingCompiler $propertyCompiler,
         private readonly CompilationDefectCollector $compilationDefectCollector,
     ) {
@@ -105,7 +105,7 @@ final class ClassMappingLinter implements MappingLinter
      */
     private function lintClassBlueprint(ReflectionClass $reflectionClass): iterable
     {
-        if (null !== $print = $this->printRegistry->getMappingBlueprint($reflectionClass->getName())) {
+        if (null !== $print = $this->printRegistry->getMatcherBlueprint($reflectionClass->getName())) {
             $this->objectCompiler->forceFullCompilation($print);
 
             return yield from $this->compilationDefectCollector->flushDefects();

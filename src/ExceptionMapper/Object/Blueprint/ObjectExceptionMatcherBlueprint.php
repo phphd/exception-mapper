@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Blueprint;
 
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Blueprint\Matcher\LateBindingExceptionMatcherIteratorAggregate;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\ObjectExceptionMatcherNode;
-use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMappingBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
 use Webmozart\Assert\Assert;
 
 /**
@@ -17,16 +17,16 @@ use Webmozart\Assert\Assert;
  *
  * @template T of object
  *
- * @implements ExceptionMappingBlueprint<ExceptionMatcherNode,ObjectExceptionMatcherNode>
+ * @implements ExceptionMatcherBlueprint<ExceptionMatcherNode,ObjectExceptionMatcherNode>
  */
-final class ObjectExceptionMappingBlueprint implements ExceptionMappingBlueprint
+final class ObjectExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
 {
     public function __construct(
         /** @var class-string<T> */
         public readonly string $className,
-        /** @var iterable<PropertyExceptionMappingBlueprint> */
+        /** @var iterable<PropertyExceptionMatcherBlueprint> */
         public readonly iterable $catchPropertyPrints,
-        /** @var iterable<CascadePropertyExceptionMappingBlueprint> */
+        /** @var iterable<CascadePropertyExceptionMatcherBlueprint> */
         public readonly iterable $cascadePropertyPrints,
     ) {
     }

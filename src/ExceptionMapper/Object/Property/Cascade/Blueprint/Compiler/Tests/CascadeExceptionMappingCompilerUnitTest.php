@@ -7,7 +7,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\Tests
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
-use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\Tests\Stub\Category\Subcategory;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\Tests\Stub\Order\PlaceOrderCommand;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\Tests\Stub\Order\Shipping\ShippingAddress;
@@ -34,7 +34,7 @@ final class CascadeExceptionMappingCompilerUnitTest extends TestCase
         Subcategory::class,
     ];
 
-    /** @var ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMappingBlueprint> */
+    /** @var ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint> */
     private ExceptionMappingCompiler $compiler;
 
     protected function setUp(): void
@@ -46,12 +46,12 @@ final class CascadeExceptionMappingCompilerUnitTest extends TestCase
             'kernel.build_dir' => __DIR__.'/var',
         ]);
 
-        $container->addCompilerPass(new PublicServiceCompilerPass(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMappingBlueprint::class.'>'));
+        $container->addCompilerPass(new PublicServiceCompilerPass(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMatcherBlueprint::class.'>'));
 
         $container->compile();
 
-        /** @var ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMappingBlueprint> $compiler */
-        $compiler = $container->get(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMappingBlueprint::class.'>');
+        /** @var ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint> $compiler */
+        $compiler = $container->get(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMatcherBlueprint::class.'>');
         $this->compiler = $compiler;
     }
 
@@ -147,7 +147,7 @@ final class CascadeExceptionMappingCompilerUnitTest extends TestCase
         $blueprint = $this->compiler->compile($property);
 
         self::assertInstanceOf(
-            CascadePropertyExceptionMappingBlueprint::class,
+            CascadePropertyExceptionMatcherBlueprint::class,
             $blueprint,
             ProbeSet::referenceOf($property).' must be included in the blueprint.',
         );

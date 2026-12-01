@@ -6,7 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint;
 
 use AppendIterator;
 use Iterator;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use PhPhD\ExceptionMapper\Object\ObjectExceptionMatcherNode;
@@ -17,9 +17,9 @@ use ReflectionProperty;
 /**
  * @internal
  *
- * @implements ExceptionMappingBlueprint<ObjectExceptionMatcherNode,PropertyExceptionMatcherNode>
+ * @implements ExceptionMatcherBlueprint<ObjectExceptionMatcherNode,PropertyExceptionMatcherNode>
  */
-final class CascadePropertyExceptionMappingBlueprint implements ExceptionMappingBlueprint
+final class CascadePropertyExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
 {
     public function __construct(
         public readonly ReflectionProperty $property,

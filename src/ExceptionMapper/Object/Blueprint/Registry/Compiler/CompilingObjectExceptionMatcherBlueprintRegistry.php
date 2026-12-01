@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMappingBlueprint;
-use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMappingBlueprintRegistry;
+use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBlueprintRegistry;
 use ReflectionClass;
 use ReflectionException;
 
@@ -15,13 +15,13 @@ use ReflectionException;
  *
  * @template T of object
  *
- * @implements ObjectExceptionMappingBlueprintRegistry<T>
+ * @implements ObjectExceptionMatcherBlueprintRegistry<T>
  */
-final class CompilingObjectExceptionMappingBlueprintRegistry implements ObjectExceptionMappingBlueprintRegistry
+final class CompilingObjectExceptionMatcherBlueprintRegistry implements ObjectExceptionMatcherBlueprintRegistry
 {
     /** @api */
     public function __construct(
-        /** @var ExceptionMappingCompiler<ReflectionClass<T>,ObjectExceptionMappingBlueprint<T>> */
+        /** @var ExceptionMappingCompiler<ReflectionClass<T>,ObjectExceptionMatcherBlueprint<T>> */
         private readonly ExceptionMappingCompiler $compiler,
     ) {
     }
@@ -31,9 +31,9 @@ final class CompilingObjectExceptionMappingBlueprintRegistry implements ObjectEx
      *
      * @throws ReflectionException
      *
-     * @return ?ObjectExceptionMappingBlueprint<T>
+     * @return ?ObjectExceptionMatcherBlueprint<T>
      */
-    public function getMappingBlueprint(string $className): ?ObjectExceptionMappingBlueprint
+    public function getMatcherBlueprint(string $className): ?ObjectExceptionMatcherBlueprint
     {
         return $this->compiler->compile(new ReflectionClass($className));
     }
