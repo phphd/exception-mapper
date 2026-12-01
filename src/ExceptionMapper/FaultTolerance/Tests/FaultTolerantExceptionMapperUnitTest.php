@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\FaultTolerant\Tests;
+namespace PhPhD\ExceptionMapper\FaultTolerance\Tests;
 
 use LogicException;
 use PhPhD\ExceptionMapper\ExceptionMapper;
-use PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapper;
+use PhPhD\ExceptionMapper\FaultTolerance\FaultTolerantExceptionMapper;
 use PhPhD\ExceptionMapper\Util\Log\SpyLogger;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -15,7 +15,7 @@ use RuntimeException;
 use stdClass;
 
 /**
- * @covers \PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapper
+ * @covers \PhPhD\ExceptionMapper\FaultTolerance\FaultTolerantExceptionMapper
  *
  * @internal
  */
@@ -38,7 +38,7 @@ final class FaultTolerantExceptionMapperUnitTest extends TestCase
         $this->mapper = new FaultTolerantExceptionMapper($this->decoratedMapper, $this->errorReporter);
     }
 
-    public function testMapperFailureIsPropagatedUpWhenErrorReporterIsNotAvailable(): void
+    public function testMapperFailurePropagatesUpTheStackWhenErrorReporterIsNotConfigured(): void
     {
         $mapperFailure = new LogicException('The match condition has failed.');
         $this->mapperThrows($mapperFailure);
@@ -50,7 +50,7 @@ final class FaultTolerantExceptionMapperUnitTest extends TestCase
         $mapper->map(new RuntimeException(), new stdClass());
     }
 
-    public function testMappingFailureIsReportedAndNullIsReturned(): void
+    public function testMapperFailureIsReportedAndNullIsReturnedWhenErrorReporterIsConfigured(): void
     {
         $mapperFailure = new LogicException('The match condition has failed.');
         $this->mapperThrows($mapperFailure);
@@ -69,7 +69,7 @@ final class FaultTolerantExceptionMapperUnitTest extends TestCase
         ]], $this->errorReporter->flush());
     }
 
-    public function testMappingResultIsReturnedThrough(): void
+    public function testMappingResultIsReturned(): void
     {
         $this->mapperReturns($mapperResult = 'result');
 

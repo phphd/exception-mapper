@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\FaultTolerant;
+namespace PhPhD\ExceptionMapper\FaultTolerance;
 
 use PhPhD\ExceptionMapper\ExceptionMapper;
 use Psr\Log\LoggerInterface;
@@ -10,7 +10,7 @@ use Throwable;
 
 /**
  * Keeps a mapping failure from shadowing the original exception:
- * the failure is reported, and the caller can rethrow it.
+ * failure is reported, and the caller can rethrow the original exception.
  *
  * @internal
  *
