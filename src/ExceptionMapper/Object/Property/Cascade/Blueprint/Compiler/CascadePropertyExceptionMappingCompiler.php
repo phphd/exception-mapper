@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler;
 
-use Closure;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
-use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMappingBlueprintRegistry;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMappingBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\Type\PossiblyExceptionMappedType;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeValueExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Type\PropertyType;
-use Psr\Log\LoggerInterface;
 use ReflectionProperty;
 use Reflector;
 use Throwable;
@@ -25,34 +23,31 @@ use Throwable;
  */
 final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingCompiler
 {
-    private readonly CascadeValueExceptionMatcherBlueprint $cascadeValuePrint;
-
+    /** @api */
     public function __construct(
-        /** @var ObjectExceptionMappingBlueprintRegistry<object> */
-        private readonly ObjectExceptionMappingBlueprintRegistry $printRegistry,
-        private readonly ?LoggerInterface $errorReporter = null,
+        private readonly CascadeValueExceptionMatcherBlueprint $cascadeValuePrint,
     ) {
-        $this->cascadeValuePrint = new CascadeValueExceptionMatcherBlueprint($this->printRegistry);
     }
 
-    public function reportingTo(LoggerInterface $reporter): self
+    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
     {
-        return new self($this->printRegistry, $reporter);
+        return $middleware->wrap($this);
     }
 
     /** @param ReflectionProperty $reflector */
     public function compile(Reflector $reflector): ?CascadePropertyExceptionMappingBlueprint
     {
-        return $this->except($this->doCompile(...), $reflector);
+        try {
+            return $this->doCompile($reflector);
+        } catch (Throwable $e) {
+            throw new PropertyExceptionMappingPrintCompilationFailedException($reflector, $e);
+        }
     }
 
-    /**
-     * Nested classes are compiled on their own, so that cascade prints have nothing to force.
-     *
-     * @param CascadePropertyExceptionMappingBlueprint $blueprint
-     */
+    /** @param CascadePropertyExceptionMappingBlueprint $blueprint */
     public function forceFullCompilation(ExceptionMappingBlueprint $blueprint): void
     {
+        // Nested classes are compiled on their own, so nothing to force.
     }
 
     private function doCompile(ReflectionProperty $property): ?CascadePropertyExceptionMappingBlueprint
@@ -67,31 +62,6 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
     private function propertyType(ReflectionProperty $property): PropertyType
     {
         return new PropertyType($property->getType());
-    }
-
-    /**
-     * @template T
-     *
-     * @param Closure(ReflectionProperty):T $closure
-     *
-     * @return ?T
-     */
-    private function except(Closure $closure, ReflectionProperty $property): mixed
-    {
-        try {
-            return $closure($property);
-        } catch (Throwable $exception) {
-            $e = new PropertyExceptionMappingPrintCompilationFailedException($property, $exception);
-
-            if (null !== $this->errorReporter) {
-                // One broken property won't spoil the whole match model.
-                $this->errorReporter->error($e->getMessage(), ['exception' => $e]);
-
-                return null;
-            }
-
-            throw $e;
-        }
     }
 
     private static function possiblyExceptionMappedType(): PossiblyExceptionMappedType

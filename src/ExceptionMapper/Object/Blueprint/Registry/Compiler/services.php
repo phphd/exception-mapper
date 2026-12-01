@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMappingBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMappingBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMappingBlueprint;
@@ -31,9 +31,6 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     ;
 
     if ($container->hasParameter('kernel.debug') && false === $container->getParameter('kernel.debug')) {
-        $compiler
-            ->call('reportingTo', [service('logger')->ignoreOnInvalid()], returnsClone: true)
-            ->tag('monolog.logger', ['channel' => PhdExceptionMapperExtension::LOGGER_CHANNEL])
-        ;
+        $compiler->call('enwrap', [service(FaultTolerantExceptionMappingCompilerMiddleware::class)], returnsClone: true);
     }
 };

@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Tests;
+
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Connector\Symfony\Tests\BundleTestCase;
+use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\CascadePropertyExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\CatchExceptionMappingCompiler;
+use ReflectionClass;
+use Symfony\Component\HttpKernel\KernelInterface;
+
+/**
+ * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperBundle
+ * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension
+ * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\CascadePropertyExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\CatchExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerMiddleware
+ *
+ * @internal
+ */
+final class ExceptionMappingCompilerServiceTest extends BundleTestCase
+{
+    private const KERNEL_OPTIONS = [
+        'debug' => false,
+    ];
+
+    /** @param array<array-key,mixed> $options */
+    protected static function createKernel(array $options = []): KernelInterface
+    {
+        return parent::createKernel(self::KERNEL_OPTIONS + $options);
+    }
+
+    public function testExceptionMappingCompilerService(): void
+    {
+        $objectCompiler = self::getContainer()->get(ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMappingBlueprint::class.'>');
+
+        self::assertObjectCompiler($objectCompiler);
+    }
+
+    private static function assertObjectCompiler(mixed $compiler): void
+    {
+        self::assertInstanceOf(FaultTolerantExceptionMappingCompiler::class, $compiler);
+
+        $objectCompiler = $compiler->compiler;
+        self::assertInstanceOf(ObjectExceptionMappingCompiler::class, $objectCompiler);
+
+        self::assertPropertyCompiler($objectCompiler->propertyCompiler);
+        self::assertCascadePropertyCompiler($objectCompiler->cascadePropertyCompiler);
+    }
+
+    private static function assertPropertyCompiler(object $compiler): void
+    {
+        self::assertInstanceOf(FaultTolerantExceptionMappingCompiler::class, $compiler);
+
+        $propertyCompiler = $compiler->compiler;
+        self::assertInstanceOf(PropertyExceptionMappingCompiler::class, $propertyCompiler);
+
+        self::assertCatchCompiler($propertyCompiler->catchCompiler);
+    }
+
+    private static function assertCatchCompiler(object $compiler): void
+    {
+        self::assertInstanceOf(FaultTolerantExceptionMappingCompiler::class, $compiler);
+        self::assertInstanceOf(CatchExceptionMappingCompiler::class, $compiler->compiler);
+    }
+
+    private static function assertCascadePropertyCompiler(object $compiler): void
+    {
+        self::assertInstanceOf(FaultTolerantExceptionMappingCompiler::class, $compiler);
+        self::assertInstanceOf(CascadePropertyExceptionMappingCompiler::class, $compiler->compiler);
+    }
+}
