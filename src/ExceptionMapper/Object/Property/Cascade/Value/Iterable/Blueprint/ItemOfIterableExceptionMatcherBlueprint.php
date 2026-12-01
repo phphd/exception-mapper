@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint;
 
-use AppendIterator;
-use Iterator;
+use ArrayIterator;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
@@ -28,16 +27,16 @@ final class ItemOfIterableExceptionMatcherBlueprint implements ExceptionMatcherB
 
     public function bind(ExceptionMatcherNode $embracingNode): ?ItemOfIterableExceptionMatcherNode
     {
-        /** @var AppendIterator<int,ExceptionMatcher,Iterator<int,ExceptionMatcher>> $matchers */
-        $matchers = new AppendIterator();
+        /** @var ArrayIterator<int,ExceptionMatcher> $matchers */
+        $matchers = new ArrayIterator();
 
         $itemNode = new ItemOfIterableExceptionMatcherNode($embracingNode, $this->key, $this->item, $matchers);
 
-        if (null === $cascadeMatchers = $this->cascadeValuePrint->bind($itemNode)) {
+        if (null === $cascadeMatcher = $this->cascadeValuePrint->bind($itemNode)) {
             return null;
         }
 
-        $matchers->append($cascadeMatchers);
+        $matchers->append($cascadeMatcher);
 
         return $itemNode;
     }

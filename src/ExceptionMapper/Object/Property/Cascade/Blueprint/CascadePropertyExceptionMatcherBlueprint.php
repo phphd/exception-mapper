@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint;
 
-use AppendIterator;
-use Iterator;
+use ArrayIterator;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
@@ -30,8 +29,8 @@ final class CascadePropertyExceptionMatcherBlueprint implements ExceptionMatcher
     /** @param ObjectExceptionMatcherNode $embracingNode */
     public function bind(ExceptionMatcherNode $embracingNode): ?PropertyExceptionMatcherNode
     {
-        /** @var AppendIterator<int,ExceptionMatcher,Iterator<int,ExceptionMatcher>> $matchers */
-        $matchers = new AppendIterator();
+        /** @var ArrayIterator<int,ExceptionMatcher> $matchers */
+        $matchers = new ArrayIterator();
 
         $propertyNode = new PropertyExceptionMatcherNode(
             $embracingNode,
@@ -40,11 +39,11 @@ final class CascadePropertyExceptionMatcherBlueprint implements ExceptionMatcher
             $matchers,
         );
 
-        if (null === $cascadeMatchers = $this->cascadeValuePrint->bind($propertyNode)) {
+        if (null === $cascadeMatcher = $this->cascadeValuePrint->bind($propertyNode)) {
             return null;
         }
 
-        $matchers->append($cascadeMatchers);
+        $matchers->append($cascadeMatcher);
 
         return $propertyNode;
     }

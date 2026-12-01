@@ -21,8 +21,6 @@ use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcherIteratorAggregate;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\CompilingObjectExceptionMatcherBlueprintRegistry;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBlueprintRegistry;
-use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeValueExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint\CascadeIterableExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsAutoloadingClassDiscovery;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsClassLoader;
@@ -369,8 +367,6 @@ final class ArchitectureRuleSet
             Selector::classname(ExceptionMatcherBlueprint::class),
             Selector::implements(ExceptionMatcherBlueprint::class),
             Selector::classname(ObjectExceptionMatcherBlueprintRegistry::class),
-            Selector::classname(CascadeIterableExceptionMatcherBlueprint::class),
-            Selector::classname(CascadeValueExceptionMatcherBlueprint::class),
         );
     }
 

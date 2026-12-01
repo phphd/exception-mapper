@@ -5,24 +5,29 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint;
 
 use Generator;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Blueprint\Matcher\LateBindingExceptionMatcherIteratorAggregate;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
-use PhPhD\ExceptionMapper\Matcher\ExceptionMatcherIteratorAggregate;
+use PhPhD\ExceptionMapper\Matcher\Composite\CompositeExceptionMatcher;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeValueExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Type\Specification\MixedIterableType;
 
 use function is_int;
 use function is_string;
 
-/** @internal */
-final class CascadeIterableExceptionMatcherBlueprint
+/**
+ * @internal
+ *
+ * @implements ExceptionMatcherBlueprint<ExceptionMatcherNode,CompositeExceptionMatcher>
+ */
+final class CascadeIterableExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
 {
     public function __construct(
         private readonly CascadeValueExceptionMatcherBlueprint $cascadeValuePrint,
     ) {
     }
 
-    public function bind(ExceptionMatcherNode $embracingNode): ?ExceptionMatcherIteratorAggregate
+    public function bind(ExceptionMatcherNode $embracingNode): ?CompositeExceptionMatcher
     {
         $value = $embracingNode->getValue();
 
@@ -30,11 +35,11 @@ final class CascadeIterableExceptionMatcherBlueprint
             return null;
         }
 
-        $iterableMatcher = new LateBindingExceptionMatcherIteratorAggregate($this->iterableItemBlueprints($value));
+        $itemMatchers = new LateBindingExceptionMatcherIteratorAggregate($this->iterableItemBlueprints($value));
 
-        $iterableMatcher->attachNode($embracingNode);
+        $itemMatchers->attachNode($embracingNode);
 
-        return $iterableMatcher;
+        return new CompositeExceptionMatcher($itemMatchers);
     }
 
     /**
