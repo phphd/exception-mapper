@@ -6,17 +6,17 @@ namespace PhPhD\ExceptionMapper\Object\Property\Blueprint;
 
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
 use PhPhD\ExceptionMapper\Blueprint\Matcher\LateBindingExceptionMatcherIteratorAggregate;
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
-use PhPhD\ExceptionMapper\Object\ObjectExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
+use PhPhD\ExceptionMapper\Object\ObjectExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMappingBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\PropertyExceptionMappingNode;
+use PhPhD\ExceptionMapper\Object\Property\PropertyExceptionMatcherNode;
 use ReflectionProperty;
 use Throwable;
 
 /**
  * @internal
  *
- * @implements ExceptionMappingBlueprint<ObjectExceptionMappingNode,PropertyExceptionMappingNode>
+ * @implements ExceptionMappingBlueprint<ObjectExceptionMatcherNode,PropertyExceptionMatcherNode>
  */
 final class PropertyExceptionMappingBlueprint implements ExceptionMappingBlueprint
 {
@@ -27,10 +27,10 @@ final class PropertyExceptionMappingBlueprint implements ExceptionMappingBluepri
     ) {
     }
 
-    /** @param ObjectExceptionMappingNode $embracingNode */
-    public function bind(ExceptionMappingNode $embracingNode): PropertyExceptionMappingNode
+    /** @param ObjectExceptionMatcherNode $embracingNode */
+    public function bind(ExceptionMatcherNode $embracingNode): PropertyExceptionMatcherNode
     {
-        $propertyNode = new PropertyExceptionMappingNode(
+        $propertyNode = new PropertyExceptionMatcherNode(
             $embracingNode,
             $this->property->getName(),
             $this->getPropertyValue($embracingNode->getLeafObject()),

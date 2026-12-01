@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint;
 
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 
 /**
  * @internal
  *
- * @template TEmbracingNode of ExceptionMappingNode
+ * @template TEmbracingNode of ExceptionMatcherNode
  *
- * @template-covariant TResultingNode of ExceptionMappingNode
+ * @template-covariant TResultingNode of ExceptionMatcherNode
  */
 interface ExceptionMappingBlueprint
 {
@@ -20,5 +20,5 @@ interface ExceptionMappingBlueprint
      *
      * @return ?TResultingNode
      */
-    public function bind(ExceptionMappingNode $embracingNode): ?ExceptionMappingNode;
+    public function bind(ExceptionMatcherNode $embracingNode): ?ExceptionMatcherNode;
 }

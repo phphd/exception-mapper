@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint;
 
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\MatchCondition;
 use Throwable;
 
@@ -24,7 +24,7 @@ final class PreCompiledMatchConditionBlueprint implements MatchConditionBlueprin
     }
 
     /** @return MatchCondition<T> */
-    public function bind(?ExceptionMappingNode $node = null): MatchCondition
+    public function bind(?ExceptionMatcherNode $node = null): MatchCondition
     {
         return $this->condition;
     }

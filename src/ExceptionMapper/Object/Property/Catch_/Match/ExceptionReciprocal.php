@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match;
 
-use PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMappingNode;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMatcherNode;
 use Throwable;
 use Webmozart\Assert\Assert;
 
@@ -24,11 +24,11 @@ final class ExceptionReciprocal
     }
 
     /**
-     * @param CatchExceptionMappingNode<Throwable> $catch
+     * @param CatchExceptionMatcherNode<Throwable> $catch
      *
      * @internal
      */
-    public function match(CatchExceptionMappingNode $catch): bool
+    public function match(CatchExceptionMatcherNode $catch): bool
     {
         foreach ($this->remainingExceptions as $exceptionIndex => $exception) {
             if ($catch->matches($exception)) {
@@ -53,8 +53,8 @@ final class ExceptionReciprocal
         return new ExceptionMatchList($this->exceptionMatches);
     }
 
-    /** @param CatchExceptionMappingNode<Throwable> $catch */
-    private function reciprocateException(CatchExceptionMappingNode $catch, int $exceptionIndex): void
+    /** @param CatchExceptionMatcherNode<Throwable> $catch */
+    private function reciprocateException(CatchExceptionMatcherNode $catch, int $exceptionIndex): void
     {
         $exception = $this->remainingExceptions[$exceptionIndex];
 

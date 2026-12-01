@@ -8,9 +8,9 @@ use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use PhPhD\ExceptionMapper\Object\Property\Path\PropertyPath;
 
 /** @api */
-interface ExceptionMappingNode extends ExceptionMatcher
+interface ExceptionMatcherNode extends ExceptionMatcher
 {
-    /** @return iterable<ExceptionMappingNode> */
+    /** @return iterable<ExceptionMatcherNode> */
     public function getTrace(): iterable;
 
     public function getRootObject(): object;

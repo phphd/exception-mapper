@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Object\Blueprint;
 
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMappingBlueprintRegistry;
-use PhPhD\ExceptionMapper\Object\ObjectExceptionMappingNode;
+use PhPhD\ExceptionMapper\Object\ObjectExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Type\Specification\MixedObjectType;
 
 /**
  * @internal
  *
- * @implements ExceptionMappingBlueprint<ExceptionMappingNode,ObjectExceptionMappingNode>
+ * @implements ExceptionMappingBlueprint<ExceptionMatcherNode,ObjectExceptionMatcherNode>
  */
 final class CascadeObjectExceptionMappingBlueprint implements ExceptionMappingBlueprint
 {
@@ -23,7 +23,7 @@ final class CascadeObjectExceptionMappingBlueprint implements ExceptionMappingBl
     ) {
     }
 
-    public function bind(ExceptionMappingNode $embracingNode): ?ObjectExceptionMappingNode
+    public function bind(ExceptionMatcherNode $embracingNode): ?ObjectExceptionMatcherNode
     {
         if (!self::isObject()($object = $embracingNode->getValue())) {
             return null;

@@ -15,7 +15,7 @@ use PHPat\Test\Builder\BuildStep;
 use PHPat\Test\PHPat;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMapper;
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\FaultTolerance\FaultTolerantExceptionMapper;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcherIteratorAggregate;
@@ -26,7 +26,7 @@ use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint\Casca
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsAutoloadingClassDiscovery;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsClassLoader;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMappingNode;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\MatchCondition;
@@ -331,7 +331,7 @@ final class ArchitectureRuleSet
             ],
             'exceptionMatch' => [
                 'deps' => [
-                    Selector::classname(CatchExceptionMappingNode::class),
+                    Selector::classname(CatchExceptionMatcherNode::class),
                 ],
                 'description' => 'Exception match models must not depend on anything else',
             ],
@@ -355,8 +355,8 @@ final class ArchitectureRuleSet
         return Selector::AnyOf(
             Selector::classname(ExceptionMatcher::class),
             Selector::implements(ExceptionMatcher::class),
-            Selector::classname(ExceptionMappingNode::class),
-            Selector::implements(ExceptionMappingNode::class),
+            Selector::classname(ExceptionMatcherNode::class),
+            Selector::implements(ExceptionMatcherNode::class),
             Selector::classname(ExceptionMatcherIteratorAggregate::class),
             Selector::implements(ExceptionMatcherIteratorAggregate::class),
             Selector::classname(PropertyPath::class),

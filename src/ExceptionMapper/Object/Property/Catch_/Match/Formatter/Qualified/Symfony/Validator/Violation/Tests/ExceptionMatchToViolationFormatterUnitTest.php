@@ -23,9 +23,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\ExceptionMatchToViolationFormatter
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Translator\SymfonyTranslator
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMappingNode
- * @covers \PhPhD\ExceptionMapper\Object\Property\PropertyExceptionMappingNode
- * @covers \PhPhD\ExceptionMapper\Object\ObjectExceptionMappingNode
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMatcherNode
+ * @covers \PhPhD\ExceptionMapper\Object\Property\PropertyExceptionMatcherNode
+ * @covers \PhPhD\ExceptionMapper\Object\ObjectExceptionMatcherNode
  *
  * @internal
  */

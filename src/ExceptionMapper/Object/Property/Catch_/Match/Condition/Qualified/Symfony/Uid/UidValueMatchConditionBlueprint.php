@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Uid;
 
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Bool\FalseCondition;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\MatchCondition;
@@ -19,7 +19,7 @@ use Symfony\Component\Uid\Exception\InvalidArgumentException as InvalidUidExcept
 final class UidValueMatchConditionBlueprint implements MatchConditionBlueprint
 {
     /** @return MatchCondition<InvalidUidException> */
-    public function bind(ExceptionMappingNode $node): MatchCondition
+    public function bind(ExceptionMatcherNode $node): MatchCondition
     {
         $value = $node->getValue();
 

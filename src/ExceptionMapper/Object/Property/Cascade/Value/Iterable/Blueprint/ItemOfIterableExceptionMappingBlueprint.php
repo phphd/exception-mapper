@@ -7,15 +7,15 @@ namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint
 use AppendIterator;
 use Iterator;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeValueExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\ItemOfIterableExceptionMappingNode;
+use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\ItemOfIterableExceptionMatcherNode;
 
 /**
  * @internal
  *
- * @implements ExceptionMappingBlueprint<ExceptionMappingNode,ItemOfIterableExceptionMappingNode>
+ * @implements ExceptionMappingBlueprint<ExceptionMatcherNode,ItemOfIterableExceptionMatcherNode>
  */
 final class ItemOfIterableExceptionMappingBlueprint implements ExceptionMappingBlueprint
 {
@@ -26,12 +26,12 @@ final class ItemOfIterableExceptionMappingBlueprint implements ExceptionMappingB
     ) {
     }
 
-    public function bind(ExceptionMappingNode $embracingNode): ?ItemOfIterableExceptionMappingNode
+    public function bind(ExceptionMatcherNode $embracingNode): ?ItemOfIterableExceptionMatcherNode
     {
         /** @var AppendIterator<int,ExceptionMatcher,Iterator<int,ExceptionMatcher>> $matchers */
         $matchers = new AppendIterator();
 
-        $itemNode = new ItemOfIterableExceptionMappingNode($embracingNode, $this->key, $this->item, $matchers);
+        $itemNode = new ItemOfIterableExceptionMatcherNode($embracingNode, $this->key, $this->item, $matchers);
 
         if (null === $cascadeMatchers = $this->cascadeValuePrint->bind($itemNode)) {
             return null;

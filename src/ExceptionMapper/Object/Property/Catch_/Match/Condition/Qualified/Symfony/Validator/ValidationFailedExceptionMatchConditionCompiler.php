@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Validator;
 
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionCompiler;
@@ -34,7 +34,7 @@ final class ValidationFailedExceptionMatchConditionCompiler implements MatchCond
         return $this;
     }
 
-    public function bind(ExceptionMappingNode $node): ValidationFailedExceptionMatchCondition
+    public function bind(ExceptionMatcherNode $node): ValidationFailedExceptionMatchCondition
     {
         return new ValidationFailedExceptionMatchCondition($node->getValue());
     }

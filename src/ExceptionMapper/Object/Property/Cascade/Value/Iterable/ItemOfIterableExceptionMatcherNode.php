@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Object\Property;
+namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable;
 
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionReciprocal;
 use PhPhD\ExceptionMapper\Object\Property\Path\PropertyPath;
 
 /** @internal */
-final class PropertyExceptionMappingNode implements ExceptionMappingNode
+final class ItemOfIterableExceptionMatcherNode implements ExceptionMatcherNode
 {
     public function __construct(
-        private readonly ExceptionMappingNode $objectNode,
-        private readonly string $name,
+        private readonly ExceptionMatcherNode $propertyNode,
+        private readonly int|string $key,
         private readonly mixed $value,
         /** @var iterable<ExceptionMatcher> $matchers */
         private readonly iterable $matchers,
@@ -32,33 +32,33 @@ final class PropertyExceptionMappingNode implements ExceptionMappingNode
         return false;
     }
 
-    /** @return iterable<ExceptionMappingNode> */
+    /** @return iterable<ExceptionMatcherNode> */
     public function getTrace(): iterable
     {
         yield $this;
 
-        yield from $this->objectNode->getTrace();
+        yield from $this->propertyNode->getTrace();
     }
 
     public function getRootObject(): object
     {
-        return $this->objectNode->getRootObject();
+        return $this->propertyNode->getRootObject();
     }
 
     public function stemsFrom(object $object): bool
     {
-        return $this->objectNode->stemsFrom($object);
+        return $this->propertyNode->stemsFrom($object);
     }
 
     public function getLeafObject(): object
     {
-        return $this->objectNode->getLeafObject();
+        return $this->propertyNode->getLeafObject();
     }
 
     public function getPropertyPath(): PropertyPath
     {
-        return $this->objectNode->getPropertyPath()
-            ->with($this->name)
+        return $this->propertyNode->getPropertyPath()
+            ->at($this->key)
         ;
     }
 

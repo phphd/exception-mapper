@@ -6,7 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint;
 
 use ArrayIterator;
 use Iterator;
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMappingBlueprintRegistry;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint\CascadeIterableExceptionMatcherIteratorBlueprint;
@@ -31,7 +31,7 @@ final class CascadeValueExceptionMatcherBlueprint
     }
 
     /** @return ?Iterator<int,ExceptionMatcher> */
-    public function bind(ExceptionMappingNode $embracingNode): ?Iterator
+    public function bind(ExceptionMatcherNode $embracingNode): ?Iterator
     {
         if (null !== $objectNode = $this->cascadeObjectBlueprint->bind($embracingNode)) {
             return new ArrayIterator([$objectNode]);

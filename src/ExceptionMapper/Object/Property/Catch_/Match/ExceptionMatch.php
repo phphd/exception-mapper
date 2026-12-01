@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match;
 
-use PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMappingNode;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMatcherNode;
 use Throwable;
 
 /**
@@ -17,8 +17,8 @@ final class ExceptionMatch
     public function __construct(
         /** @var T */
         private readonly Throwable $exception,
-        /** @var CatchExceptionMappingNode<T> */
-        private readonly CatchExceptionMappingNode $node,
+        /** @var CatchExceptionMatcherNode<T> */
+        private readonly CatchExceptionMatcherNode $node,
     ) {
     }
 
@@ -28,8 +28,8 @@ final class ExceptionMatch
         return $this->exception;
     }
 
-    /** @return CatchExceptionMappingNode<T> */
-    public function getNode(): CatchExceptionMappingNode
+    /** @return CatchExceptionMatcherNode<T> */
+    public function getNode(): CatchExceptionMatcherNode
     {
         return $this->node;
     }

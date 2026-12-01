@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite;
 
 use Iterator;
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\MatchCondition;
 use PhPhD\ExceptionMapper\Util\Iterator\MemoizingIteratorAggregate;
@@ -26,7 +26,7 @@ final class CompositeMatchConditionBlueprint implements MatchConditionBlueprint
     ) {
     }
 
-    public function bind(ExceptionMappingNode $node): CompositeMatchCondition
+    public function bind(ExceptionMatcherNode $node): CompositeMatchCondition
     {
         return new CompositeMatchCondition(new MemoizingIteratorAggregate($this->conditions($node)));
     }
@@ -49,7 +49,7 @@ final class CompositeMatchConditionBlueprint implements MatchConditionBlueprint
     }
 
     /** @return Iterator<MatchCondition<Throwable>> */
-    private function conditions(ExceptionMappingNode $node): Iterator
+    private function conditions(ExceptionMatcherNode $node): Iterator
     {
         foreach ($this->prints as $print) {
             yield $print->bind($node);

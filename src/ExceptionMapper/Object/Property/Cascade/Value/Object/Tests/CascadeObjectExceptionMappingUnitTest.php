@@ -17,8 +17,8 @@ use PHPUnit\Framework\TestCase;
  * @internal
  *
  * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Object\Blueprint\CascadeObjectExceptionMappingBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\ObjectExceptionMappingNode
- * @covers \PhPhD\ExceptionMapper\Object\Property\PropertyExceptionMappingNode
+ * @covers \PhPhD\ExceptionMapper\Object\ObjectExceptionMatcherNode
+ * @covers \PhPhD\ExceptionMapper\Object\Property\PropertyExceptionMatcherNode
  */
 final class CascadeObjectExceptionMappingUnitTest extends TestCase
 {
