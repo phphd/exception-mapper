@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_;
 
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\MatchCondition;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionReciprocal;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
@@ -18,10 +18,10 @@ use Throwable;
  *
  * @implements MatchCondition<TException>
  */
-final class CatchExceptionMappingNode implements ExceptionMappingNode, MatchCondition
+final class CatchExceptionMatcherNode implements ExceptionMatcherNode, MatchCondition
 {
     public function __construct(
-        private readonly ExceptionMappingNode $property,
+        private readonly ExceptionMatcherNode $property,
         /** @var MatchCondition<TException> */
         private readonly MatchCondition $condition,
         /** @var ?class-string<ExceptionMatchFormatter<TException,mixed>> */
@@ -35,7 +35,7 @@ final class CatchExceptionMappingNode implements ExceptionMappingNode, MatchCond
         return $reciprocal->match($this);
     }
 
-    /** @return iterable<ExceptionMappingNode> */
+    /** @return iterable<ExceptionMatcherNode> */
     public function getTrace(): iterable
     {
         yield $this;

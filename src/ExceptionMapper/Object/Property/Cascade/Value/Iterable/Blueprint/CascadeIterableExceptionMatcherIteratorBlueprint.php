@@ -6,7 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint
 
 use Generator;
 use PhPhD\ExceptionMapper\Blueprint\Matcher\LateBindingExceptionMatcherIteratorAggregate;
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcherIteratorAggregate;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeValueExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Type\Specification\MixedIterableType;
@@ -22,7 +22,7 @@ final class CascadeIterableExceptionMatcherIteratorBlueprint
     ) {
     }
 
-    public function bind(ExceptionMappingNode $embracingNode): ?ExceptionMatcherIteratorAggregate
+    public function bind(ExceptionMatcherNode $embracingNode): ?ExceptionMatcherIteratorAggregate
     {
         $value = $embracingNode->getValue();
 

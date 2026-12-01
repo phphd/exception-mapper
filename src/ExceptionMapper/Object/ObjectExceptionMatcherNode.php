@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object;
 
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionReciprocal;
 use PhPhD\ExceptionMapper\Object\Property\Path\PropertyPath;
@@ -12,7 +12,7 @@ use PhPhD\ExceptionMapper\Object\Property\Path\PropertyPath;
 use function spl_object_id;
 
 /** @internal */
-final class ObjectExceptionMappingNode implements ExceptionMappingNode
+final class ObjectExceptionMatcherNode implements ExceptionMatcherNode
 {
     private const INT_ID_BITMASK = 8 * PHP_INT_SIZE - 1; // = 0b111111
 
@@ -24,7 +24,7 @@ final class ObjectExceptionMappingNode implements ExceptionMappingNode
 
     public function __construct(
         private readonly object $object,
-        private readonly ?ExceptionMappingNode $embracingNode,
+        private readonly ?ExceptionMatcherNode $embracingNode,
         /** @var iterable<ExceptionMatcher> */
         private readonly iterable $catchProperties,
         /** @var iterable<ExceptionMatcher> */
@@ -50,7 +50,7 @@ final class ObjectExceptionMappingNode implements ExceptionMappingNode
         return false;
     }
 
-    /** @return iterable<ExceptionMappingNode> */
+    /** @return iterable<ExceptionMatcherNode> */
     public function getTrace(): iterable
     {
         yield $this;

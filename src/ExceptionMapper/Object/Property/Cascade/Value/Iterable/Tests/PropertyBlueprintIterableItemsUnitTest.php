@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint\CascadeIterableExceptionMatcherIteratorBlueprint
  * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint\ItemOfIterableExceptionMappingBlueprint
  * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Object\Blueprint\CascadeObjectExceptionMappingBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\ItemOfIterableExceptionMappingNode
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\ItemOfIterableExceptionMatcherNode
  * @covers \PhPhD\ExceptionMapper\Object\Property\Type\Specification\MixedIterableType
  */
 final class PropertyBlueprintIterableItemsUnitTest extends TestCase

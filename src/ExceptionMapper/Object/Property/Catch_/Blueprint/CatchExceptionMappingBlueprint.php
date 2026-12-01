@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint;
 
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
-use PhPhD\ExceptionMapper\Object\Property\PropertyExceptionMappingNode;
+use PhPhD\ExceptionMapper\Object\Property\PropertyExceptionMatcherNode;
 use Throwable;
 
 /**
@@ -17,7 +17,7 @@ use Throwable;
  *
  * @template TException of Throwable
  *
- * @implements ExceptionMappingBlueprint<PropertyExceptionMappingNode,CatchExceptionMappingNode<TException>>
+ * @implements ExceptionMappingBlueprint<PropertyExceptionMatcherNode,CatchExceptionMatcherNode<TException>>
  */
 final class CatchExceptionMappingBlueprint implements ExceptionMappingBlueprint
 {
@@ -31,13 +31,13 @@ final class CatchExceptionMappingBlueprint implements ExceptionMappingBlueprint
     }
 
     /**
-     * @param PropertyExceptionMappingNode $embracingNode
+     * @param PropertyExceptionMatcherNode $embracingNode
      *
-     * @return CatchExceptionMappingNode<TException>
+     * @return CatchExceptionMatcherNode<TException>
      */
-    public function bind(ExceptionMappingNode $embracingNode): CatchExceptionMappingNode
+    public function bind(ExceptionMatcherNode $embracingNode): CatchExceptionMatcherNode
     {
-        return new CatchExceptionMappingNode(
+        return new CatchExceptionMatcherNode(
             $embracingNode,
             $this->conditionPrint->bind($embracingNode),
             $this->formatterId,

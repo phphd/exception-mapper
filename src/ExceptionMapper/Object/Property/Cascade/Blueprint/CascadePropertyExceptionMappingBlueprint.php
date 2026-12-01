@@ -7,17 +7,17 @@ namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint;
 use AppendIterator;
 use Iterator;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
-use PhPhD\ExceptionMapper\Object\ObjectExceptionMappingNode;
+use PhPhD\ExceptionMapper\Object\ObjectExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeValueExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\PropertyExceptionMappingNode;
+use PhPhD\ExceptionMapper\Object\Property\PropertyExceptionMatcherNode;
 use ReflectionProperty;
 
 /**
  * @internal
  *
- * @implements ExceptionMappingBlueprint<ObjectExceptionMappingNode,PropertyExceptionMappingNode>
+ * @implements ExceptionMappingBlueprint<ObjectExceptionMatcherNode,PropertyExceptionMatcherNode>
  */
 final class CascadePropertyExceptionMappingBlueprint implements ExceptionMappingBlueprint
 {
@@ -27,13 +27,13 @@ final class CascadePropertyExceptionMappingBlueprint implements ExceptionMapping
     ) {
     }
 
-    /** @param ObjectExceptionMappingNode $embracingNode */
-    public function bind(ExceptionMappingNode $embracingNode): ?PropertyExceptionMappingNode
+    /** @param ObjectExceptionMatcherNode $embracingNode */
+    public function bind(ExceptionMatcherNode $embracingNode): ?PropertyExceptionMatcherNode
     {
         /** @var AppendIterator<int,ExceptionMatcher,Iterator<int,ExceptionMatcher>> $matchers */
         $matchers = new AppendIterator();
 
-        $propertyNode = new PropertyExceptionMappingNode(
+        $propertyNode = new PropertyExceptionMatcherNode(
             $embracingNode,
             $this->property->getName(),
             $this->getPropertyValue($embracingNode->getLeafObject()),

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Value;
 
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionCompiler;
@@ -33,7 +33,7 @@ final class ExceptionValueMatchConditionCompiler implements MatchConditionCompil
         return $this;
     }
 
-    public function bind(ExceptionMappingNode $node): ExceptionValueMatchCondition
+    public function bind(ExceptionMatcherNode $node): ExceptionValueMatchCondition
     {
         return new ExceptionValueMatchCondition($node->getValue());
     }

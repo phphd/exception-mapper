@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\PHP\Enum;
 
 use BackedEnum;
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Bool\FalseCondition;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\MatchCondition;
@@ -27,7 +27,7 @@ final class EnumValueMatchConditionBlueprint implements MatchConditionBlueprint
     }
 
     /** @return MatchCondition<ValueError> */
-    public function bind(ExceptionMappingNode $node): MatchCondition
+    public function bind(ExceptionMatcherNode $node): MatchCondition
     {
         $value = $node->getValue();
 

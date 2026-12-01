@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Closure;
 
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionBlueprint;
 use Throwable;
 use Webmozart\Assert\Assert;
@@ -23,7 +23,7 @@ final class SimpleIfClosureMatchConditionBlueprint implements MatchConditionBlue
         Assert::methodExists(...$if);
     }
 
-    public function bind(ExceptionMappingNode $node): ClosureMatchCondition
+    public function bind(ExceptionMatcherNode $node): ClosureMatchCondition
     {
         $object = $node->getLeafObject();
 

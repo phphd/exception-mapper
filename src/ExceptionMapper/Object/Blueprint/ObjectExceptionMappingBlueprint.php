@@ -6,8 +6,8 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint;
 
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
 use PhPhD\ExceptionMapper\Blueprint\Matcher\LateBindingExceptionMatcherIteratorAggregate;
-use PhPhD\ExceptionMapper\ExceptionMappingNode;
-use PhPhD\ExceptionMapper\Object\ObjectExceptionMappingNode;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
+use PhPhD\ExceptionMapper\Object\ObjectExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMappingBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMappingBlueprint;
 use Webmozart\Assert\Assert;
@@ -17,7 +17,7 @@ use Webmozart\Assert\Assert;
  *
  * @template T of object
  *
- * @implements ExceptionMappingBlueprint<ExceptionMappingNode,ObjectExceptionMappingNode>
+ * @implements ExceptionMappingBlueprint<ExceptionMatcherNode,ObjectExceptionMatcherNode>
  */
 final class ObjectExceptionMappingBlueprint implements ExceptionMappingBlueprint
 {
@@ -32,12 +32,12 @@ final class ObjectExceptionMappingBlueprint implements ExceptionMappingBlueprint
     }
 
     /** @param ?T $object */
-    public function bind(?ExceptionMappingNode $embracingNode = null, ?object $object = null): ObjectExceptionMappingNode
+    public function bind(?ExceptionMatcherNode $embracingNode = null, ?object $object = null): ObjectExceptionMatcherNode
     {
         Assert::notNull($object);
         Assert::isInstanceOf($object, $this->className); // @phpstan-ignore staticMethod.alreadyNarrowedType
 
-        $objectNode = new ObjectExceptionMappingNode(
+        $objectNode = new ObjectExceptionMatcherNode(
             $object,
             $embracingNode,
             $catchProperties = new LateBindingExceptionMatcherIteratorAggregate($this->catchPropertyPrints),
