@@ -9,9 +9,9 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExcepti
 use PhPhD\ExceptionMapper\Linter\Class\ClassMappingLinter;
 use PhPhD\ExceptionMapper\Linter\Class\CompilationDefectCollector;
 use PhPhD\ExceptionMapper\Linter\Report\LintReport;
-use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMappingBlueprint;
-use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\CompilingObjectExceptionMappingBlueprintRegistry;
-use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\CompilingObjectExceptionMatcherBlueprintRegistry;
+use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Util\Log\SpyLogger;
 use ReflectionClass;
 use ReflectionProperty;
@@ -27,7 +27,7 @@ return static function (ContainerConfigurator $configurator): void {
         ->set(MappingLinter::class.'<class-string,'.LintReport::class.'>', ClassMappingLinter::class)
         ->arg(
             '$printRegistry',
-            inline_service(CompilingObjectExceptionMappingBlueprintRegistry::class)
+            inline_service(CompilingObjectExceptionMatcherBlueprintRegistry::class)
                 ->arg('$compiler', service(ClassMappingLinter::class.'::$objectCompiler')),
         )->arg('$objectCompiler', service(ClassMappingLinter::class.'::$objectCompiler'))
         ->arg('$propertyCompiler', service(ClassMappingLinter::class.'::$propertyCompiler'))
@@ -38,7 +38,7 @@ return static function (ContainerConfigurator $configurator): void {
     $services // Lint-mode compiler - collects and reports mapping problems
         ->set(ClassMappingLinter::class.'::$objectCompiler', ExceptionMappingCompiler::class)
         ->factory([
-            service(ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMappingBlueprint::class.'>'),
+            service(ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'),
             'enwrap',
         ])->args([
             inline_service(FaultTolerantExceptionMappingCompilerMiddleware::class)
@@ -49,7 +49,7 @@ return static function (ContainerConfigurator $configurator): void {
     $services // Lint-mode property compiler
         ->set(ClassMappingLinter::class.'::$propertyCompiler', ExceptionMappingCompiler::class)
         ->factory([
-            service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMappingBlueprint::class.'>'),
+            service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),
             'enwrap',
         ])->args([
             inline_service(FaultTolerantExceptionMappingCompilerMiddleware::class)

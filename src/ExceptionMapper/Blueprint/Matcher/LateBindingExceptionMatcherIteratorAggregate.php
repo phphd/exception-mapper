@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Blueprint\Matcher;
 
 use Iterator;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcherIteratorAggregate;
 use Webmozart\Assert\Assert;
@@ -21,7 +21,7 @@ final class LateBindingExceptionMatcherIteratorAggregate implements ExceptionMat
     private ?ExceptionMatcherNode $embracingNode = null;
 
     public function __construct(
-        /** @var iterable<ExceptionMappingBlueprint<TEmbracingNode,ExceptionMatcherNode>> */
+        /** @var iterable<ExceptionMatcherBlueprint<TEmbracingNode,ExceptionMatcherNode>> */
         private readonly iterable $prints,
     ) {
     }

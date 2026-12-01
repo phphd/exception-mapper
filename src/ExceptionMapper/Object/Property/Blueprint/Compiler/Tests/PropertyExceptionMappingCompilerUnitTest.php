@@ -9,7 +9,7 @@ use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Tests\Stub\PullRequest\Branch;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Tests\Stub\PullRequest\OpenPullRequestCommand;
-use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Tests\Probe\ProbeSet;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -28,7 +28,7 @@ final class PropertyExceptionMappingCompilerUnitTest extends TestCase
         Branch::class,
     ];
 
-    /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMappingBlueprint> */
+    /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint> */
     private ExceptionMappingCompiler $compiler;
 
     protected function setUp(): void
@@ -40,12 +40,12 @@ final class PropertyExceptionMappingCompilerUnitTest extends TestCase
             'kernel.build_dir' => __DIR__.'/var',
         ]);
 
-        $container->addCompilerPass(new PublicServiceCompilerPass(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMappingBlueprint::class.'>'));
+        $container->addCompilerPass(new PublicServiceCompilerPass(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'));
 
         $container->compile();
 
-        /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMappingBlueprint> $compiler */
-        $compiler = $container->get(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMappingBlueprint::class.'>');
+        /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint> $compiler */
+        $compiler = $container->get(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>');
         $this->compiler = $compiler;
     }
 
@@ -78,7 +78,7 @@ final class PropertyExceptionMappingCompilerUnitTest extends TestCase
         $blueprint = $this->compiler->compile($property);
 
         self::assertInstanceOf(
-            PropertyExceptionMappingBlueprint::class,
+            PropertyExceptionMatcherBlueprint::class,
             $blueprint,
             ProbeSet::referenceOf($property).' must be included in the blueprint.',
         );

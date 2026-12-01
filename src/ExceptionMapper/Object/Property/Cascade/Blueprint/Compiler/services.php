@@ -6,8 +6,8 @@ namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler;
 
 use Closure;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMappingBlueprintRegistry;
-use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBlueprintRegistry;
+use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeValueExceptionMatcherBlueprint;
 use ReflectionProperty;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -24,12 +24,12 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
 
     $services
         ->set(
-            ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMappingBlueprint::class.'>',
+            ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMatcherBlueprint::class.'>',
             CascadePropertyExceptionMappingCompiler::class,
         )->args([
             inline_service(CascadeValueExceptionMatcherBlueprint::class)
                 ->args([
-                    // #[Autowire(lazy: ObjectExceptionMappingBlueprintRegistry::class)]
+                    // #[Autowire(lazy: ObjectExceptionMatcherBlueprintRegistry::class)]
                     service(CascadeValueExceptionMatcherBlueprint::class.'::$printRegistry'),
                 ]),
         ])
@@ -41,9 +41,9 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     $services
         ->set(
             CascadeValueExceptionMatcherBlueprint::class.'::$printRegistry',
-            ObjectExceptionMappingBlueprintRegistry::class,
+            ObjectExceptionMatcherBlueprintRegistry::class,
         )->lazy()
         ->factory('current')
-        ->args([[service(ObjectExceptionMappingBlueprintRegistry::class)]])
+        ->args([[service(ObjectExceptionMatcherBlueprintRegistry::class)]])
     ;
 };

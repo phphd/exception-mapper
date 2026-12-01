@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
 
 /**
@@ -14,7 +14,7 @@ use Reflector;
  *
  * @template TReflector of Reflector
  *
- * @template TPrint of ExceptionMappingBlueprint
+ * @template TPrint of ExceptionMatcherBlueprint
  */
 interface ExceptionMappingCompiler
 {
@@ -30,8 +30,8 @@ interface ExceptionMappingCompiler
      *
      * @return null|TPrint
      */
-    public function compile(Reflector $reflector): ?ExceptionMappingBlueprint;
+    public function compile(Reflector $reflector): ?ExceptionMatcherBlueprint;
 
     /** @param TPrint $blueprint */
-    public function forceFullCompilation(ExceptionMappingBlueprint $blueprint): void;
+    public function forceFullCompilation(ExceptionMatcherBlueprint $blueprint): void;
 }

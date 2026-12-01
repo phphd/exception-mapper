@@ -6,20 +6,20 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Memory\Tests;
 
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\BundleTestCase;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
-use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMappingBlueprintRegistry;
+use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBlueprintRegistry;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\HandleableMessageStub;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
- * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Memory\MemoizingObjectExceptionMappingBlueprintRegistry::clear
+ * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Memory\MemoizingObjectExceptionMatcherBlueprintRegistry::clear
  *
  * @internal
  */
-final class MemoizingObjectExceptionMappingBlueprintRegistryServiceTest extends BundleTestCase
+final class MemoizingObjectExceptionMatcherBlueprintRegistryServiceTest extends BundleTestCase
 {
-    /** @var ObjectExceptionMappingBlueprintRegistry<object> */
-    private ObjectExceptionMappingBlueprintRegistry $printRegistry;
+    /** @var ObjectExceptionMatcherBlueprintRegistry<object> */
+    private ObjectExceptionMatcherBlueprintRegistry $printRegistry;
 
     private ResetInterface $servicesResetter;
 
@@ -29,8 +29,8 @@ final class MemoizingObjectExceptionMappingBlueprintRegistryServiceTest extends 
 
         $container = self::getContainer();
 
-        /** @var ObjectExceptionMappingBlueprintRegistry<object> $printRegistry */
-        $printRegistry = $container->get(ObjectExceptionMappingBlueprintRegistry::class);
+        /** @var ObjectExceptionMatcherBlueprintRegistry<object> $printRegistry */
+        $printRegistry = $container->get(ObjectExceptionMatcherBlueprintRegistry::class);
         $this->printRegistry = $printRegistry;
 
         /** @var ResetInterface $servicesResetter */
@@ -41,16 +41,16 @@ final class MemoizingObjectExceptionMappingBlueprintRegistryServiceTest extends 
     /** @return array<int,CompilerPassInterface> */
     protected static function compilerPasses(): array
     {
-        return [new PublicServiceCompilerPass(ObjectExceptionMappingBlueprintRegistry::class)];
+        return [new PublicServiceCompilerPass(ObjectExceptionMatcherBlueprintRegistry::class)];
     }
 
     public function testMemoizedBlueprintsAreDroppedOnServicesReset(): void
     {
-        $memoizedPrint = $this->printRegistry->getMappingBlueprint(HandleableMessageStub::class);
+        $memoizedPrint = $this->printRegistry->getMatcherBlueprint(HandleableMessageStub::class);
 
         $this->servicesResetter->reset();
 
-        $freshPrint = $this->printRegistry->getMappingBlueprint(HandleableMessageStub::class);
+        $freshPrint = $this->printRegistry->getMatcherBlueprint(HandleableMessageStub::class);
 
         self::assertNotSame($memoizedPrint, $freshPrint);
     }

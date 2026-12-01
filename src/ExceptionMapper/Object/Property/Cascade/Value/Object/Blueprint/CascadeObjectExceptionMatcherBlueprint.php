@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Object\Blueprint;
 
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
-use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMappingBlueprintRegistry;
+use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBlueprintRegistry;
 use PhPhD\ExceptionMapper\Object\ObjectExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Type\Specification\MixedObjectType;
 
 /**
  * @internal
  *
- * @implements ExceptionMappingBlueprint<ExceptionMatcherNode,ObjectExceptionMatcherNode>
+ * @implements ExceptionMatcherBlueprint<ExceptionMatcherNode,ObjectExceptionMatcherNode>
  */
-final class CascadeObjectExceptionMappingBlueprint implements ExceptionMappingBlueprint
+final class CascadeObjectExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
 {
     public function __construct(
-        /** @var ObjectExceptionMappingBlueprintRegistry<object> */
-        private readonly ObjectExceptionMappingBlueprintRegistry $printRegistry,
+        /** @var ObjectExceptionMatcherBlueprintRegistry<object> */
+        private readonly ObjectExceptionMatcherBlueprintRegistry $printRegistry,
     ) {
     }
 
@@ -33,7 +33,7 @@ final class CascadeObjectExceptionMappingBlueprint implements ExceptionMappingBl
             return null;
         }
 
-        $objectPrint = $this->printRegistry->getMappingBlueprint($object::class);
+        $objectPrint = $this->printRegistry->getMatcherBlueprint($object::class);
 
         /** @noinspection PhpNullSafeOperatorCanBeUsedInspection */
         if (null === $objectPrint) {

@@ -6,7 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint
 
 use AppendIterator;
 use Iterator;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeValueExceptionMatcherBlueprint;
@@ -15,9 +15,9 @@ use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\ItemOfIterableE
 /**
  * @internal
  *
- * @implements ExceptionMappingBlueprint<ExceptionMatcherNode,ItemOfIterableExceptionMatcherNode>
+ * @implements ExceptionMatcherBlueprint<ExceptionMatcherNode,ItemOfIterableExceptionMatcherNode>
  */
-final class ItemOfIterableExceptionMappingBlueprint implements ExceptionMappingBlueprint
+final class ItemOfIterableExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
 {
     public function __construct(
         private readonly CascadeValueExceptionMatcherBlueprint $cascadeValuePrint,

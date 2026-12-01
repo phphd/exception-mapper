@@ -15,7 +15,7 @@ use function is_int;
 use function is_string;
 
 /** @internal */
-final class CascadeIterableExceptionMatcherIteratorBlueprint
+final class CascadeIterableExceptionMatcherBlueprint
 {
     public function __construct(
         private readonly CascadeValueExceptionMatcherBlueprint $cascadeValuePrint,
@@ -40,7 +40,7 @@ final class CascadeIterableExceptionMatcherIteratorBlueprint
     /**
      * @param iterable<mixed,mixed> $iterable
      *
-     * @return Generator<int,ItemOfIterableExceptionMappingBlueprint>
+     * @return Generator<int,ItemOfIterableExceptionMatcherBlueprint>
      */
     private function iterableItemBlueprints(iterable $iterable): Generator
     {
@@ -49,7 +49,7 @@ final class CascadeIterableExceptionMatcherIteratorBlueprint
                 continue;
             }
 
-            yield new ItemOfIterableExceptionMappingBlueprint($this->cascadeValuePrint, $key, $item);
+            yield new ItemOfIterableExceptionMatcherBlueprint($this->cascadeValuePrint, $key, $item);
         }
     }
 

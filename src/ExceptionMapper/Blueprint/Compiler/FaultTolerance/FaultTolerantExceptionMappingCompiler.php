@@ -7,7 +7,7 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance;
 use Closure;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Psr\Log\LoggerInterface;
 use Reflector;
 use Throwable;
@@ -19,7 +19,7 @@ use Throwable;
  * @internal
  *
  * @template TReflector of Reflector
- * @template TPrint of ExceptionMappingBlueprint
+ * @template TPrint of ExceptionMatcherBlueprint
  * @template-covariant TCompiler of ExceptionMappingCompiler<TReflector,TPrint>
  *
  * @implements ExceptionMappingCompiler<TReflector,TPrint>
@@ -44,13 +44,13 @@ final class FaultTolerantExceptionMappingCompiler implements ExceptionMappingCom
      *
      * @return null|TPrint
      */
-    public function compile(Reflector $reflector, mixed ...$context): ?ExceptionMappingBlueprint
+    public function compile(Reflector $reflector, mixed ...$context): ?ExceptionMatcherBlueprint
     {
         return $this->except($this->compiler->compile(...), $reflector, ...$context);
     }
 
     /** @param TPrint $blueprint */
-    public function forceFullCompilation(ExceptionMappingBlueprint $blueprint, mixed ...$context): void
+    public function forceFullCompilation(ExceptionMatcherBlueprint $blueprint, mixed ...$context): void
     {
         $this->except($this->compiler->forceFullCompilation(...), $blueprint, ...$context);
     }

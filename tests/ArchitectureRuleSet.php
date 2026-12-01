@@ -13,16 +13,16 @@ use PHPat\Selector\SelectorInterface;
 use PHPat\Test\Attributes\TestRule;
 use PHPat\Test\Builder\BuildStep;
 use PHPat\Test\PHPat;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMapper;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\FaultTolerance\FaultTolerantExceptionMapper;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcherIteratorAggregate;
-use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\CompilingObjectExceptionMappingBlueprintRegistry;
-use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMappingBlueprintRegistry;
+use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\CompilingObjectExceptionMatcherBlueprintRegistry;
+use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBlueprintRegistry;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeValueExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint\CascadeIterableExceptionMatcherIteratorBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint\CascadeIterableExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsAutoloadingClassDiscovery;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsClassLoader;
@@ -366,10 +366,10 @@ final class ArchitectureRuleSet
     public function blueprint(): AnyOfSelectorModifier
     {
         return Selector::AnyOf(
-            Selector::classname(ExceptionMappingBlueprint::class),
-            Selector::implements(ExceptionMappingBlueprint::class),
-            Selector::classname(ObjectExceptionMappingBlueprintRegistry::class),
-            Selector::classname(CascadeIterableExceptionMatcherIteratorBlueprint::class),
+            Selector::classname(ExceptionMatcherBlueprint::class),
+            Selector::implements(ExceptionMatcherBlueprint::class),
+            Selector::classname(ObjectExceptionMatcherBlueprintRegistry::class),
+            Selector::classname(CascadeIterableExceptionMatcherBlueprint::class),
             Selector::classname(CascadeValueExceptionMatcherBlueprint::class),
         );
     }
@@ -381,7 +381,7 @@ final class ArchitectureRuleSet
                 Selector::inNamespace('/\\\Blueprint\\\(Registry\\\)?Compiler/', regex: true),
                 Selector::classname(Try_::class),
                 Selector::classname(Catch_::class),
-                Selector::classname(CompilingObjectExceptionMappingBlueprintRegistry::class),
+                Selector::classname(CompilingObjectExceptionMatcherBlueprintRegistry::class),
             ),
             Selector::Not($this->symfonyConnector()),
         );

@@ -7,7 +7,7 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\Tests;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMappingBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Util\Log\SpyLogger;
 use PHPUnit\Framework\MockObject\Stub;
@@ -23,19 +23,19 @@ use stdClass;
  */
 final class FaultTolerantExceptionMappingCompilerUnitTest extends TestCase
 {
-    /** @var ExceptionMappingCompiler<Reflector,ExceptionMappingBlueprint<ExceptionMatcherNode,ExceptionMatcherNode>>&Stub */
+    /** @var ExceptionMappingCompiler<Reflector,ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcherNode>>&Stub */
     private ExceptionMappingCompiler&Stub $decoratedCompiler;
 
     private SpyLogger $errorReporter;
 
-    /** @var FaultTolerantExceptionMappingCompiler<Reflector,ExceptionMappingBlueprint<ExceptionMatcherNode,ExceptionMatcherNode>,ExceptionMappingCompiler<Reflector,ExceptionMappingBlueprint<ExceptionMatcherNode,ExceptionMatcherNode>>> */
+    /** @var FaultTolerantExceptionMappingCompiler<Reflector,ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcherNode>,ExceptionMappingCompiler<Reflector,ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcherNode>>> */
     private FaultTolerantExceptionMappingCompiler $compiler;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        /** @var ExceptionMappingCompiler<Reflector,ExceptionMappingBlueprint<ExceptionMatcherNode,ExceptionMatcherNode>>&Stub $decoratedCompiler */
+        /** @var ExceptionMappingCompiler<Reflector,ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcherNode>>&Stub $decoratedCompiler */
         $decoratedCompiler = self::createStub(ExceptionMappingCompiler::class);
         $this->decoratedCompiler = $decoratedCompiler;
 
@@ -119,10 +119,10 @@ final class FaultTolerantExceptionMappingCompilerUnitTest extends TestCase
         return self::createStub(Reflector::class);
     }
 
-    /** @return ExceptionMappingBlueprint<ExceptionMatcherNode,ExceptionMatcherNode> */
-    private static function print(): ExceptionMappingBlueprint
+    /** @return ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcherNode> */
+    private static function print(): ExceptionMatcherBlueprint
     {
-        return self::createStub(ExceptionMappingBlueprint::class);
+        return self::createStub(ExceptionMatcherBlueprint::class);
     }
 
     private function compilerThrows(LogicException $compilerFailure): void
@@ -131,8 +131,8 @@ final class FaultTolerantExceptionMappingCompilerUnitTest extends TestCase
         $this->decoratedCompiler->method('forceFullCompilation')->willThrowException($compilerFailure);
     }
 
-    /** @param ExceptionMappingBlueprint<ExceptionMatcherNode,ExceptionMatcherNode> $print */
-    private function compilerReturns(ExceptionMappingBlueprint $print): void
+    /** @param ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcherNode> $print */
+    private function compilerReturns(ExceptionMatcherBlueprint $print): void
     {
         $this->decoratedCompiler->method('compile')->willReturn($print);
     }
