@@ -8,16 +8,14 @@ use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Exception\CatchExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionBlueprint;
 use ReflectionAttribute;
-use ReflectionProperty;
 use Reflector;
 use Throwable;
-use Webmozart\Assert\Assert;
 
 use function iterator_to_array;
 
@@ -47,14 +45,7 @@ final class CatchEagerExceptionMappingCompiler implements EagerExceptionMappingC
             return null;
         }
 
-        @[$property] = $context;
-        Assert::isInstanceOf($property, ReflectionProperty::class);
-
-        try {
-            return $this->precompile($catchPrint);
-        } catch (Throwable $e) {
-            throw new CatchExceptionMappingPrintCompilationFailedException($property, $e);
-        }
+        return $this->precompile($catchPrint);
     }
 
     /**
@@ -81,5 +72,11 @@ final class CatchEagerExceptionMappingCompiler implements EagerExceptionMappingC
             $print->formatterId,
             $print->messageTemplate,
         );
+    }
+
+    /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */
+    public function compilationFailedException(Throwable $cause, Reflector $reflector, mixed ...$context): ExceptionMappingPrintCompilationFailedException
+    {
+        return $this->compiler->compilationFailedException($cause, $reflector, ...$context);
     }
 }

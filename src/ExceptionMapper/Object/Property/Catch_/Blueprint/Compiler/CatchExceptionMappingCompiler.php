@@ -55,13 +55,15 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     {
         Assert::notNull($property);
 
-        try {
-            $catch = $this->instantiateCatch($reflector);
+        return $this->doCompile($property, $this->instantiateCatch($reflector));
+    }
 
-            return $this->doCompile($property, $catch);
-        } catch (Throwable $e) {
-            throw new CatchExceptionMappingPrintCompilationFailedException($property, $e);
-        }
+    /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */
+    public function compilationFailedException(Throwable $cause, Reflector $reflector, ?ReflectionProperty $property = null): CatchExceptionMappingPrintCompilationFailedException
+    {
+        Assert::notNull($property);
+
+        return new CatchExceptionMappingPrintCompilationFailedException($property, $cause);
     }
 
     /**

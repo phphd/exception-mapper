@@ -6,6 +6,7 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
+use Throwable;
 
 /**
  * Compiles the mapping declared on a single reflection element into an exception-matching print.
@@ -31,4 +32,7 @@ interface ExceptionMappingCompiler
      * @return null|TPrint
      */
     public function compile(Reflector $reflector): ?ExceptionMatcherBlueprint;
+
+    /** @param TReflector $reflector */
+    public function compilationFailedException(Throwable $cause, Reflector $reflector): ExceptionMappingPrintCompilationFailedException;
 }

@@ -9,6 +9,7 @@ use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
@@ -32,6 +33,8 @@ use function var_export;
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException
  * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingPrintCompilationFailedException::getRootException
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerMiddleware
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyEagerExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\CatchEagerExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Delegating\DelegatingExceptionMappingCompilerMiddleware
@@ -57,6 +60,7 @@ final class EnumValueMatchConditionCompilerUnitTest extends TestCase
         ]);
 
         $container->addCompilerPass(new PublicServiceCompilerPass(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'));
+        $container->addCompilerPass(new PublicServiceCompilerPass(FaultTolerantExceptionMappingCompilerMiddleware::class));
         $container->addCompilerPass(new PublicServiceCompilerPass(ExceptionMappingCompilerMiddleware::class.'<'.EagerExceptionMappingCompiler::class.'>'));
 
         $container->compile();
@@ -67,7 +71,10 @@ final class EnumValueMatchConditionCompilerUnitTest extends TestCase
         /** @var ExceptionMappingCompilerMiddleware $eagerMiddleware */
         $eagerMiddleware = $container->get(ExceptionMappingCompilerMiddleware::class.'<'.EagerExceptionMappingCompiler::class.'>');
 
-        $this->compiler = $compiler->enwrap($eagerMiddleware);
+        /** @var FaultTolerantExceptionMappingCompilerMiddleware $faultTolerantMiddleware */
+        $faultTolerantMiddleware = $container->get(FaultTolerantExceptionMappingCompilerMiddleware::class);
+
+        $this->compiler = $compiler->enwrap($faultTolerantMiddleware)->enwrap($eagerMiddleware);
     }
 
     public function testThrowsWhenMatchConditionUsesNonValueErrorExceptionClass(): void

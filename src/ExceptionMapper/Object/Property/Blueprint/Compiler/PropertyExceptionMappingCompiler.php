@@ -39,24 +39,21 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
     /** @param ReflectionProperty $reflector */
     public function compile(Reflector $reflector): ?PropertyExceptionMatcherBlueprint
     {
-        try {
-            return $this->doCompile($reflector);
-        } catch (Throwable $e) {
-            throw new PropertyExceptionMappingPrintCompilationFailedException($reflector, $e);
-        }
-    }
+        $catchPrints = new MemoizingIteratorAggregate($this->compileCatchPrints($reflector));
 
-    private function doCompile(ReflectionProperty $property): ?PropertyExceptionMatcherBlueprint
-    {
-        $catchPrints = new MemoizingIteratorAggregate($this->compileCatchPrints($property));
-
-        $propertyPrint = new PropertyExceptionMatcherBlueprint($property, $catchPrints);
+        $propertyPrint = new PropertyExceptionMatcherBlueprint($reflector, $catchPrints);
 
         if ((new IsEmptyIterable($propertyPrint->catchPrints))()) {
             return null;
         }
 
         return $propertyPrint;
+    }
+
+    /** @param ReflectionProperty $reflector */
+    public function compilationFailedException(Throwable $cause, Reflector $reflector): PropertyExceptionMappingPrintCompilationFailedException
+    {
+        return new PropertyExceptionMappingPrintCompilationFailedException($reflector, $cause);
     }
 
     /**

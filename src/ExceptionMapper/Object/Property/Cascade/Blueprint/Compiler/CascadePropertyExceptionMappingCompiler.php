@@ -39,20 +39,17 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
     /** @param ReflectionProperty $reflector */
     public function compile(Reflector $reflector): ?CascadePropertyExceptionMatcherBlueprint
     {
-        try {
-            return $this->doCompile($reflector);
-        } catch (Throwable $e) {
-            throw new PropertyExceptionMappingPrintCompilationFailedException($reflector, $e);
-        }
-    }
-
-    private function doCompile(ReflectionProperty $property): ?CascadePropertyExceptionMatcherBlueprint
-    {
-        if (!$this->propertyType($property)->takes(self::possiblyExceptionMappedType())) {
+        if (!$this->propertyType($reflector)->takes(self::possiblyExceptionMappedType())) {
             return null;
         }
 
-        return new CascadePropertyExceptionMatcherBlueprint($property, $this->cascadeMatcherPrint);
+        return new CascadePropertyExceptionMatcherBlueprint($reflector, $this->cascadeMatcherPrint);
+    }
+
+    /** @param ReflectionProperty $reflector */
+    public function compilationFailedException(Throwable $cause, Reflector $reflector): PropertyExceptionMappingPrintCompilationFailedException
+    {
+        return new PropertyExceptionMappingPrintCompilationFailedException($reflector, $cause);
     }
 
     private function propertyType(ReflectionProperty $property): PropertyType

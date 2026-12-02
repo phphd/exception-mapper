@@ -49,34 +49,24 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
         ));
     }
 
-    /** @param ReflectionClass<object> $reflector */
-    public function compile(Reflector $reflector): ?ObjectExceptionMatcherBlueprint
-    {
-        try {
-            return $this->doCompile($reflector);
-        } catch (Throwable $e) {
-            throw new ObjectExceptionMappingPrintCompilationFailedException($reflector, $e);
-        }
-    }
-
     /**
-     * @param ReflectionClass<object> $reflectionClass
+     * @param ReflectionClass<object> $reflector
      *
      * @return ?ObjectExceptionMatcherBlueprint<object>
      */
-    private function doCompile(ReflectionClass $reflectionClass): ?ObjectExceptionMatcherBlueprint
+    public function compile(Reflector $reflector): ?ObjectExceptionMatcherBlueprint
     {
-        if (!self::isMappedClass($reflectionClass)) {
+        if (!self::isMappedClass($reflector)) {
             return null;
         }
 
-        if ($reflectionClass->isAbstract()) {
+        if ($reflector->isAbstract()) {
             throw new LogicException('#[Try_] on an abstract class has no effect: the attribute is not inherited by the subclasses.');
         }
 
         $objectPrint = new ObjectExceptionMatcherBlueprint(
-            $reflectionClass->getName(),
-            new MemoizingIteratorAggregate($this->compilePropertyPrints($properties = $reflectionClass->getProperties())),
+            $reflector->getName(),
+            new MemoizingIteratorAggregate($this->compilePropertyPrints($properties = $reflector->getProperties())),
             new MemoizingIteratorAggregate($this->compileCascadePropertyPrints($properties)),
         );
 
@@ -86,6 +76,12 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
         }
 
         return $objectPrint;
+    }
+
+    /** @param ReflectionClass<object> $reflector */
+    public function compilationFailedException(Throwable $cause, Reflector $reflector): ObjectExceptionMappingPrintCompilationFailedException
+    {
+        return new ObjectExceptionMappingPrintCompilationFailedException($reflector, $cause);
     }
 
     /**

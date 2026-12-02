@@ -7,8 +7,8 @@ namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use ReflectionProperty;
 use Reflector;
@@ -43,11 +43,7 @@ final class PropertyEagerExceptionMappingCompiler implements EagerExceptionMappi
             return null;
         }
 
-        try {
-            return $this->precompile($propertyPrint);
-        } catch (Throwable $e) {
-            throw new PropertyExceptionMappingPrintCompilationFailedException($reflector, $e);
-        }
+        return $this->precompile($propertyPrint);
     }
 
     /** @param PropertyExceptionMatcherBlueprint $print */
@@ -61,5 +57,11 @@ final class PropertyEagerExceptionMappingCompiler implements EagerExceptionMappi
             $print->property,
             iterator_to_array($print->catchPrints, preserve_keys: false),
         );
+    }
+
+    /** @param ReflectionProperty $reflector */
+    public function compilationFailedException(Throwable $cause, Reflector $reflector, mixed ...$context): ExceptionMappingPrintCompilationFailedException
+    {
+        return $this->compiler->compilationFailedException($cause, $reflector, ...$context);
     }
 }

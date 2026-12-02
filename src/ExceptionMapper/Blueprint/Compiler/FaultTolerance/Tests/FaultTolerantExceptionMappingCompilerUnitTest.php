@@ -9,10 +9,12 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
+use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Util\Log\SpyLogger;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LogLevel;
+use ReflectionClass;
 use Reflector;
 use stdClass;
 
@@ -46,21 +48,21 @@ final class FaultTolerantExceptionMappingCompilerUnitTest extends TestCase
     public function testCompilationFailurePropagatesUpTheStackWhenErrorReporterIsNotConfigured(): void
     {
         $compilerFailure = new LogicException('Mapping compiler failed.');
-        $this->compilerThrows($compilerFailure);
+        $compilationFailedException = $this->compilerThrows($compilerFailure, $reflector = self::reflector());
 
         $compiler = new FaultTolerantExceptionMappingCompiler($this->decoratedCompiler, errorReporter: null);
 
-        $this->expectExceptionObject($compilerFailure);
+        $this->expectExceptionObject($compilationFailedException);
 
-        $compiler->compile(self::reflector());
+        $compiler->compile($reflector);
     }
 
     public function testCompilationFailureIsReportedAndNullIsReturnedWhenErrorReporterIsConfigured(): void
     {
         $compilerFailure = new LogicException('Mapping compiler failed.');
-        $this->compilerThrows($compilerFailure);
+        $compilationFailedException = $this->compilerThrows($compilerFailure, $reflector = self::reflector());
 
-        $null = $this->compiler->compile($reflector = self::reflector());
+        $null = $this->compiler->compile($reflector);
         self::assertNull($null);
 
         self::assertSame([[
@@ -68,7 +70,7 @@ final class FaultTolerantExceptionMappingCompilerUnitTest extends TestCase
             'message' => 'Exception mapping compilation failed.',
             'context' => [
                 'subject_class' => $reflector::class,
-                'exception' => $compilerFailure,
+                'exception' => $compilationFailedException,
             ],
         ]], $this->errorReporter->flush());
     }
@@ -105,9 +107,16 @@ final class FaultTolerantExceptionMappingCompilerUnitTest extends TestCase
         return self::createStub(ExceptionMatcherBlueprint::class);
     }
 
-    private function compilerThrows(LogicException $compilerFailure): void
+    private function compilerThrows(LogicException $compilerFailure, Reflector $reflector): ObjectExceptionMappingPrintCompilationFailedException
     {
+        $compilationFailedException = new ObjectExceptionMappingPrintCompilationFailedException(new ReflectionClass(stdClass::class), $compilerFailure);
+
         $this->decoratedCompiler->method('compile')->willThrowException($compilerFailure);
+        $this->decoratedCompiler->method('compilationFailedException')->willReturnMap([
+            [$compilerFailure, $reflector, $compilationFailedException],
+        ]);
+
+        return $compilationFailedException;
     }
 
     /** @param ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcherNode> $print */

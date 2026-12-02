@@ -6,6 +6,7 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
+use Throwable;
 
 /**
  * @internal
@@ -23,4 +24,7 @@ interface ExceptionMappingCompilerDecorator extends ExceptionMappingCompiler
      * @return null|TPrint
      */
     public function compile(Reflector $reflector, mixed ...$context): ?ExceptionMatcherBlueprint;
+
+    /** @param TReflector $reflector */
+    public function compilationFailedException(Throwable $cause, Reflector $reflector, mixed ...$context): ExceptionMappingPrintCompilationFailedException;
 }
