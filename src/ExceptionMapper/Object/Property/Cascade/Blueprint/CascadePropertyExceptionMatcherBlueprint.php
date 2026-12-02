@@ -9,7 +9,6 @@ use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use PhPhD\ExceptionMapper\Object\ObjectExceptionMatcherNode;
-use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeValueExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\PropertyExceptionMatcherNode;
 use ReflectionProperty;
 
@@ -22,7 +21,8 @@ final class CascadePropertyExceptionMatcherBlueprint implements ExceptionMatcher
 {
     public function __construct(
         public readonly ReflectionProperty $property,
-        private readonly CascadeValueExceptionMatcherBlueprint $cascadeValuePrint,
+        /** @var ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher> */
+        private readonly ExceptionMatcherBlueprint $cascadeMatcherPrint,
     ) {
     }
 
@@ -43,7 +43,7 @@ final class CascadePropertyExceptionMatcherBlueprint implements ExceptionMatcher
             $matchers,
         );
 
-        if (null === $cascadeMatcher = $this->cascadeValuePrint->bind($propertyNode)) {
+        if (null === $cascadeMatcher = $this->cascadeMatcherPrint->bind($propertyNode)) {
             return null;
         }
 

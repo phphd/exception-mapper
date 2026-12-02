@@ -8,7 +8,7 @@ use Closure;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBlueprintRegistry;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeValueExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeExceptionMatcherBlueprint;
 use ReflectionProperty;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -27,10 +27,10 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
             ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMatcherBlueprint::class.'>',
             CascadePropertyExceptionMappingCompiler::class,
         )->args([
-            inline_service(CascadeValueExceptionMatcherBlueprint::class)
+            inline_service(CascadeExceptionMatcherBlueprint::class)
                 ->args([
                     // #[Autowire(lazy: ObjectExceptionMatcherBlueprintRegistry::class)]
-                    service(CascadeValueExceptionMatcherBlueprint::class.'::$printRegistry'),
+                    service(CascadeExceptionMatcherBlueprint::class.'::$printRegistry'),
                 ]),
         ])
         // Better when lazy, since ObjectExceptionMappingCompiler doesn't always reach it.
@@ -40,7 +40,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     // Making the property lazy, lest it creates a circular reference:
     $services
         ->set(
-            CascadeValueExceptionMatcherBlueprint::class.'::$printRegistry',
+            CascadeExceptionMatcherBlueprint::class.'::$printRegistry',
             ObjectExceptionMatcherBlueprintRegistry::class,
         )->lazy()
         ->factory('current')

@@ -7,10 +7,11 @@ namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
+use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\Type\PossiblyExceptionMappedType;
-use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeValueExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Type\PropertyType;
 use ReflectionProperty;
 use Reflector;
@@ -25,7 +26,8 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
 {
     /** @api */
     public function __construct(
-        private readonly CascadeValueExceptionMatcherBlueprint $cascadeValuePrint,
+        /** @var ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher> */
+        private readonly ExceptionMatcherBlueprint $cascadeMatcherPrint,
     ) {
     }
 
@@ -56,7 +58,7 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
             return null;
         }
 
-        return new CascadePropertyExceptionMatcherBlueprint($property, $this->cascadeValuePrint);
+        return new CascadePropertyExceptionMatcherBlueprint($property, $this->cascadeMatcherPrint);
     }
 
     private function propertyType(ReflectionProperty $property): PropertyType

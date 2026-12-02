@@ -9,7 +9,7 @@ use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Blueprint\Matcher\LateBindingExceptionMatcherIteratorAggregate;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\Composite\CompositeExceptionMatcher;
-use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeValueExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use PhPhD\ExceptionMapper\Object\Property\Type\Specification\MixedIterableType;
 
 use function is_int;
@@ -23,7 +23,8 @@ use function is_string;
 final class CascadeIterableExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
 {
     public function __construct(
-        private readonly CascadeValueExceptionMatcherBlueprint $cascadeValuePrint,
+        /** @var ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher> */
+        private readonly ExceptionMatcherBlueprint $cascadeMatcherPrint,
     ) {
     }
 
@@ -54,7 +55,7 @@ final class CascadeIterableExceptionMatcherBlueprint implements ExceptionMatcher
                 continue;
             }
 
-            yield new ItemOfIterableExceptionMatcherBlueprint($this->cascadeValuePrint, $key, $item);
+            yield new ItemOfIterableExceptionMatcherBlueprint($this->cascadeMatcherPrint, $key, $item);
         }
     }
 

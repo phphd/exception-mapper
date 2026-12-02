@@ -8,7 +8,6 @@ use ArrayIterator;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
-use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeValueExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\ItemOfIterableExceptionMatcherNode;
 
 /**
@@ -19,7 +18,8 @@ use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\ItemOfIterableE
 final class ItemOfIterableExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
 {
     public function __construct(
-        private readonly CascadeValueExceptionMatcherBlueprint $cascadeValuePrint,
+        /** @var ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher> */
+        private readonly ExceptionMatcherBlueprint $cascadeMatcherPrint,
         private readonly int|string $key,
         private readonly mixed $item,
     ) {
@@ -32,7 +32,7 @@ final class ItemOfIterableExceptionMatcherBlueprint implements ExceptionMatcherB
 
         $itemNode = new ItemOfIterableExceptionMatcherNode($embracingNode, $this->key, $this->item, $matchers);
 
-        if (null === $cascadeMatcher = $this->cascadeValuePrint->bind($itemNode)) {
+        if (null === $cascadeMatcher = $this->cascadeMatcherPrint->bind($itemNode)) {
             return null;
         }
 
