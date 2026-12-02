@@ -20,6 +20,20 @@ thereby allowing to return precise field-specific validation errors inferred fro
 
 Thence it makes up for what was lacking in tools for relating validation exceptions to their originator fields.
 
+## Credits 🙏
+
+### Jesus
+
+I would've been dead had it not been for Jesus. \
+He's the one who let me live, and He has permitted \
+favorable circumstances to facilitate the development of this library.
+
+### Adel Faizrakhmanov
+
+Back when I was writing in Laravel, it was his reasoning about domain validation expressed in a
+beautiful [book](https://github.com/adelf/acwa_book_ru)
+([English](https://github.com/adelf/acwa_book_en)) that gave birth to the idea of going all in on domain-driven validation and mapping the exceptions after the fact.
+
 ## Quick Start ⚡
 
 ### 1. Install 📥
