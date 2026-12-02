@@ -6,6 +6,7 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance;
 
 use Closure;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Psr\Log\LoggerInterface;
@@ -13,18 +14,15 @@ use Reflector;
 use Throwable;
 
 /**
- * Keeps broken mapping from spoiling the mapping process:
- * failure is reported, and the mapping's blueprint is skipped.
- *
  * @internal
  *
  * @template TReflector of Reflector
  * @template TPrint of ExceptionMatcherBlueprint
  * @template-covariant TCompiler of ExceptionMappingCompiler<TReflector,TPrint>
  *
- * @implements ExceptionMappingCompiler<TReflector,TPrint>
+ * @implements ExceptionMappingCompilerDecorator<TReflector,TPrint>
  */
-final class FaultTolerantExceptionMappingCompiler implements ExceptionMappingCompiler
+final class FaultTolerantExceptionMappingCompiler implements ExceptionMappingCompilerDecorator
 {
     public function __construct(
         /** @var TCompiler */
@@ -70,12 +68,12 @@ final class FaultTolerantExceptionMappingCompiler implements ExceptionMappingCom
             return $closure($subject, ...$context);
         } catch (Throwable $compilerFailure) {
             if (null !== $this->errorReporter) {
-                // One broken mapping element won't spoil the whole match model.
                 $this->errorReporter->error('Exception mapping compilation failed.', [
                     'subject_class' => $subject::class,
                     'exception' => $compilerFailure,
                 ]);
 
+                // Keeps a single broken mapping from spoiling the whole mapping tree
                 return null;
             }
 
