@@ -117,31 +117,29 @@ final class ClassMappingLinter implements MappingLinter
         }
 
         // Or lacks #[Try] attribute:
-        return yield from $this->possiblyMissingTryAttribute($reflectionClass);
+        yield from $this->possiblyMissingTryAttribute($reflectionClass);
+
+        return yield from $this->compilationDefectCollector->flushDefects();
     }
 
     /**
      * @param ReflectionClass<object> $reflectionClass
      *
-     * @return list<MappingDefect>
+     * @return Generator<MappingDefect>
      */
-    private function possiblyMissingTryAttribute(ReflectionClass $reflectionClass): array
+    private function possiblyMissingTryAttribute(ReflectionClass $reflectionClass): Generator
     {
         // The class does not compile, but it might be so due to a missing #[Try_] attribute
-        $missingTryDefects = [];
-
         foreach ($reflectionClass->getProperties() as $property) {
             if (null !== $this->propertyCompiler->compile($property)) {
                 // If class's property has a catch print,
                 // but the class itself has no print, that's a defect
-                $missingTryDefects[] = MappingDefect::warning(
+                yield MappingDefect::warning(
                     'Properties declare #[Catch_] mappings, but the class is not marked with #[Try_] attribute, so it never matches.',
                     DefectLocation::atProperty($property),
                 );
             }
         }
-
-        return $missingTryDefects;
     }
 
     /**
