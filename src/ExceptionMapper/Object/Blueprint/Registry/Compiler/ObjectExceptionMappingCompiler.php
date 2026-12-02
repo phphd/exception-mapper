@@ -97,8 +97,8 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
 
         $objectPrint = new ObjectExceptionMatcherBlueprint(
             $reflectionClass->getName(),
-            new MemoizingIteratorAggregate($this->compilePropertyPrints($reflectionClass)),
-            new MemoizingIteratorAggregate($this->compileCascadePropertyPrints($reflectionClass)),
+            new MemoizingIteratorAggregate($this->compilePropertyPrints($properties = $reflectionClass->getProperties())),
+            new MemoizingIteratorAggregate($this->compileCascadePropertyPrints($properties)),
         );
 
         /** @noinspection PhpConditionAlreadyCheckedInspection */
@@ -110,13 +110,13 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /**
-     * @param ReflectionClass<object> $reflectionClass
+     * @param list<ReflectionProperty> $reflectionProperties
      *
      * @return Generator<int,PropertyExceptionMatcherBlueprint>
      */
-    private function compilePropertyPrints(ReflectionClass $reflectionClass): Generator
+    private function compilePropertyPrints(array $reflectionProperties): Generator
     {
-        foreach ($reflectionClass->getProperties() as $reflectionProperty) {
+        foreach ($reflectionProperties as $reflectionProperty) {
             if (null !== $propertyPrint = $this->propertyCompiler->compile($reflectionProperty)) {
                 yield $propertyPrint;
             }
@@ -124,13 +124,13 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /**
-     * @param ReflectionClass<object> $reflectionClass
+     * @param list<ReflectionProperty> $reflectionProperties
      *
      * @return Generator<int,CascadePropertyExceptionMatcherBlueprint>
      */
-    private function compileCascadePropertyPrints(ReflectionClass $reflectionClass): Generator
+    private function compileCascadePropertyPrints(array $reflectionProperties): Generator
     {
-        foreach ($reflectionClass->getProperties() as $reflectionProperty) {
+        foreach ($reflectionProperties as $reflectionProperty) {
             if (null !== $cascadePropertyPrint = $this->cascadePropertyCompiler->compile($reflectionProperty)) {
                 yield $cascadePropertyPrint;
             }
