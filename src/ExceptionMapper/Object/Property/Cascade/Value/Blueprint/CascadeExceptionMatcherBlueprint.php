@@ -16,7 +16,7 @@ use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Object\Blueprint\Cascade
  *
  * @implements ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher>
  */
-final class CascadeValueExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
+final class CascadeExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
 {
     private readonly CascadeObjectExceptionMatcherBlueprint $cascadeObjectBlueprint;
 
