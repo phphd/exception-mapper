@@ -14,11 +14,11 @@ use PHPat\Test\Attributes\TestRule;
 use PHPat\Test\Builder\BuildStep;
 use PHPat\Test\PHPat;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\Matcher\DeferredExceptionMatcherIterator;
 use PhPhD\ExceptionMapper\ExceptionMapper;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\FaultTolerance\FaultTolerantExceptionMapper;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
-use PhPhD\ExceptionMapper\Matcher\ExceptionMatcherIteratorAggregate;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\CompilingObjectExceptionMatcherBlueprintRegistry;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBlueprintRegistry;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
@@ -355,8 +355,6 @@ final class ArchitectureRuleSet
             Selector::implements(ExceptionMatcher::class),
             Selector::classname(ExceptionMatcherNode::class),
             Selector::implements(ExceptionMatcherNode::class),
-            Selector::classname(ExceptionMatcherIteratorAggregate::class),
-            Selector::implements(ExceptionMatcherIteratorAggregate::class),
             Selector::classname(PropertyPath::class),
         );
     }
@@ -366,6 +364,7 @@ final class ArchitectureRuleSet
         return Selector::AnyOf(
             Selector::classname(ExceptionMatcherBlueprint::class),
             Selector::implements(ExceptionMatcherBlueprint::class),
+            Selector::classname(DeferredExceptionMatcherIterator::class),
             Selector::classname(ObjectExceptionMatcherBlueprintRegistry::class),
         );
     }

@@ -27,7 +27,7 @@ final class EnumValueMatchConditionBlueprint implements MatchConditionBlueprint
     }
 
     /** @return MatchCondition<ValueError> */
-    public function bind(ExceptionMatcherNode $node): MatchCondition
+    public function instantiateFor(ExceptionMatcherNode $node): MatchCondition
     {
         $value = $node->getValue();
 

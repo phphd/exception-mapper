@@ -23,7 +23,7 @@ final class CascadeObjectExceptionMatcherBlueprint implements ExceptionMatcherBl
     ) {
     }
 
-    public function bind(ExceptionMatcherNode $embracingNode): ?ObjectExceptionMatcherNode
+    public function instantiateFor(ExceptionMatcherNode $embracingNode): ?ObjectExceptionMatcherNode
     {
         if (!self::isObject()($object = $embracingNode->getValue())) {
             return null;
@@ -40,7 +40,7 @@ final class CascadeObjectExceptionMatcherBlueprint implements ExceptionMatcherBl
             return null;
         }
 
-        return $objectPrint->bind($embracingNode, $object);
+        return $objectPrint->instantiateFor($embracingNode, $object);
     }
 
     public static function isObject(): MixedObjectType

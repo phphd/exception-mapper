@@ -34,7 +34,7 @@ final class ExceptionToMatchListMapper implements ExceptionMapper
             return null;
         }
 
-        $matcher = $matcherBlueprint->bind(object: $object);
+        $matcher = $matcherBlueprint->instantiateFor(object: $object);
 
         $exceptions = $this->exceptionUnwrapper->unwrap($exception);
         $reciprocal = new ExceptionReciprocal($exceptions);

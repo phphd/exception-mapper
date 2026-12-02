@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Blueprint;
 
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Blueprint\Matcher\LateBindingExceptionMatcherIteratorAggregate;
+use PhPhD\ExceptionMapper\Blueprint\Matcher\DeferredExceptionMatcherIterator;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\ObjectExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -32,7 +32,7 @@ final class ObjectExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
     }
 
     /** @param ?T $object */
-    public function bind(?ExceptionMatcherNode $embracingNode = null, ?object $object = null): ObjectExceptionMatcherNode
+    public function instantiateFor(?ExceptionMatcherNode $embracingNode = null, ?object $object = null): ObjectExceptionMatcherNode
     {
         Assert::notNull($object);
         Assert::isInstanceOf($object, $this->className); // @phpstan-ignore staticMethod.alreadyNarrowedType
@@ -40,12 +40,12 @@ final class ObjectExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
         $objectNode = new ObjectExceptionMatcherNode(
             $object,
             $embracingNode,
-            $catchProperties = new LateBindingExceptionMatcherIteratorAggregate($this->catchPropertyPrints),
-            $cascadeProperties = new LateBindingExceptionMatcherIteratorAggregate($this->cascadePropertyPrints),
+            $catchPropertyMatchers = new DeferredExceptionMatcherIterator($this->catchPropertyPrints),
+            $cascadePropertyMatchers = new DeferredExceptionMatcherIterator($this->cascadePropertyPrints),
         );
 
-        $catchProperties->attachNode($objectNode);
-        $cascadeProperties->attachNode($objectNode);
+        $catchPropertyMatchers->bindNode($objectNode);
+        $cascadePropertyMatchers->bindNode($objectNode);
 
         return $objectNode;
     }

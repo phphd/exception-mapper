@@ -24,7 +24,7 @@ final class PreCompiledMatchConditionBlueprint implements MatchConditionBlueprin
     }
 
     /** @return MatchCondition<T> */
-    public function bind(?ExceptionMatcherNode $node = null): MatchCondition
+    public function instantiateFor(?ExceptionMatcherNode $node = null): MatchCondition
     {
         return $this->condition;
     }

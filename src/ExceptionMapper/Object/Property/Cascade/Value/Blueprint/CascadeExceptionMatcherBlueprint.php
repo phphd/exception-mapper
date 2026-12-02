@@ -33,9 +33,9 @@ final class CascadeExceptionMatcherBlueprint implements ExceptionMatcherBlueprin
         $this->cascadeIterableBlueprint = new CascadeIterableExceptionMatcherBlueprint($this);
     }
 
-    public function bind(ExceptionMatcherNode $embracingNode): ?ExceptionMatcher
+    public function instantiateFor(ExceptionMatcherNode $embracingNode): ?ExceptionMatcher
     {
-        return $this->cascadeObjectBlueprint->bind($embracingNode)
-            ?? $this->cascadeIterableBlueprint->bind($embracingNode);
+        return $this->cascadeObjectBlueprint->instantiateFor($embracingNode)
+            ?? $this->cascadeIterableBlueprint->instantiateFor($embracingNode);
     }
 }

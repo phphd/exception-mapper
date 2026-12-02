@@ -34,7 +34,7 @@ final class ValidationFailedExceptionMatchConditionCompiler implements MatchCond
         return $this;
     }
 
-    public function bind(ExceptionMatcherNode $node): ValidationFailedExceptionMatchCondition
+    public function instantiateFor(ExceptionMatcherNode $node): ValidationFailedExceptionMatchCondition
     {
         return new ValidationFailedExceptionMatchCondition($node->getValue());
     }
