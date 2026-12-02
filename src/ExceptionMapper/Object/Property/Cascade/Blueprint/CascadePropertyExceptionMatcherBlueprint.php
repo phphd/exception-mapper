@@ -29,13 +29,17 @@ final class CascadePropertyExceptionMatcherBlueprint implements ExceptionMatcher
     /** @param ObjectExceptionMatcherNode $embracingNode */
     public function bind(ExceptionMatcherNode $embracingNode): ?PropertyExceptionMatcherNode
     {
+        if (!$this->property->isInitialized($object = $embracingNode->getLeafObject())) {
+            return null;
+        }
+
         /** @var ArrayIterator<int,ExceptionMatcher> $matchers */
         $matchers = new ArrayIterator();
 
         $propertyNode = new PropertyExceptionMatcherNode(
             $embracingNode,
             $this->property->getName(),
-            $this->getPropertyValue($embracingNode->getLeafObject()),
+            $this->property->getValue($object),
             $matchers,
         );
 
@@ -46,14 +50,5 @@ final class CascadePropertyExceptionMatcherBlueprint implements ExceptionMatcher
         $matchers->append($cascadeMatcher);
 
         return $propertyNode;
-    }
-
-    private function getPropertyValue(object $object): mixed
-    {
-        if (!$this->property->isInitialized($object)) {
-            return null;
-        }
-
-        return $this->property->getValue($object);
     }
 }
