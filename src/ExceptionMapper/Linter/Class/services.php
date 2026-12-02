@@ -6,6 +6,7 @@ namespace PhPhD\ExceptionMapper\Linter;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Linter\Class\ClassMappingLinter;
 use PhPhD\ExceptionMapper\Linter\Class\CompilationDefectCollector;
 use PhPhD\ExceptionMapper\Linter\Report\LintReport;
@@ -15,12 +16,17 @@ use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlue
 use PhPhD\ExceptionMapper\Util\Log\SpyLogger;
 use ReflectionClass;
 use ReflectionProperty;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
-return static function (ContainerConfigurator $configurator): void {
+return static function (ContainerConfigurator $configurator, ContainerBuilder $container): void {
+    if (PhdExceptionMapperExtension::isDebugDisabled($container)) {
+        return;
+    }
+
     $services = $configurator->services();
 
     $services
