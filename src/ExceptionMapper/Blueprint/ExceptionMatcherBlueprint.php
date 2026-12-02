@@ -21,5 +21,5 @@ interface ExceptionMatcherBlueprint
      *
      * @return ?TResultingMatcher
      */
-    public function bind(ExceptionMatcherNode $embracingNode): ?ExceptionMatcher;
+    public function instantiateFor(ExceptionMatcherNode $embracingNode): ?ExceptionMatcher;
 }

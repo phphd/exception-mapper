@@ -35,11 +35,11 @@ final class CatchExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
      *
      * @return CatchExceptionMatcherNode<TException>
      */
-    public function bind(ExceptionMatcherNode $embracingNode): CatchExceptionMatcherNode
+    public function instantiateFor(ExceptionMatcherNode $embracingNode): CatchExceptionMatcherNode
     {
         return new CatchExceptionMatcherNode(
             $embracingNode,
-            $this->conditionPrint->bind($embracingNode),
+            $this->conditionPrint->instantiateFor($embracingNode),
             $this->formatterId,
             $this->messageTemplate,
         );

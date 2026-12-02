@@ -5,18 +5,20 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Blueprint\Matcher;
 
 use Iterator;
+use IteratorAggregate;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
-use PhPhD\ExceptionMapper\Matcher\ExceptionMatcherIteratorAggregate;
 use Webmozart\Assert\Assert;
 
 /**
  * @internal
  *
  * @template TEmbracingNode of ExceptionMatcherNode
+ *
+ * @implements IteratorAggregate<int,ExceptionMatcher>
  */
-final class LateBindingExceptionMatcherIteratorAggregate implements ExceptionMatcherIteratorAggregate
+final class DeferredExceptionMatcherIterator implements IteratorAggregate
 {
     /** @var ?TEmbracingNode */
     private ?ExceptionMatcherNode $embracingNode = null;
@@ -28,19 +30,20 @@ final class LateBindingExceptionMatcherIteratorAggregate implements ExceptionMat
     }
 
     /** @param TEmbracingNode $embracingNode */
-    public function attachNode(ExceptionMatcherNode $embracingNode): void
+    public function bindNode(ExceptionMatcherNode $embracingNode): void
     {
         Assert::null($this->embracingNode);
 
         $this->embracingNode = $embracingNode;
     }
 
+    /** @return Iterator<int,ExceptionMatcher> */
     public function getIterator(): Iterator
     {
         Assert::notNull($this->embracingNode);
 
         foreach ($this->prints as $print) {
-            if (null !== $matcher = $print->bind($this->embracingNode)) {
+            if (null !== $matcher = $print->instantiateFor($this->embracingNode)) {
                 yield $matcher;
             }
         }

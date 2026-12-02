@@ -44,7 +44,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint
  * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeExceptionMatcherBlueprint
  * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Object\Blueprint\CascadeObjectExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Blueprint\Matcher\LateBindingExceptionMatcherIteratorAggregate
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Matcher\DeferredExceptionMatcherIterator
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMatcherNode
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Class\ExceptionClassMatchCondition

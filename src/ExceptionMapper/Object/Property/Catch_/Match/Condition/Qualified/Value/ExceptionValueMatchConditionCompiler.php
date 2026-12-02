@@ -33,7 +33,7 @@ final class ExceptionValueMatchConditionCompiler implements MatchConditionCompil
         return $this;
     }
 
-    public function bind(ExceptionMatcherNode $node): ExceptionValueMatchCondition
+    public function instantiateFor(ExceptionMatcherNode $node): ExceptionValueMatchCondition
     {
         return new ExceptionValueMatchCondition($node->getValue());
     }

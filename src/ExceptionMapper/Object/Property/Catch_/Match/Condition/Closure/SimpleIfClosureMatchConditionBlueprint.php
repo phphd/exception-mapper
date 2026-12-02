@@ -23,7 +23,7 @@ final class SimpleIfClosureMatchConditionBlueprint implements MatchConditionBlue
         Assert::methodExists(...$if);
     }
 
-    public function bind(ExceptionMatcherNode $node): ClosureMatchCondition
+    public function instantiateFor(ExceptionMatcherNode $node): ClosureMatchCondition
     {
         $object = $node->getLeafObject();
 

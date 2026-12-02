@@ -19,7 +19,7 @@ use Symfony\Component\Uid\Exception\InvalidArgumentException as InvalidUidExcept
 final class UidValueMatchConditionBlueprint implements MatchConditionBlueprint
 {
     /** @return MatchCondition<InvalidUidException> */
-    public function bind(ExceptionMatcherNode $node): MatchCondition
+    public function instantiateFor(ExceptionMatcherNode $node): MatchCondition
     {
         $value = $node->getValue();
 

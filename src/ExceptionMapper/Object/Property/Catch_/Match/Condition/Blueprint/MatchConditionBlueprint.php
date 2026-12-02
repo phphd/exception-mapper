@@ -16,5 +16,5 @@ use Throwable;
 interface MatchConditionBlueprint
 {
     /** @return MatchCondition<T> */
-    public function bind(ExceptionMatcherNode $node): MatchCondition;
+    public function instantiateFor(ExceptionMatcherNode $node): MatchCondition;
 }

@@ -26,7 +26,7 @@ final class CompositeMatchConditionBlueprint implements MatchConditionBlueprint
     ) {
     }
 
-    public function bind(ExceptionMatcherNode $node): CompositeMatchCondition
+    public function instantiateFor(ExceptionMatcherNode $node): CompositeMatchCondition
     {
         return new CompositeMatchCondition(new MemoizingIteratorAggregate($this->conditions($node)));
     }
@@ -52,7 +52,7 @@ final class CompositeMatchConditionBlueprint implements MatchConditionBlueprint
     private function conditions(ExceptionMatcherNode $node): Iterator
     {
         foreach ($this->prints as $print) {
-            yield $print->bind($node);
+            yield $print->instantiateFor($node);
         }
     }
 }

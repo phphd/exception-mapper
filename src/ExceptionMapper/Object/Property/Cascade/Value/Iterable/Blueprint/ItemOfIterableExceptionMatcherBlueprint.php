@@ -25,14 +25,14 @@ final class ItemOfIterableExceptionMatcherBlueprint implements ExceptionMatcherB
     ) {
     }
 
-    public function bind(ExceptionMatcherNode $embracingNode): ?ItemOfIterableExceptionMatcherNode
+    public function instantiateFor(ExceptionMatcherNode $embracingNode): ?ItemOfIterableExceptionMatcherNode
     {
         /** @var ArrayIterator<int,ExceptionMatcher> $matchers */
         $matchers = new ArrayIterator();
 
         $itemNode = new ItemOfIterableExceptionMatcherNode($embracingNode, $this->key, $this->item, $matchers);
 
-        if (null === $cascadeMatcher = $this->cascadeMatcherPrint->bind($itemNode)) {
+        if (null === $cascadeMatcher = $this->cascadeMatcherPrint->instantiateFor($itemNode)) {
             return null;
         }
 

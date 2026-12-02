@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Blueprint;
 
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Blueprint\Matcher\LateBindingExceptionMatcherIteratorAggregate;
+use PhPhD\ExceptionMapper\Blueprint\Matcher\DeferredExceptionMatcherIterator;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\ObjectExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
@@ -28,16 +28,16 @@ final class PropertyExceptionMatcherBlueprint implements ExceptionMatcherBluepri
     }
 
     /** @param ObjectExceptionMatcherNode $embracingNode */
-    public function bind(ExceptionMatcherNode $embracingNode): PropertyExceptionMatcherNode
+    public function instantiateFor(ExceptionMatcherNode $embracingNode): PropertyExceptionMatcherNode
     {
         $propertyNode = new PropertyExceptionMatcherNode(
             $embracingNode,
             $this->property->getName(),
             $this->getPropertyValue($embracingNode->getLeafObject()),
-            $matchersIterable = new LateBindingExceptionMatcherIteratorAggregate($this->catchPrints),
+            $catchMatchers = new DeferredExceptionMatcherIterator($this->catchPrints),
         );
 
-        $matchersIterable->attachNode($propertyNode);
+        $catchMatchers->bindNode($propertyNode);
 
         return $propertyNode;
     }

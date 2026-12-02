@@ -433,7 +433,7 @@ final class DisqualifiedRolesMatchConditionCompiler implements MatchConditionCom
     }
 
     /** @return MatchCondition<ConflictingRolesException> */
-    public function bind(ExceptionMatcherNode $node): MatchCondition
+    public function instantiateFor(ExceptionMatcherNode $node): MatchCondition
     {
         /** @var list<string> $roleIds */
         $roleIds = $node->getValue();
@@ -455,7 +455,7 @@ It has two parts:
 
   > Validating only in `compile()` is what lets a mapping be checked without running any code.
 
-- `bind()` — read the **runtime context** via `MatchingRule` (`getValue()`, `getEnclosingObject()`, etc.).
+- `instantiateFor()` — read the **runtime context** via `MatchingRule` (`getValue()`, `getEnclosingObject()`, etc.).
   > If you need no property value for the condition, you can return the condition \
   > right from the `compile()` method by wrapping it into `new PreCompiledMatchConditionBlueprint()`.
 
