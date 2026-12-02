@@ -6,6 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
@@ -30,7 +31,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ])
     ;
 
-    if ($container->hasParameter('kernel.debug') && false === $container->getParameter('kernel.debug')) {
+    if (PhdExceptionMapperExtension::isFaultTolerantMode($container)) {
         $compiler->call('enwrap', [service(FaultTolerantExceptionMappingCompilerMiddleware::class)], returnsClone: true);
     }
 };

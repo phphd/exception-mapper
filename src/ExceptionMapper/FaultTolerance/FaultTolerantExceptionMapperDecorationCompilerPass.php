@@ -24,18 +24,13 @@ final class FaultTolerantExceptionMapperDecorationCompilerPass implements Compil
 
     public function process(ContainerBuilder $container): void
     {
-        if (!self::isFaultTolerantMode($container)) {
+        if (!PhdExceptionMapperExtension::isFaultTolerantMode($container)) {
             return;
         }
 
         foreach (array_keys($container->findTaggedServiceIds(FaultTolerantExceptionMapper::class)) as $mapperId) {
             self::decorateWithFaultTolerance($container, $mapperId);
         }
-    }
-
-    private static function isFaultTolerantMode(ContainerBuilder $container): bool
-    {
-        return $container->hasParameter('kernel.debug') && false === $container->getParameter('kernel.debug');
     }
 
     private static function decorateWithFaultTolerance(ContainerBuilder $container, string $mapperId): void

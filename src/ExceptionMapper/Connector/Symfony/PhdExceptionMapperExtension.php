@@ -170,6 +170,18 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
     }
 
     /** @internal */
+    public static function isDebugDisabled(ContainerBuilder $container): bool
+    {
+        return $container->hasParameter('kernel.debug') && false === $container->getParameter('kernel.debug');
+    }
+
+    /** @internal */
+    public static function isFaultTolerantMode(ContainerBuilder $container): bool
+    {
+        return self::isDebugDisabled($container);
+    }
+
+    /** @internal */
     public static function nativeProxiesAreSupported(): bool
     {
         return \PHP_VERSION_ID >= 80400
