@@ -17,6 +17,7 @@ use PhPhD\ExceptionMapper\Linter\Tests\Stub\IncompatibleFormatterMessage;
 use PhPhD\ExceptionMapper\Linter\Tests\Stub\LazilyDiscoveredUnknownMatchConditionMessage;
 use PhPhD\ExceptionMapper\Linter\Tests\Stub\StrayCatch\ChildOfStrayParentCatchMessage;
 use PhPhD\ExceptionMapper\Linter\Tests\Stub\StrayCatch\PrivateParentCatchMessage;
+use PhPhD\ExceptionMapper\Linter\Tests\Stub\TryAbsentCatchBrokenMessage;
 use PhPhD\ExceptionMapper\Linter\Tests\Stub\TryPresentCatchAbsentMessage;
 use PhPhD\ExceptionMapper\Linter\Tests\Stub\UndefinedConstantConditionMessage;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Tests\Stub\RootObject;
@@ -111,6 +112,21 @@ final class MappingLinterUnitTest extends TestCase
         self::assertSame(MessageWithNoTryAttribute::class.'::$property', $defect->getLocation()->toReference());
         self::assertSame([
             'Properties declare #[Catch_] mappings, but the class is not marked with #[Try_] attribute, so it never matches.',
+        ], $defect->getMessages());
+    }
+
+    public function testBrokenCatchAttributedPropertiesOfMissingTryAttributeClassAreReported(): void
+    {
+        [$classReport] = $this->linter->lint([TryAbsentCatchBrokenMessage::class])->getClassReports();
+
+        [$defect] = $classReport->getDefects();
+        self::assertCount(1, $classReport->getDefects());
+
+        self::assertSame(DefectSeverity::Error, $defect->getSeverity());
+        self::assertSame(TryAbsentCatchBrokenMessage::class.'::$divisor', $defect->getLocation()->toReference());
+        self::assertSame([
+            'Specified origin class/function "isset" does not exist.',
+            '#[Catch_] exception mapping compilation failed.',
         ], $defect->getMessages());
     }
 

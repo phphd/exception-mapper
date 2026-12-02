@@ -82,7 +82,8 @@ final class ExceptionTraceOriginMatchConditionCompiler implements MatchCondition
             return null;
         }
 
-        return new LogicException(sprintf('Specified origin class "%s" does not exist.', $originClassName));
+        /** There's an {@see is_callable()} check in {@see Catch_::getFrom()} */
+        return new LogicException(sprintf('Specified origin class/function "%s" does not exist.', $originClassName));
     }
 
     /**
