@@ -110,11 +110,13 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /**
+     * @internal
+     *
      * @param list<ReflectionProperty> $reflectionProperties
      *
      * @return Generator<int,PropertyExceptionMatcherBlueprint>
      */
-    private function compilePropertyPrints(array $reflectionProperties): Generator
+    public function compilePropertyPrints(array $reflectionProperties): Generator
     {
         foreach ($reflectionProperties as $reflectionProperty) {
             if (null !== $propertyPrint = $this->propertyCompiler->compile($reflectionProperty)) {

@@ -9,6 +9,6 @@ namespace PhPhD\ExceptionMapper\Linter\Tests\Stub;
  * Because it is final, no print-bearing subclass can be assigned in its place,
  * so a property typed with it can never hold a matchable object.
  */
-final class NonMatchableObject
+final class TryAbsentFinalMessage
 {
 }

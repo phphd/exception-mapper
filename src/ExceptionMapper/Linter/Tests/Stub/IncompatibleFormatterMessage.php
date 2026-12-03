@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Linter\Tests\Stub\Invalid;
+namespace PhPhD\ExceptionMapper\Linter\Tests\Stub;
 
 use DivisionByZeroError;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;

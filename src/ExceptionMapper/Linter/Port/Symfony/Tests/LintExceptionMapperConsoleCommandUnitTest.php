@@ -8,7 +8,7 @@ use Closure;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
 use PhPhD\ExceptionMapper\Linter\Port\Symfony\LintExceptionMapperConsoleCommand;
-use PhPhD\ExceptionMapper\Linter\Tests\Stub\Invalid\UndefinedConstantConditionMessage;
+use PhPhD\ExceptionMapper\Linter\Tests\Stub\UndefinedConstantConditionMessage;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\HandleableMessageStub;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\MessageWithNoTryAttribute;
 use PHPUnit\Framework\TestCase;
@@ -71,15 +71,15 @@ final class LintExceptionMapperConsoleCommandUnitTest extends TestCase
         self::assertSame(
             <<<'TXT'
              ----------------------------------------------------------------------------------------------------------------
-              src/ExceptionMapper/Linter/Tests/Stub/Invalid/UndefinedConstantConditionMessage.php
+              src/ExceptionMapper/Linter/Tests/Stub/UndefinedConstantConditionMessage.php
              ----------------------------------------------------------------------------------------------------------------
-              ✏️	   PhPhD\ExceptionMapper\Linter\Tests\Stub\Invalid\UndefinedConstantConditionMessage::$divisor
+              ✏️	   PhPhD\ExceptionMapper\Linter\Tests\Stub\UndefinedConstantConditionMessage::$divisor
               [ERROR]  Undefined constant
                        "PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Undefined\undefined_condition"
                        ↳ #[Catch_] attribute instantiation failed.
                          ↳ #[Catch_] exception mapping compilation failed.
 
-              ✏️	   PhPhD\ExceptionMapper\Linter\Tests\Stub\Invalid\UndefinedConstantConditionMessage
+              ✏️	   PhPhD\ExceptionMapper\Linter\Tests\Stub\UndefinedConstantConditionMessage
               [ERROR]  #[Try_] class does not define any #[Catch_] mappings and no cascade matchable properties, so it never
                        matches.
                        ↳ Class exception mapping compilation has failed.
