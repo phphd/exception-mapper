@@ -12,7 +12,11 @@ use PhPhD\ExceptionMapper\Object\Try_;
  * matchable object, so the compiler produces no {@see ObjectExceptionMatcherBlueprint} and the class can never match.
  */
 #[Try_]
-final class TryWithNoCatchAttributesMessage
+final class TryPresentCatchAbsentMessage
 {
     private int $value = 0;
+
+    private TryAbsentFinalMessage $nested;
+
+    // private ?self $next; // doesn't count for nested matching even though self has #[Try]
 }
