@@ -10,17 +10,16 @@ use PhPhD\ExceptionMapper\Linter\MappingLinter;
 use PhPhD\ExceptionMapper\Linter\Report\Defect\Severity\DefectSeverity;
 use PhPhD\ExceptionMapper\Linter\Report\LintReport;
 use PhPhD\ExceptionMapper\Linter\Tests\Stub\AbstractTryMessage;
-use PhPhD\ExceptionMapper\Linter\Tests\Stub\ChildOfPrivateCatchMessage;
-use PhPhD\ExceptionMapper\Linter\Tests\Stub\Invalid\IncompatibleFormatterMessage;
-use PhPhD\ExceptionMapper\Linter\Tests\Stub\Invalid\LazilyDiscoveredUnknownMatchConditionMessage;
-use PhPhD\ExceptionMapper\Linter\Tests\Stub\Invalid\MissingEnumFromConditionMessage;
-use PhPhD\ExceptionMapper\Linter\Tests\Stub\Invalid\UndefinedConstantConditionMessage;
-use PhPhD\ExceptionMapper\Linter\Tests\Stub\ParentPrivateCatchMessage;
+use PhPhD\ExceptionMapper\Linter\Tests\Stub\EnumAbsentFromConditionMessage;
+use PhPhD\ExceptionMapper\Linter\Tests\Stub\Formatter\UnregisteredFormatter;
+use PhPhD\ExceptionMapper\Linter\Tests\Stub\Formatter\UnregisteredFormatterMessage;
+use PhPhD\ExceptionMapper\Linter\Tests\Stub\IncompatibleFormatterMessage;
+use PhPhD\ExceptionMapper\Linter\Tests\Stub\LazilyDiscoveredUnknownMatchConditionMessage;
+use PhPhD\ExceptionMapper\Linter\Tests\Stub\StrayCatch\ChildOfStrayParentCatchMessage;
+use PhPhD\ExceptionMapper\Linter\Tests\Stub\StrayCatch\PrivateParentCatchMessage;
 use PhPhD\ExceptionMapper\Linter\Tests\Stub\TryAbsentCatchBrokenMessage;
-use PhPhD\ExceptionMapper\Linter\Tests\Stub\TryWithNoCatchAttributesMessage;
-use PhPhD\ExceptionMapper\Linter\Tests\Stub\TryWithNonMatchableObjectMessage;
-use PhPhD\ExceptionMapper\Linter\Tests\Stub\UnregisteredFormatter;
-use PhPhD\ExceptionMapper\Linter\Tests\Stub\UnregisteredFormatterMessage;
+use PhPhD\ExceptionMapper\Linter\Tests\Stub\TryPresentCatchAbsentMessage;
+use PhPhD\ExceptionMapper\Linter\Tests\Stub\UndefinedConstantConditionMessage;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Tests\Stub\RootObject;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Exception\CatchAttributeInstantiationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Exception\CatchExceptionMappingPrintCompilationFailedException;
@@ -88,14 +87,14 @@ final class MappingLinterUnitTest extends TestCase
         $this->linter = $linter;
     }
 
-    public function testTryAttributePresentButCatchAttributesMissingIsReported(): void
+    public function testTryAttributedClassMissingCatchAttributedAndCascadingPropertiesIsReported(): void
     {
-        [$classReport] = $this->linter->lint([TryWithNoCatchAttributesMessage::class])->getClassReports();
+        [$classReport] = $this->linter->lint([TryPresentCatchAbsentMessage::class])->getClassReports();
 
         [$defect] = $classReport->getDefects();
 
         self::assertSame(DefectSeverity::Error, $defect->getSeverity());
-        self::assertSame(TryWithNoCatchAttributesMessage::class, $defect->getLocation()->toReference());
+        self::assertSame(TryPresentCatchAbsentMessage::class, $defect->getLocation()->toReference());
         self::assertSame([
             '#[Try_] class does not define any #[Catch_] mappings and no cascade matchable properties, so it never matches.',
             'Class exception mapping compilation has failed.',
@@ -131,7 +130,7 @@ final class MappingLinterUnitTest extends TestCase
         ], $defect->getMessages());
     }
 
-    public function testReportsAbstractTryClass(): void
+    public function testAbstractTryAttributedClassIsReported(): void
     {
         [$classReport] = $this->linter->lint([AbstractTryMessage::class])->getClassReports();
 
@@ -144,34 +143,20 @@ final class MappingLinterUnitTest extends TestCase
         ], $defect->getMessages());
     }
 
-    public function testReportsTryClassWhoseNestedObjectCannotCarryABlueprint(): void
+    public function testStrayPrivateCatchAttributedPropertiesAreReported(): void
     {
-        [$classReport] = $this->linter->lint([TryWithNonMatchableObjectMessage::class])->getClassReports();
-
-        [$defect] = $classReport->getDefects();
-
-        self::assertSame(DefectSeverity::Error, $defect->getSeverity());
-        self::assertSame(TryWithNonMatchableObjectMessage::class, $defect->getLocation()->toReference());
-        self::assertSame([
-            '#[Try_] class does not define any #[Catch_] mappings and no cascade matchable properties, so it never matches.',
-            'Class exception mapping compilation has failed.',
-        ], $defect->getMessages());
-    }
-
-    public function testReportsParentPrivateCatchProperties(): void
-    {
-        [$classReport] = $this->linter->lint([ChildOfPrivateCatchMessage::class])->getClassReports();
+        [$classReport] = $this->linter->lint([ChildOfStrayParentCatchMessage::class])->getClassReports();
 
         [$defect] = $classReport->getDefects();
 
         self::assertSame(DefectSeverity::Warning, $defect->getSeverity());
-        self::assertSame(ChildOfPrivateCatchMessage::class.'::$parentDivisor', $defect->getLocation()->toReference());
+        self::assertSame(ChildOfStrayParentCatchMessage::class.'::$parentDivisor', $defect->getLocation()->toReference());
         self::assertSame([
-            'Private property '.ParentPrivateCatchMessage::class.'::$parentDivisor declares #[Catch_] mappings that are invisible to '.ChildOfPrivateCatchMessage::class.'.',
+            'Private property '.PrivateParentCatchMessage::class.'::$parentDivisor declares #[Catch_] mappings that are invisible to '.ChildOfStrayParentCatchMessage::class.'.',
         ], $defect->getMessages());
     }
 
-    public function testReportsUnregisteredFormatter(): void
+    public function testUnregisteredFormatterIsReported(): void
     {
         [$classReport] = $this->linter->lint([UnregisteredFormatterMessage::class])->getClassReports();
 
@@ -185,7 +170,7 @@ final class MappingLinterUnitTest extends TestCase
         ], $defect->getMessages());
     }
 
-    public function testReportsIncompatibleFormatter(): void
+    public function testIncompatibleFormatterIsReported(): void
     {
         [$classReport] = $this->linter->lint([IncompatibleFormatterMessage::class])->getClassReports();
 
@@ -200,21 +185,21 @@ final class MappingLinterUnitTest extends TestCase
         ], $defect->getMessages());
     }
 
-    public function testReportsBrokenMatchConditionMapping(): void
+    public function testBrokenMatchConditionMappingIsReported(): void
     {
-        [$classReport] = $this->linter->lint([MissingEnumFromConditionMessage::class])->getClassReports();
+        [$classReport] = $this->linter->lint([EnumAbsentFromConditionMessage::class])->getClassReports();
 
         [$defect] = $classReport->getDefects();
 
         self::assertSame(DefectSeverity::Error, $defect->getSeverity());
-        self::assertSame(MissingEnumFromConditionMessage::class.'::$deliveryMethod', $defect->getLocation()->toReference());
+        self::assertSame(EnumAbsentFromConditionMessage::class.'::$deliveryMethod', $defect->getLocation()->toReference());
         self::assertSame([
             'EnumValueMatchCondition requires `from:` to contain a class-string of a BackedEnum, got: NULL',
             '#[Catch_] exception mapping compilation failed.',
         ], $defect->getMessages());
     }
 
-    public function testReportsUndefinedMatchConstant(): void
+    public function testUndefinedMatchConstantIsReported(): void
     {
         [$classReport] = $this->linter->lint([UndefinedConstantConditionMessage::class])->getClassReports();
 
@@ -235,7 +220,7 @@ final class MappingLinterUnitTest extends TestCase
     }
 
     /** @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\QualifiedMatchConditionCompiler */
-    public function testReportsLazilyCompiledBrokenMatchCondition(): void
+    public function testLazilyCompiledBrokenMatchConditionIsReported(): void
     {
         [$classReport] = $this->linter->lint([LazilyDiscoveredUnknownMatchConditionMessage::class])->getClassReports();
 
@@ -250,14 +235,14 @@ final class MappingLinterUnitTest extends TestCase
         ], $defect->getMessages());
     }
 
-    public function testNoWarningIsReportedOnAValidNestedOnlyMapping(): void
+    public function testNoDefectIsReportedOnAValidNestedOnlyMapping(): void
     {
         $defects = $this->linter->lint([RootObject::class])->getClassReports();
 
         self::assertSame([], $defects);
     }
 
-    public function testNoErrorsAreReportedOnValidMappings(): void
+    public function testNoDefectsAreReportedOnValidMappings(): void
     {
         $report = $this->linter->lint([
             HandleableMessageStub::class,

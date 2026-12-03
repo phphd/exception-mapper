@@ -11,7 +11,6 @@ use PhPhD\ExceptionMapper\Linter\Class\ClassMappingLinter;
 use PhPhD\ExceptionMapper\Linter\Class\CompilationDefectCollector;
 use PhPhD\ExceptionMapper\Linter\Report\LintReport;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\CompilingObjectExceptionMatcherBlueprintRegistry;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Util\Log\SpyLogger;
 use ReflectionClass;
@@ -31,18 +30,14 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
 
     $services
         ->set(MappingLinter::class.'<class-string,'.LintReport::class.'>', ClassMappingLinter::class)
-        ->arg(
-            '$printRegistry',
-            inline_service(CompilingObjectExceptionMatcherBlueprintRegistry::class)
-                ->arg('$compiler', service(ClassMappingLinter::class.'::$objectCompiler')),
-        )->arg('$objectCompiler', service(ClassMappingLinter::class.'::$objectCompiler'))
-        ->arg('$propertyCompiler', service(ClassMappingLinter::class.'::$propertyCompiler'))
+        ->arg('$objectPrintCompiler', service(ClassMappingLinter::class.'::$objectPrintCompiler'))
+        ->arg('$propertyPrintCompiler', service(ClassMappingLinter::class.'::$propertyPrintCompiler'))
         ->arg('$compilationDefectCollector', service(CompilationDefectCollector::class))
         ->tag(MappingLinter::class, ['id' => 'class-string'])
     ;
 
-    $services // Lint-mode compiler - collects and reports mapping problems
-        ->set(ClassMappingLinter::class.'::$objectCompiler', ExceptionMappingCompiler::class)
+    $services // Lint-mode object print compiler
+        ->set(ClassMappingLinter::class.'::$objectPrintCompiler', ExceptionMappingCompiler::class)
         ->factory([
             service(ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'),
             'enwrap',
@@ -52,8 +47,8 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ])
     ;
 
-    $services // Lint-mode property compiler
-        ->set(ClassMappingLinter::class.'::$propertyCompiler', ExceptionMappingCompiler::class)
+    $services // Lint-mode property print compiler
+        ->set(ClassMappingLinter::class.'::$propertyPrintCompiler', ExceptionMappingCompiler::class)
         ->factory([
             service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),
             'enwrap',

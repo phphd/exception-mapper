@@ -13,9 +13,7 @@ use PhPhD\ExceptionMapper\Linter\Report\Defect\MappingDefect;
 use PhPhD\ExceptionMapper\Linter\Report\LintReport;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBlueprintRegistry;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use ReflectionClass;
 use ReflectionProperty;
 
@@ -31,12 +29,10 @@ final class ClassMappingLinter implements MappingLinter
 {
     /** @api */
     public function __construct(
-        /** @var ObjectExceptionMatcherBlueprintRegistry<object> */
-        private readonly ObjectExceptionMatcherBlueprintRegistry $printRegistry,
         /** @var ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>> */
-        private readonly ExceptionMappingCompiler $objectCompiler,
+        private readonly ExceptionMappingCompiler $objectPrintCompiler,
         /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint> */
-        private readonly ExceptionMappingCompiler $propertyCompiler,
+        private readonly ExceptionMappingCompiler $propertyPrintCompiler,
         private readonly CompilationDefectCollector $compilationDefectCollector,
     ) {
     }
@@ -44,18 +40,13 @@ final class ClassMappingLinter implements MappingLinter
     /** @param iterable<class-string> $symbols */
     public function lint(iterable $symbols): LintReport
     {
-        $classReports = $this->lintClasses($symbols);
-
         return new LintReport(
-            iterator_to_array($classReports, preserve_keys: false),
-            $classReports->getReturn(),
+            iterator_to_array($reports = $this->lintClasses($symbols), preserve_keys: false),
+            $reports->getReturn(),
         );
     }
 
     /**
-     * A scanned class may hold defects of an inherited property, which belong to the class declaring it,
-     * so every class is scanned before any of them is reported on.
-     *
      * @param iterable<class-string> $classNames
      *
      * @return Generator<int,ClassReport,never,int>
@@ -66,6 +57,8 @@ final class ClassMappingLinter implements MappingLinter
         $classDefects = [];
         $scannedSymbols = 0;
 
+        // A linted class may yield defects of an inherited property (belongs to another class),
+        // wherefore classes are linted before ClassReport is created
         foreach ($classNames as $className) {
             foreach ($this->lintClass($className) as $defect) {
                 $classDefects[$defect->getLocation()
@@ -91,33 +84,16 @@ final class ClassMappingLinter implements MappingLinter
     {
         $reflectionClass = new ReflectionClass($className);
 
-        yield from $this->lintStructure($reflectionClass);
+        // Defect logger collects all compilation failures
+        $objectBlueprint = $this->objectPrintCompiler->compile($reflectionClass);
 
-        yield from $this->lintClassBlueprint($reflectionClass);
-    }
+        if (null === $objectBlueprint) {
+            yield from $this->lintAbsentTryAttribute($reflectionClass);
+        } else {
+            $this->objectPrintCompiler->forceFullCompilation($objectBlueprint);
 
-    /**
-     * @psalm-suppress NullableReturnStatement
-     *
-     * @param ReflectionClass<object> $reflectionClass
-     *
-     * @return iterable<MappingDefect>
-     */
-    private function lintClassBlueprint(ReflectionClass $reflectionClass): iterable
-    {
-        if (null !== $print = $this->printRegistry->getMatcherBlueprint($reflectionClass->getName())) {
-            $this->objectCompiler->forceFullCompilation($print);
-
-            return yield from $this->compilationDefectCollector->flushDefects();
+            yield from $this->lintStrayParentCatchAttributes($reflectionClass);
         }
-
-        // If no print, it possibly has failed compilation:
-        if ([] !== $compilationDefects = $this->compilationDefectCollector->flushDefects()) {
-            return yield from $compilationDefects;
-        }
-
-        // Or lacks #[Try] attribute:
-        yield from $this->possiblyMissingTryAttribute($reflectionClass);
 
         return yield from $this->compilationDefectCollector->flushDefects();
     }
@@ -127,11 +103,15 @@ final class ClassMappingLinter implements MappingLinter
      *
      * @return Generator<MappingDefect>
      */
-    private function possiblyMissingTryAttribute(ReflectionClass $reflectionClass): Generator
+    private function lintAbsentTryAttribute(ReflectionClass $reflectionClass): Generator
     {
-        // The class does not compile, but it might be so due to a missing #[Try_] attribute
+        if (ObjectExceptionMappingCompiler::isMappedClass($reflectionClass)) {
+            return;
+        }
+
+        // The class lacks #[Try_] attribute, yet its properties might declare #[Catch_] attributes
         foreach ($reflectionClass->getProperties() as $property) {
-            if (null !== $this->propertyCompiler->compile($property)) {
+            if (null !== $this->propertyPrintCompiler->compile($property)) {
                 // If class's property has a catch print,
                 // but the class itself has no print, that's a defect
                 yield MappingDefect::warning(
@@ -147,25 +127,11 @@ final class ClassMappingLinter implements MappingLinter
      *
      * @return Generator<MappingDefect>
      */
-    private function lintStructure(ReflectionClass $reflectionClass): Generator
-    {
-        if (!ObjectExceptionMappingCompiler::isMappedClass($reflectionClass)) {
-            return;
-        }
-
-        yield from $this->lintParentPrivateCatches($reflectionClass);
-    }
-
-    /**
-     * @param ReflectionClass<object> $reflectionClass
-     *
-     * @return Generator<MappingDefect>
-     */
-    private function lintParentPrivateCatches(ReflectionClass $reflectionClass): Generator
+    private function lintStrayParentCatchAttributes(ReflectionClass $reflectionClass): Generator
     {
         for ($parent = $reflectionClass->getParentClass(); false !== $parent; $parent = $parent->getParentClass()) {
             foreach ($parent->getProperties(ReflectionProperty::IS_PRIVATE) as $parentProperty) {
-                if ($this->hasCatchAttributes($parentProperty)) {
+                if (null !== $this->propertyPrintCompiler->compile($parentProperty)) {
                     yield MappingDefect::warning(
                         sprintf(
                             'Private property %s::$%s declares #[Catch_] mappings that are invisible to %s.',
@@ -178,10 +144,5 @@ final class ClassMappingLinter implements MappingLinter
                 }
             }
         }
-    }
-
-    private function hasCatchAttributes(ReflectionProperty $reflectionProperty): bool
-    {
-        return [] !== $reflectionProperty->getAttributes(Catch_::class);
     }
 }
