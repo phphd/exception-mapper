@@ -6,7 +6,9 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified
 
 use InvalidArgumentException;
 use LogicException;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
@@ -30,6 +32,10 @@ use function var_export;
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException
  * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingPrintCompilationFailedException::getRootException
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyEagerExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\CatchEagerExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Delegating\DelegatingExceptionMappingCompilerMiddleware
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorating\DecoratingExceptionMappingCompilerMiddleware
  *
  * @internal
  */
@@ -51,12 +57,17 @@ final class EnumValueMatchConditionCompilerUnitTest extends TestCase
         ]);
 
         $container->addCompilerPass(new PublicServiceCompilerPass(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'));
+        $container->addCompilerPass(new PublicServiceCompilerPass(ExceptionMappingCompilerMiddleware::class.'<'.EagerExceptionMappingCompiler::class.'>'));
 
         $container->compile();
 
         /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint> $compiler */
         $compiler = $container->get(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>');
-        $this->compiler = $compiler;
+
+        /** @var ExceptionMappingCompilerMiddleware $eagerMiddleware */
+        $eagerMiddleware = $container->get(ExceptionMappingCompilerMiddleware::class.'<'.EagerExceptionMappingCompiler::class.'>');
+
+        $this->compiler = $compiler->enwrap($eagerMiddleware);
     }
 
     public function testThrowsWhenMatchConditionUsesNonValueErrorExceptionClass(): void
@@ -159,7 +170,5 @@ final class EnumValueMatchConditionCompilerUnitTest extends TestCase
         $blueprint = $this->compiler->compile($property);
 
         self::assertNotNull($blueprint);
-
-        $this->compiler->forceFullCompilation($blueprint);
     }
 }

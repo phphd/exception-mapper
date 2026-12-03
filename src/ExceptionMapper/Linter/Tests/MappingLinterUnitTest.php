@@ -62,6 +62,11 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\GenericParameterDoesNotTakeTypeException
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionBlueprint
  * @covers \PhPhD\ExceptionMapper\Util\Iterator\MemoizingIteratorAggregate
+ * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectEagerExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyEagerExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\CatchEagerExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Delegating\DelegatingExceptionMappingCompilerMiddleware
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorating\DecoratingExceptionMappingCompilerMiddleware
  */
 final class MappingLinterUnitTest extends TestCase
 {

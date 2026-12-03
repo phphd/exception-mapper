@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler;
+
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException;
+use ReflectionClass;
+use Reflector;
+use Throwable;
+
+use function is_array;
+use function iterator_to_array;
+
+/**
+ * @internal
+ *
+ * @implements EagerExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>
+ */
+final class ObjectEagerExceptionMappingCompiler implements EagerExceptionMappingCompiler
+{
+    /** @api */
+    public function __construct(
+        /** @var ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>> */
+        private readonly ExceptionMappingCompiler $compiler,
+    ) {
+    }
+
+    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): self
+    {
+        return new self($this->compiler->enwrap($middleware));
+    }
+
+    /** @param ReflectionClass<object> $reflector */
+    public function compile(Reflector $reflector, mixed ...$context): ?ObjectExceptionMatcherBlueprint
+    {
+        if (null === $objectPrint = $this->compiler->compile($reflector, ...$context)) {
+            return null;
+        }
+
+        try {
+            return $this->precompile($objectPrint);
+        } catch (Throwable $e) {
+            throw new ObjectExceptionMappingPrintCompilationFailedException($reflector, $e);
+        }
+    }
+
+    /**
+     * @param ObjectExceptionMatcherBlueprint<object> $print
+     *
+     * @return ObjectExceptionMatcherBlueprint<object>
+     */
+    public function precompile(ExceptionMatcherBlueprint $print): ObjectExceptionMatcherBlueprint
+    {
+        if (!is_array($print->catchPropertyPrints)) {
+            $catchPropertyPrints = iterator_to_array($print->catchPropertyPrints, preserve_keys: false);
+        }
+
+        if (!is_array($print->cascadePropertyPrints)) {
+            $cascadePropertyPrints = iterator_to_array($print->cascadePropertyPrints, preserve_keys: false);
+        }
+
+        if (!isset($catchPropertyPrints) && !isset($cascadePropertyPrints)) {
+            return $print;
+        }
+
+        return new ObjectExceptionMatcherBlueprint(
+            $print->className,
+            $catchPropertyPrints ?? $print->catchPropertyPrints,
+            $cascadePropertyPrints ?? $print->cascadePropertyPrints,
+        );
+    }
+}

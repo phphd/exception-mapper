@@ -90,8 +90,6 @@ final class ClassMappingLinter implements MappingLinter
         if (null === $objectBlueprint) {
             yield from $this->lintAbsentTryAttribute($reflectionClass);
         } else {
-            $this->objectPrintCompiler->forceFullCompilation($objectBlueprint);
-
             yield from $this->lintStrayParentCatchAttributes($reflectionClass);
         }
 

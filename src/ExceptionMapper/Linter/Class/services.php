@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Linter;
 
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Linter\Class\ClassMappingLinter;
@@ -44,7 +46,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ])->args([
             inline_service(FaultTolerantExceptionMappingCompilerMiddleware::class)
                 ->args([service(CompilationDefectCollector::class.'::$compilationLogger')]),
-        ])
+        ])->call('enwrap', [service(ExceptionMappingCompilerMiddleware::class.'<'.EagerExceptionMappingCompiler::class.'>')], returnsClone: true)
     ;
 
     $services // Lint-mode property print compiler
@@ -55,7 +57,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ])->args([
             inline_service(FaultTolerantExceptionMappingCompilerMiddleware::class)
                 ->args([service(CompilationDefectCollector::class.'::$compilationLogger')]),
-        ])
+        ])->call('enwrap', [service(ExceptionMappingCompilerMiddleware::class.'<'.EagerExceptionMappingCompiler::class.'>')], returnsClone: true)
     ;
 
     $services

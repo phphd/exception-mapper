@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler;
 
 use Closure;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Decorating\DecoratingExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
@@ -31,5 +34,11 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ])
         // Better when lazy, since ObjectExceptionMappingCompiler doesn't always reach it.
         ->lazy($hintLazy(ExceptionMappingCompiler::class))
+    ;
+
+    $services
+        ->set(ExceptionMappingCompilerMiddleware::class.'<'.PropertyEagerExceptionMappingCompiler::class.'>', DecoratingExceptionMappingCompilerMiddleware::class)
+        ->arg('$decoratorClass', PropertyEagerExceptionMappingCompiler::class)
+        ->tag(ExceptionMappingCompilerMiddleware::class.'<'.EagerExceptionMappingCompiler::class.'>', ['id' => PropertyExceptionMappingCompiler::class])
     ;
 };

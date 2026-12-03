@@ -23,7 +23,4 @@ interface ExceptionMappingCompilerDecorator extends ExceptionMappingCompiler
      * @return null|TPrint
      */
     public function compile(Reflector $reflector, mixed ...$context): ?ExceptionMatcherBlueprint;
-
-    /** @param TPrint $blueprint */
-    public function forceFullCompilation(ExceptionMatcherBlueprint $blueprint, mixed ...$context): void;
 }

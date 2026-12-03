@@ -7,7 +7,6 @@ namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler;
 use Generator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
@@ -44,19 +43,6 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
             return $this->doCompile($reflector);
         } catch (Throwable $e) {
             throw new PropertyExceptionMappingPrintCompilationFailedException($reflector, $e);
-        }
-    }
-
-    /** @param PropertyExceptionMatcherBlueprint $blueprint */
-    public function forceFullCompilation(ExceptionMatcherBlueprint $blueprint): void
-    {
-        try {
-            /** @psalm-suppress TooManyArguments */
-            foreach ($blueprint->catchPrints as $catchPrint) {
-                $this->catchCompiler->forceFullCompilation($catchPrint, $blueprint->property); // @phpstan-ignore arguments.count
-            }
-        } catch (Throwable $e) {
-            throw new PropertyExceptionMappingPrintCompilationFailedException($blueprint->property, $e);
         }
     }
 

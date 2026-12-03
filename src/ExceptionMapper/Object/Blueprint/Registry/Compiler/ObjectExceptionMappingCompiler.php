@@ -8,7 +8,6 @@ use Generator;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -57,26 +56,6 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
             return $this->doCompile($reflector);
         } catch (Throwable $e) {
             throw new ObjectExceptionMappingPrintCompilationFailedException($reflector, $e);
-        }
-    }
-
-    /** @param ObjectExceptionMatcherBlueprint<object> $blueprint */
-    public function forceFullCompilation(ExceptionMatcherBlueprint $blueprint): void
-    {
-        try {
-            foreach ($blueprint->catchPropertyPrints as $propertyPrint) {
-                $this->propertyCompiler->forceFullCompilation($propertyPrint);
-            }
-        } catch (Throwable $e) {
-            throw new ObjectExceptionMappingPrintCompilationFailedException(new ReflectionClass($blueprint->className), $e);
-        }
-
-        try {
-            foreach ($blueprint->cascadePropertyPrints as $cascadePrint) {
-                $this->cascadePropertyCompiler->forceFullCompilation($cascadePrint);
-            }
-        } catch (Throwable $e) {
-            throw new ObjectExceptionMappingPrintCompilationFailedException(new ReflectionClass($blueprint->className), $e);
         }
     }
 

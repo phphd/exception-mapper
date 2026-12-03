@@ -73,23 +73,6 @@ final class FaultTolerantExceptionMappingCompilerUnitTest extends TestCase
         ]], $this->errorReporter->flush());
     }
 
-    public function testForceFullCompilationFailureIsReportedWhenErrorReporterIsConfigured(): void
-    {
-        $compilerFailure = new LogicException('Mapping compiler failed.');
-        $this->compilerThrows($compilerFailure);
-
-        $this->compiler->forceFullCompilation($print = self::print());
-
-        self::assertSame([[
-            'level' => LogLevel::ERROR,
-            'message' => 'Exception mapping compilation failed.',
-            'context' => [
-                'subject_class' => $print::class,
-                'exception' => $compilerFailure,
-            ],
-        ]], $this->errorReporter->flush());
-    }
-
     public function testCompilationResultIsReturned(): void
     {
         $this->compilerReturns($print = self::print());
@@ -101,17 +84,14 @@ final class FaultTolerantExceptionMappingCompilerUnitTest extends TestCase
     public function testExtraArgumentsAreForwardedToTheDecoratedCompiler(): void
     {
         $reflector = self::reflector();
-        $print = self::print();
         $context = new stdClass();
 
         $decoratedCompiler = $this->createMock(ExceptionMappingCompiler::class);
         $decoratedCompiler->expects(self::once())->method('compile')->with($reflector, $context);
-        $decoratedCompiler->expects(self::once())->method('forceFullCompilation')->with($print, $context);
 
         $compiler = new FaultTolerantExceptionMappingCompiler($decoratedCompiler, $this->errorReporter);
 
         $compiler->compile($reflector, $context);
-        $compiler->forceFullCompilation($print, $context);
     }
 
     private static function reflector(): Reflector
@@ -128,7 +108,6 @@ final class FaultTolerantExceptionMappingCompilerUnitTest extends TestCase
     private function compilerThrows(LogicException $compilerFailure): void
     {
         $this->decoratedCompiler->method('compile')->willThrowException($compilerFailure);
-        $this->decoratedCompiler->method('forceFullCompilation')->willThrowException($compilerFailure);
     }
 
     /** @param ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcherNode> $print */

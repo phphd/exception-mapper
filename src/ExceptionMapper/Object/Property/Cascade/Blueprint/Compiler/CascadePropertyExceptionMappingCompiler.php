@@ -46,12 +46,6 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
         }
     }
 
-    /** @param CascadePropertyExceptionMatcherBlueprint $blueprint */
-    public function forceFullCompilation(ExceptionMatcherBlueprint $blueprint): void
-    {
-        // Nested classes are compiled on their own, so nothing to force.
-    }
-
     private function doCompile(ReflectionProperty $property): ?CascadePropertyExceptionMatcherBlueprint
     {
         if (!$this->propertyType($property)->takes(self::possiblyExceptionMappedType())) {

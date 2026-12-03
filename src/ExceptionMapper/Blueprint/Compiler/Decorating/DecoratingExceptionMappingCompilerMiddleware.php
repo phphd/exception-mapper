@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Decorating;
+
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
+use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
+use Reflector;
+
+/** @internal */
+final class DecoratingExceptionMappingCompilerMiddleware implements ExceptionMappingCompilerMiddleware
+{
+    /** @api */
+    public function __construct(
+        /** @var class-string<ExceptionMappingCompilerDecorator<Reflector,ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher>>> */
+        private readonly string $decoratorClass,
+    ) {
+    }
+
+    /**
+     * @template TReflector of Reflector
+     * @template TPrint of ExceptionMatcherBlueprint
+     *
+     * @param ExceptionMappingCompiler<TReflector,TPrint> $compiler
+     *
+     * @return ExceptionMappingCompilerDecorator<TReflector,TPrint>
+     */
+    public function wrap(ExceptionMappingCompiler $compiler): ExceptionMappingCompilerDecorator
+    {
+        /** @var ExceptionMappingCompilerDecorator<TReflector,TPrint> $decoratedCompiler */
+        $decoratedCompiler = new ($this->decoratorClass)($compiler);
+
+        return $decoratedCompiler;
+    }
+}
