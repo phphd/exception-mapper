@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Decorating\DecoratingExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Decorating\DecoratingExceptionMappingCompilerDecoratorInjector;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerSetupMiddleware;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
@@ -30,7 +30,7 @@ return static function (ContainerConfigurator $configurator): void {
             EagerExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>',
             ExceptionMappingCompiler::class,
         )->factory([
-            inline_service(ObjectEagerExceptionMappingCompilerSetupMiddleware::class)
+            inline_service(ObjectEagerExceptionMappingCompilerDecoratorInjector::class)
                 ->args([
                     service(EagerExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),
                 ]),

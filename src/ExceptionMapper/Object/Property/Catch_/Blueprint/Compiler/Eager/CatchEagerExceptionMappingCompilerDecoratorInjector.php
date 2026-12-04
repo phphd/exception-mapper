@@ -6,17 +6,17 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\CatchExceptionMappingCompiler;
 use Webmozart\Assert\Assert;
 
 /** @internal */
-final class CatchEagerExceptionMappingCompilerSetupMiddleware implements ExceptionMappingCompilerMiddleware
+final class CatchEagerExceptionMappingCompilerDecoratorInjector implements ExceptionMappingCompilerDecoratorInjector
 {
-    public function wrap(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
+    public function injectTo(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         if ($compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->with($this);
+            return $compiler->injecting($this);
         }
 
         Assert::isInstanceOf($compiler, CatchExceptionMappingCompiler::class);

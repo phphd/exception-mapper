@@ -7,7 +7,7 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler;
 use Generator;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -35,18 +35,24 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
+    public function injecting(ExceptionMappingCompilerDecoratorInjector $middleware): ExceptionMappingCompiler
+    {
+        return new self(
+            $middleware->injectTo($this->propertyCompiler),
+            $middleware->injectTo($this->cascadePropertyCompiler),
+        );
+    }
+
     /** @param ReflectionClass<object> $reflectionClass */
     public static function isMappedClass(ReflectionClass $reflectionClass): bool
     {
         return [] !== $reflectionClass->getAttributes(Try_::class);
     }
 
-    public function with(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
+    /** @param ReflectionClass<object> $reflector */
+    public function wrapException(Throwable $exception, Reflector $reflector): ObjectExceptionMappingPrintCompilationFailedException
     {
-        return new self(
-            $middleware->wrap($this->propertyCompiler),
-            $middleware->wrap($this->cascadePropertyCompiler),
-        );
+        return new ObjectExceptionMappingPrintCompilationFailedException($reflector, $exception);
     }
 
     /**
@@ -76,12 +82,6 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
         }
 
         return $objectPrint;
-    }
-
-    /** @param ReflectionClass<object> $reflector */
-    public function wrapException(Throwable $exception, Reflector $reflector): ObjectExceptionMappingPrintCompilationFailedException
-    {
-        return new ObjectExceptionMappingPrintCompilationFailedException($reflector, $exception);
     }
 
     /**

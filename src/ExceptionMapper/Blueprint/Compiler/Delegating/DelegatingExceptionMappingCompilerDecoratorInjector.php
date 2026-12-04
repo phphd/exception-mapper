@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Delegating;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Psr\Container\ContainerInterface;
 use Reflector;
 
 /** @internal */
-final class DelegatingExceptionMappingCompilerMiddleware implements ExceptionMappingCompilerMiddleware
+final class DelegatingExceptionMappingCompilerDecoratorInjector implements ExceptionMappingCompilerDecoratorInjector
 {
     /**
      * @api
@@ -19,7 +19,7 @@ final class DelegatingExceptionMappingCompilerMiddleware implements ExceptionMap
      * @phpstan-ignore missingType.generics
      */
     public function __construct(
-        /** @var ContainerInterface<class-string<ExceptionMappingCompiler>,ExceptionMappingCompilerMiddleware> */
+        /** @var ContainerInterface<class-string<ExceptionMappingCompiler>,ExceptionMappingCompilerDecoratorInjector> */
         private readonly ContainerInterface $middlewareLocator,
     ) {
     }
@@ -32,9 +32,9 @@ final class DelegatingExceptionMappingCompilerMiddleware implements ExceptionMap
      *
      * @return ExceptionMappingCompiler<TReflector,TPrint>
      */
-    public function wrap(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
+    public function injectTo(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
-        return $this->getMiddlewareFor($compiler::class)?->wrap($compiler->with($this)) ?? $compiler->with($this);
+        return $this->getMiddlewareFor($compiler::class)?->injectTo($compiler->injecting($this)) ?? $compiler->injecting($this);
     }
 
     /**
@@ -42,7 +42,7 @@ final class DelegatingExceptionMappingCompilerMiddleware implements ExceptionMap
      *
      * @phpstan-ignore missingType.generics
      */
-    private function getMiddlewareFor(string $compilerClass): ?ExceptionMappingCompilerMiddleware
+    private function getMiddlewareFor(string $compilerClass): ?ExceptionMappingCompilerDecoratorInjector
     {
         if (!$this->middlewareLocator->has($compilerClass)) {
             return null;

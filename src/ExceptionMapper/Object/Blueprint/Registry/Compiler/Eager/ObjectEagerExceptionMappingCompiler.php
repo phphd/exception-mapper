@@ -6,7 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
@@ -31,9 +31,9 @@ final class ObjectEagerExceptionMappingCompiler implements EagerExceptionMapping
     ) {
     }
 
-    public function with(ExceptionMappingCompilerMiddleware $middleware): self
+    public function injecting(ExceptionMappingCompilerDecoratorInjector $middleware): self
     {
-        return new self($middleware->wrap($this->compiler));
+        return new self($middleware->injectTo($this->compiler));
     }
 
     /** @param ReflectionClass<object> $reflector */

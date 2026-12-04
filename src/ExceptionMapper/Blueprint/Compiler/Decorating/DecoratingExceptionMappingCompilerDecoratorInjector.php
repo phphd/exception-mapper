@@ -6,14 +6,14 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Decorating;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use Reflector;
 
 /** @internal */
-final class DecoratingExceptionMappingCompilerMiddleware implements ExceptionMappingCompilerMiddleware
+final class DecoratingExceptionMappingCompilerDecoratorInjector implements ExceptionMappingCompilerDecoratorInjector
 {
     /** @api */
     public function __construct(
@@ -30,14 +30,14 @@ final class DecoratingExceptionMappingCompilerMiddleware implements ExceptionMap
      *
      * @return ExceptionMappingCompilerDecorator<TReflector,TPrint>
      */
-    public function wrap(ExceptionMappingCompiler $compiler): ExceptionMappingCompilerDecorator
+    public function injectTo(ExceptionMappingCompiler $compiler): ExceptionMappingCompilerDecorator
     {
         if ($compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->with($this);
+            return $compiler->injecting($this);
         }
 
         /** @var ExceptionMappingCompilerDecorator<TReflector,TPrint> $decoratedCompiler */
-        $decoratedCompiler = new ($this->decoratorClass)($compiler->with($this));
+        $decoratedCompiler = new ($this->decoratorClass)($compiler->injecting($this));
 
         return $decoratedCompiler;
     }

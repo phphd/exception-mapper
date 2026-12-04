@@ -8,7 +8,7 @@ use InvalidArgumentException;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerSetupMiddleware;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
@@ -37,8 +37,8 @@ use function var_export;
  * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerSetupMiddleware
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager\PropertyEagerExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager\CatchEagerExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Delegating\DelegatingExceptionMappingCompilerMiddleware
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorating\DecoratingExceptionMappingCompilerMiddleware
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Delegating\DelegatingExceptionMappingCompilerDecoratorInjector
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorating\DecoratingExceptionMappingCompilerDecoratorInjector
  *
  * @internal
  */
@@ -61,24 +61,24 @@ final class EnumValueMatchConditionCompilerUnitTest extends TestCase
 
         $container->addCompilerPass(new PublicServiceCompilerPass(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'));
         $container->addCompilerPass(new PublicServiceCompilerPass(FaultTolerantExceptionMappingCompilerSetupMiddleware::class));
-        $container->addCompilerPass(new PublicServiceCompilerPass(ExceptionMappingCompilerMiddleware::class.'<'.EagerExceptionMappingCompiler::class.'>'));
+        $container->addCompilerPass(new PublicServiceCompilerPass(ExceptionMappingCompilerDecoratorInjector::class.'<'.EagerExceptionMappingCompiler::class.'>'));
 
         $container->compile();
 
         /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint> $compiler */
         $compiler = $container->get(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>');
 
-        /** @var ExceptionMappingCompilerMiddleware $eagerMiddleware */
-        $eagerMiddleware = $container->get(ExceptionMappingCompilerMiddleware::class.'<'.EagerExceptionMappingCompiler::class.'>');
+        /** @var ExceptionMappingCompilerDecoratorInjector $eagerMiddleware */
+        $eagerMiddleware = $container->get(ExceptionMappingCompilerDecoratorInjector::class.'<'.EagerExceptionMappingCompiler::class.'>');
 
         /** @var FaultTolerantExceptionMappingCompilerSetupMiddleware $faultTolerantMiddleware */
         $faultTolerantMiddleware = $container->get(FaultTolerantExceptionMappingCompilerSetupMiddleware::class);
 //        dd($eagerMiddleware);
 
-        dd($eagerMiddleware->wrap($compiler));
+        dd($eagerMiddleware->injectTo($compiler));
 //        dd($faultTolerantMiddleware->wrap($compiler));
-        dd($eagerMiddleware->wrap($faultTolerantMiddleware->wrap($compiler)));
-        $this->compiler = $compiler->with($faultTolerantMiddleware)->with($eagerMiddleware);
+        dd($eagerMiddleware->injectTo($faultTolerantMiddleware->wrap($compiler)));
+        $this->compiler = $compiler->injecting($faultTolerantMiddleware)->injecting($eagerMiddleware);
     }
 
     public function testThrowsWhenMatchConditionUsesNonValueErrorExceptionClass(): void

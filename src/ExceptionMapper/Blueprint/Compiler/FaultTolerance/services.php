@@ -11,14 +11,6 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 return static function (ContainerConfigurator $configurator, ContainerBuilder $container): void {
-    $services = $configurator->services();
-
-    $services
-        ->set($id = FaultTolerantExceptionMappingCompilerSetupMiddleware::class, $id)
-        ->arg('$errorReporter', PhdExceptionMapperExtension::isFaultTolerantMode($container) ? service('logger')->nullOnInvalid() : null)
-        ->tag('monolog.logger', ['channel' => PhdExceptionMapperExtension::LOGGER_CHANNEL])
-    ;
-
     if (!PhdExceptionMapperExtension::isFaultTolerantMode($container)) {
         return;
     }

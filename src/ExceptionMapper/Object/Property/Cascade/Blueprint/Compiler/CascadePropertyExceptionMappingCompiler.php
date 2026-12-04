@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
@@ -28,6 +29,12 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
         /** @var ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher> */
         private readonly ExceptionMatcherBlueprint $cascadeMatcherPrint,
     ) {
+    }
+
+    public function injecting(ExceptionMappingCompilerDecoratorInjector $middleware): ExceptionMappingCompiler
+    {
+        // leaf node, doesn't need to inject anything
+        return $this;
     }
 
     /** @param ReflectionProperty $reflector */

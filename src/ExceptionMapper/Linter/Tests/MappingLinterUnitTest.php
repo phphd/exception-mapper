@@ -36,7 +36,7 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
  * @internal
  *
  * @covers \PhPhD\ExceptionMapper\Linter\Class\ClassMappingLinter
- * @covers \PhPhD\ExceptionMapper\Linter\Class\CompilationDefectCollector
+ * @covers \PhPhD\ExceptionMapper\Linter\Class\DefectCollector\CompilationDefectCollector
  * @covers \PhPhD\ExceptionMapper\Util\Log\SpyLogger
  * @covers \PhPhD\ExceptionMapper\Linter\Report\LintReport
  * @covers \PhPhD\ExceptionMapper\Linter\Report\Class\ClassReport
@@ -65,8 +65,8 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
  * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager\ObjectEagerExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager\PropertyEagerExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager\CatchEagerExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Delegating\DelegatingExceptionMappingCompilerMiddleware
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorating\DecoratingExceptionMappingCompilerMiddleware
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Delegating\DelegatingExceptionMappingCompilerDecoratorInjector
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorating\DecoratingExceptionMappingCompilerDecoratorInjector
  */
 final class MappingLinterUnitTest extends TestCase
 {

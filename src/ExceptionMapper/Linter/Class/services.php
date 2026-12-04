@@ -6,11 +6,11 @@ namespace PhPhD\ExceptionMapper\Linter;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerSetupMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Linter\Class\ClassMappingLinter;
-use PhPhD\ExceptionMapper\Linter\Class\CompilationDefectCollector;
+use PhPhD\ExceptionMapper\Linter\Class\DefectCollector\CompilationDefectCollector;
+use PhPhD\ExceptionMapper\Linter\Class\DefectCollector\CompilationDefectCollectorDecoratorInjector;
 use PhPhD\ExceptionMapper\Linter\Report\LintReport;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -37,30 +37,30 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ->arg('$compilationDefectCollector', service(CompilationDefectCollector::class))
         ->tag(MappingLinter::class, ['id' => 'class-string'])
     ;
-    
-    // EagerExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'
 
     $services // Lint-mode object print compiler
         ->set(ClassMappingLinter::class.'::$objectPrintCompiler', ExceptionMappingCompiler::class)
         ->factory([
-            service(ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'),
-            'with',
+            service(CompilationDefectCollectorDecoratorInjector::class),
+            'wrap',
         ])->args([
-            inline_service(FaultTolerantExceptionMappingCompilerSetupMiddleware::class)
-                ->args([service(CompilationDefectCollector::class.'::$compilationLogger')]),
-        ])->call('with', [service(ExceptionMappingCompilerMiddleware::class.'<'.EagerExceptionMappingCompiler::class.'>')], returnsClone: true)
+            service(EagerExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'),
+        ])
     ;
 
     $services // Lint-mode property print compiler
         ->set(ClassMappingLinter::class.'::$propertyPrintCompiler', ExceptionMappingCompiler::class)
         ->factory([
-            service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),
-            'with',
+            service(CompilationDefectCollectorDecoratorInjector::class),
+            'wrap',
         ])->args([
-            inline_service(FaultTolerantExceptionMappingCompilerSetupMiddleware::class)
-                ->args([service(CompilationDefectCollector::class.'::$compilationLogger')]),
-        ])->call('with', [service(ExceptionMappingCompilerMiddleware::class.'<'.EagerExceptionMappingCompiler::class.'>')], returnsClone: true)
+            service(EagerExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),
+        ])
     ;
+
+    $services
+        ->set(CompilationDefectCollectorDecoratorInjector::class)
+        ->args([service(CompilationDefectCollector::class.'::$compilationLogger')]);
 
     $services
         ->set($id = CompilationDefectCollector::class, $id)
