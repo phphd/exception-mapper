@@ -20,7 +20,7 @@ use Throwable;
 interface ExceptionMappingCompiler
 {
     /**
-     * Rebuilds the compiler with its child compilers enwrapped by the middleware.
+     * Rebuilds the compiler with inner compilers wrapped by the middleware.
      *
      * @return self<TReflector,TPrint>
      */
