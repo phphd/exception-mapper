@@ -32,9 +32,9 @@ final class FaultTolerantExceptionMappingCompiler implements ExceptionMappingCom
     }
 
     /** @return self<TReflector,TPrint,ExceptionMappingCompiler<TReflector,TPrint>> */
-    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): self
+    public function with(ExceptionMappingCompilerMiddleware $middleware): self
     {
-        return new self($this->compiler->enwrap($middleware), $this->errorReporter);
+        return new self($middleware->wrap($this->compiler), $this->errorReporter);
     }
 
     /**

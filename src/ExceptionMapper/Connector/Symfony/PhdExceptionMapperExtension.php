@@ -15,6 +15,7 @@ use PhPhD\ExceptionToolkit\Bundle\DependencyInjection\PhdExceptionToolkitExtensi
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\Compiler\ResolveChildDefinitionsPass;
+use Symfony\Component\DependencyInjection\Compiler\ResolveDecoratorStackPass;
 use Symfony\Component\DependencyInjection\Compiler\ResolveInstanceofConditionalsPass;
 use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -112,6 +113,8 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
     public static function optimizationPasses(): iterable
     {
         yield new ExceptionMatchFormatterTagMaterializationCompilerPass() => ExceptionMatchFormatterTagMaterializationCompilerPass::PRIORITY;
+
+        yield new ResolveDecoratorStackPass() => 0;
 
         yield new ResolveChildDefinitionsPass() => 0;
 

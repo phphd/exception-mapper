@@ -8,30 +8,44 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\Decorating\DecoratingExceptionMappi
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerSetupMiddleware;
+use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
 use ReflectionClass;
 use ReflectionProperty;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
+use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
-return static function (ContainerConfigurator $configurator): void {
+return static function (ContainerConfigurator $configurator, ContainerBuilder $container): void {
     $services = $configurator->services();
 
-    $services
-        ->set(
-            ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>',
-            ObjectExceptionMappingCompiler::class,
-        )->arg('$propertyCompiler', service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'))->arg('$cascadePropertyCompiler', service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMatcherBlueprint::class.'>'))
-        ->call('enwrap', [service(FaultTolerantExceptionMappingCompilerMiddleware::class)], returnsClone: true)
-    ;
+// // --- REMOVE --- //
+//    $services
+//        ->set(
+//            ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>',
+//            ObjectExceptionMappingCompiler::class,
+//        )->arg('$propertyCompiler', service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'))->arg('$cascadePropertyCompiler', service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMatcherBlueprint::class.'>'))
+//        ->call('enwrap', [service(FaultTolerantExceptionMappingCompilerMiddleware::class)], returnsClone: true)
+//    ;
 
     $services
-        ->set(ExceptionMappingCompilerMiddleware::class.'<'.ObjectEagerExceptionMappingCompiler::class.'>', DecoratingExceptionMappingCompilerMiddleware::class)
-        ->arg('$decoratorClass', ObjectEagerExceptionMappingCompiler::class)
-        ->tag(ExceptionMappingCompilerMiddleware::class.'<'.EagerExceptionMappingCompiler::class.'>', ['id' => ObjectExceptionMappingCompiler::class])
-    ;
+        ->stack(
+            ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>',
+            array_filter([
+                PhdExceptionMapperExtension::isFaultTolerantMode($container)
+                    ? service(FaultTolerantExceptionMappingCompiler::class)
+                    : null,
+                inline_service(ObjectExceptionMappingCompiler::class)
+                    ->args([
+                        service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),
+                        service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMatcherBlueprint::class.'>'),
+                    ]),
+            ])
+        );
 };

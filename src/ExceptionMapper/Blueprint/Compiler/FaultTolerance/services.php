@@ -14,8 +14,20 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     $services = $configurator->services();
 
     $services
-        ->set($id = FaultTolerantExceptionMappingCompilerMiddleware::class, $id)
+        ->set($id = FaultTolerantExceptionMappingCompilerSetupMiddleware::class, $id)
         ->arg('$errorReporter', PhdExceptionMapperExtension::isFaultTolerantMode($container) ? service('logger')->nullOnInvalid() : null)
         ->tag('monolog.logger', ['channel' => PhdExceptionMapperExtension::LOGGER_CHANNEL])
     ;
+
+    if (!PhdExceptionMapperExtension::isFaultTolerantMode($container)) {
+        return;
+    }
+
+    $services = $configurator->services();
+
+    $services
+        ->set(FaultTolerantExceptionMappingCompiler::class)
+        ->abstract()
+        ->args([service('.inner'), service('logger')->nullOnInvalid()])
+        ->tag('monolog.logger', ['channel' => PhdExceptionMapperExtension::LOGGER_CHANNEL]);
 };

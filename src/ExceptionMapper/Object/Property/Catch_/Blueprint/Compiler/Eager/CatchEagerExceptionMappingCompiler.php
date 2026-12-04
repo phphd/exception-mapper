@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler;
+namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager;
 
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
@@ -33,9 +33,9 @@ final class CatchEagerExceptionMappingCompiler implements EagerExceptionMappingC
     ) {
     }
 
-    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): self
+    public function with(ExceptionMappingCompilerMiddleware $middleware): self
     {
-        return new self($this->compiler->enwrap($middleware));
+        return new self($middleware->wrap($this->compiler));
     }
 
     /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */

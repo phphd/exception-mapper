@@ -34,7 +34,7 @@ final class DelegatingExceptionMappingCompilerMiddleware implements ExceptionMap
      */
     public function wrap(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
-        return $this->getMiddlewareFor($compiler::class)?->wrap($compiler) ?? $compiler;
+        return $this->getMiddlewareFor($compiler::class)?->wrap($compiler->with($this)) ?? $compiler->with($this);
     }
 
     /**

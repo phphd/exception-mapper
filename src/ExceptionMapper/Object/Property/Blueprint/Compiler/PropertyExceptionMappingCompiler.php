@@ -31,11 +31,6 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
-    {
-        return $middleware->wrap(new self($this->catchCompiler->enwrap($middleware)));
-    }
-
     /** @param ReflectionProperty $reflector */
     public function compile(Reflector $reflector): ?PropertyExceptionMatcherBlueprint
     {

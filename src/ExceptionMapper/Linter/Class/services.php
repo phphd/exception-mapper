@@ -7,7 +7,7 @@ namespace PhPhD\ExceptionMapper\Linter;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerSetupMiddleware;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Linter\Class\ClassMappingLinter;
 use PhPhD\ExceptionMapper\Linter\Class\CompilationDefectCollector;
@@ -42,22 +42,22 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ->set(ClassMappingLinter::class.'::$objectPrintCompiler', ExceptionMappingCompiler::class)
         ->factory([
             service(ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'),
-            'enwrap',
+            'with',
         ])->args([
-            inline_service(FaultTolerantExceptionMappingCompilerMiddleware::class)
+            inline_service(FaultTolerantExceptionMappingCompilerSetupMiddleware::class)
                 ->args([service(CompilationDefectCollector::class.'::$compilationLogger')]),
-        ])->call('enwrap', [service(ExceptionMappingCompilerMiddleware::class.'<'.EagerExceptionMappingCompiler::class.'>')], returnsClone: true)
+        ])->call('with', [service(ExceptionMappingCompilerMiddleware::class.'<'.EagerExceptionMappingCompiler::class.'>')], returnsClone: true)
     ;
 
     $services // Lint-mode property print compiler
         ->set(ClassMappingLinter::class.'::$propertyPrintCompiler', ExceptionMappingCompiler::class)
         ->factory([
             service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),
-            'enwrap',
+            'with',
         ])->args([
-            inline_service(FaultTolerantExceptionMappingCompilerMiddleware::class)
+            inline_service(FaultTolerantExceptionMappingCompilerSetupMiddleware::class)
                 ->args([service(CompilationDefectCollector::class.'::$compilationLogger')]),
-        ])->call('enwrap', [service(ExceptionMappingCompilerMiddleware::class.'<'.EagerExceptionMappingCompiler::class.'>')], returnsClone: true)
+        ])->call('with', [service(ExceptionMappingCompilerMiddleware::class.'<'.EagerExceptionMappingCompiler::class.'>')], returnsClone: true)
     ;
 
     $services

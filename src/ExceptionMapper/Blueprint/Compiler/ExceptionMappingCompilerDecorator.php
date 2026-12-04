@@ -19,6 +19,13 @@ use Throwable;
 interface ExceptionMappingCompilerDecorator extends ExceptionMappingCompiler
 {
     /**
+     * Rebuilds the compiler with decorated compilers wrapped by the middleware.
+     *
+     * @return self<TReflector,TPrint>
+     */
+    public function with(ExceptionMappingCompilerMiddleware $middleware): self;
+
+    /**
      * @param TReflector $reflector
      *
      * @return null|TPrint

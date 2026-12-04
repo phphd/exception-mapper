@@ -8,7 +8,7 @@ use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
 
 /**
- * Wraps every compiler of a graph that {@see ExceptionMappingCompiler::enwrap()} rebuilds.
+ * Wraps every compiler of a graph that {@see ExceptionMappingCompiler::with()} rebuilds.
  *
  * @internal
  */

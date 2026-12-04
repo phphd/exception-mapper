@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Psr\Log\LoggerInterface;
 use Reflector;
 
 /** @internal */
-final class FaultTolerantExceptionMappingCompilerMiddleware implements ExceptionMappingCompilerMiddleware
+final class FaultTolerantExceptionMappingCompilerSetupMiddleware implements ExceptionMappingCompilerMiddleware
 {
     /** @api */
     public function __construct(
@@ -25,10 +26,14 @@ final class FaultTolerantExceptionMappingCompilerMiddleware implements Exception
      *
      * @param ExceptionMappingCompiler<TReflector,TPrint> $compiler
      *
-     * @return FaultTolerantExceptionMappingCompiler<TReflector,TPrint,ExceptionMappingCompiler<TReflector,TPrint>>
+     * @return ExceptionMappingCompilerDecorator<TReflector,TPrint>
      */
-    public function wrap(ExceptionMappingCompiler $compiler): FaultTolerantExceptionMappingCompiler
+    public function wrap(ExceptionMappingCompiler $compiler): ExceptionMappingCompilerDecorator
     {
-        return new FaultTolerantExceptionMappingCompiler($compiler, $this->errorReporter);
+        if ($compiler instanceof ExceptionMappingCompilerDecorator) {
+            return $compiler->with($this);
+        }
+
+        return new FaultTolerantExceptionMappingCompiler($compiler->with($this), $this->errorReporter);
     }
 }

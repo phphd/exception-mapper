@@ -20,13 +20,6 @@ use Throwable;
 interface ExceptionMappingCompiler
 {
     /**
-     * Rebuilds the compiler with inner compilers wrapped by the middleware.
-     *
-     * @return self<TReflector,TPrint>
-     */
-    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): self;
-
-    /**
      * @param TReflector $reflector
      *
      * @return null|TPrint

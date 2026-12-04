@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler;
+namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
@@ -31,9 +31,9 @@ final class ObjectEagerExceptionMappingCompiler implements EagerExceptionMapping
     ) {
     }
 
-    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): self
+    public function with(ExceptionMappingCompilerMiddleware $middleware): self
     {
-        return new self($this->compiler->enwrap($middleware));
+        return new self($middleware->wrap($this->compiler));
     }
 
     /** @param ReflectionClass<object> $reflector */

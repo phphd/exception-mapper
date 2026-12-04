@@ -41,12 +41,12 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
         return [] !== $reflectionClass->getAttributes(Try_::class);
     }
 
-    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
+    public function with(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
     {
-        return $middleware->wrap(new self(
-            $this->propertyCompiler->enwrap($middleware),
-            $this->cascadePropertyCompiler->enwrap($middleware),
-        ));
+        return new self(
+            $middleware->wrap($this->propertyCompiler),
+            $middleware->wrap($this->cascadePropertyCompiler),
+        );
     }
 
     /**

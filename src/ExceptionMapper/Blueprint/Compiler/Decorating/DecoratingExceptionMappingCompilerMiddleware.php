@@ -32,8 +32,12 @@ final class DecoratingExceptionMappingCompilerMiddleware implements ExceptionMap
      */
     public function wrap(ExceptionMappingCompiler $compiler): ExceptionMappingCompilerDecorator
     {
+        if ($compiler instanceof ExceptionMappingCompilerDecorator) {
+            return $compiler->with($this);
+        }
+
         /** @var ExceptionMappingCompilerDecorator<TReflector,TPrint> $decoratedCompiler */
-        $decoratedCompiler = new ($this->decoratorClass)($compiler);
+        $decoratedCompiler = new ($this->decoratorClass)($compiler->with($this));
 
         return $decoratedCompiler;
     }
