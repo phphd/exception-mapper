@@ -7,7 +7,7 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingPrintCompilationFailedException;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use ReflectionClass;
@@ -72,9 +72,8 @@ final class ObjectEagerExceptionMappingCompiler implements EagerExceptionMapping
         );
     }
 
-    /** @param ReflectionClass<object> $reflector */
-    public function compilationFailedException(Throwable $cause, Reflector $reflector, mixed ...$context): ExceptionMappingPrintCompilationFailedException
+    public function __call(string $name, array $arguments): ExceptionMappingPrintCompilationFailedException
     {
-        return $this->compiler->compilationFailedException($cause, $reflector, ...$context);
+        return $this->compiler->$name(...$arguments);
     }
 }

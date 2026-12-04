@@ -29,8 +29,7 @@ return static function (ContainerConfigurator $configurator): void {
         ->set(
             EagerExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>',
             ExceptionMappingCompiler::class,
-        )->public() // todo: not public()
-        ->factory([
+        )->factory([
             inline_service(ObjectEagerExceptionMappingCompilerSetupMiddleware::class)
                 ->args([
                     service(EagerExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),

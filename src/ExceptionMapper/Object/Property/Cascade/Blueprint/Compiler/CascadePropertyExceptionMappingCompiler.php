@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
@@ -31,9 +30,10 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
     ) {
     }
 
-    public function with(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
+    /** @param ReflectionProperty $reflector */
+    public function wrapException(Throwable $exception, Reflector $reflector): PropertyExceptionMappingPrintCompilationFailedException
     {
-        return $this;
+        return new PropertyExceptionMappingPrintCompilationFailedException($reflector, $exception);
     }
 
     /** @param ReflectionProperty $reflector */
@@ -44,12 +44,6 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
         }
 
         return new CascadePropertyExceptionMatcherBlueprint($reflector, $this->cascadeMatcherPrint);
-    }
-
-    /** @param ReflectionProperty $reflector */
-    public function compilationFailedException(Throwable $cause, Reflector $reflector): PropertyExceptionMappingPrintCompilationFailedException
-    {
-        return new PropertyExceptionMappingPrintCompilationFailedException($reflector, $cause);
     }
 
     private function propertyType(ReflectionProperty $property): PropertyType

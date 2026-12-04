@@ -6,7 +6,6 @@ namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler;
 
 use Generator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
@@ -32,6 +31,12 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /** @param ReflectionProperty $reflector */
+    public function wrapException(Throwable $exception, Reflector $reflector): PropertyExceptionMappingPrintCompilationFailedException
+    {
+        return new PropertyExceptionMappingPrintCompilationFailedException($reflector, $exception);
+    }
+
+    /** @param ReflectionProperty $reflector */
     public function compile(Reflector $reflector): ?PropertyExceptionMatcherBlueprint
     {
         $catchPrints = new MemoizingIteratorAggregate($this->compileCatchPrints($reflector));
@@ -43,12 +48,6 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
         }
 
         return $propertyPrint;
-    }
-
-    /** @param ReflectionProperty $reflector */
-    public function compilationFailedException(Throwable $cause, Reflector $reflector): PropertyExceptionMappingPrintCompilationFailedException
-    {
-        return new PropertyExceptionMappingPrintCompilationFailedException($reflector, $cause);
     }
 
     /**

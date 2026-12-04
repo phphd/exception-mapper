@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
 use Throwable;
@@ -16,6 +17,8 @@ use Throwable;
  * @template TReflector of Reflector
  *
  * @template TPrint of ExceptionMatcherBlueprint
+ *
+ * @method ExceptionMappingPrintCompilationFailedException wrapException(Throwable $exception, TReflector $reflector)
  */
 interface ExceptionMappingCompiler
 {
@@ -25,7 +28,4 @@ interface ExceptionMappingCompiler
      * @return null|TPrint
      */
     public function compile(Reflector $reflector): ?ExceptionMatcherBlueprint;
-
-    /** @param TReflector $reflector */
-    public function compilationFailedException(Throwable $cause, Reflector $reflector): ExceptionMappingPrintCompilationFailedException;
 }

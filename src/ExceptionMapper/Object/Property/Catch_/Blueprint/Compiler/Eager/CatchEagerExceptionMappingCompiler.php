@@ -8,7 +8,7 @@ use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingPrintCompilationFailedException;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
@@ -74,9 +74,8 @@ final class CatchEagerExceptionMappingCompiler implements EagerExceptionMappingC
         );
     }
 
-    /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */
-    public function compilationFailedException(Throwable $cause, Reflector $reflector, mixed ...$context): ExceptionMappingPrintCompilationFailedException
+    public function __call(string $name, array $arguments): ExceptionMappingPrintCompilationFailedException
     {
-        return $this->compiler->compilationFailedException($cause, $reflector, ...$context);
+        return $this->compiler->$name(...$arguments);
     }
 }

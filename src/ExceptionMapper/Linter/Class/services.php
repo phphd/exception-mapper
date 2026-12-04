@@ -37,6 +37,8 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ->arg('$compilationDefectCollector', service(CompilationDefectCollector::class))
         ->tag(MappingLinter::class, ['id' => 'class-string'])
     ;
+    
+    // EagerExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'
 
     $services // Lint-mode object print compiler
         ->set(ClassMappingLinter::class.'::$objectPrintCompiler', ExceptionMappingCompiler::class)

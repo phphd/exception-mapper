@@ -8,6 +8,7 @@ use Closure;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionWrappingExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager\PropertyEagerExceptionMappingCompiler;
@@ -59,6 +60,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
                 PhdExceptionMapperExtension::isFaultTolerantMode($container)
                     ? service(FaultTolerantExceptionMappingCompiler::class)
                     : null,
+                service(ExceptionWrappingExceptionMappingCompiler::class),
                 inline_service(PropertyExceptionMappingCompiler::class)
                     ->args([
                         service(ExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>'),

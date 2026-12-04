@@ -7,7 +7,7 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingPrintCompilationFailedException;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Psr\Log\LoggerInterface;
 use Reflector;
@@ -47,25 +47,22 @@ final class FaultTolerantExceptionMappingCompiler implements ExceptionMappingCom
         try {
             return $this->compiler->compile($reflector, ...$context);
         } catch (Throwable $compilerFailure) {
-            $e = $this->compiler->compilationFailedException($compilerFailure, $reflector, ...$context);
-
             if (null !== $this->errorReporter) {
                 $this->errorReporter->error('Exception mapping compilation failed.', [
                     'subject_class' => $reflector::class,
-                    'exception' => $e,
+                    'exception' => $compilerFailure,
                 ]);
 
                 // Keeps a single broken mapping from spoiling the whole mapping tree
                 return null;
             }
 
-            throw $e;
+            throw $compilerFailure;
         }
     }
 
-    /** @param TReflector $reflector */
-    public function compilationFailedException(Throwable $cause, Reflector $reflector, mixed ...$context): ExceptionMappingPrintCompilationFailedException
+    public function __call(string $name, array $arguments): ExceptionMappingPrintCompilationFailedException
     {
-        return $this->compiler->compilationFailedException($cause, $reflector, ...$context);
+        return $this->compiler->$name(...$arguments);
     }
 }

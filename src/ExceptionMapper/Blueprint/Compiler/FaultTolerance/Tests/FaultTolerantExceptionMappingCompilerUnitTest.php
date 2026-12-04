@@ -112,7 +112,7 @@ final class FaultTolerantExceptionMappingCompilerUnitTest extends TestCase
         $compilationFailedException = new ObjectExceptionMappingPrintCompilationFailedException(new ReflectionClass(stdClass::class), $compilerFailure);
 
         $this->decoratedCompiler->method('compile')->willThrowException($compilerFailure);
-        $this->decoratedCompiler->method('compilationFailedException')->willReturnMap([
+        $this->decoratedCompiler->method('wrapException')->willReturnMap([
             [$compilerFailure, $reflector, $compilationFailedException],
         ]);
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
 use Throwable;
@@ -32,6 +33,5 @@ interface ExceptionMappingCompilerDecorator extends ExceptionMappingCompiler
      */
     public function compile(Reflector $reflector, mixed ...$context): ?ExceptionMatcherBlueprint;
 
-    /** @param TReflector $reflector */
-    public function compilationFailedException(Throwable $cause, Reflector $reflector, mixed ...$context): ExceptionMappingPrintCompilationFailedException;
+    public function __call(string $name, array $arguments): mixed;
 }

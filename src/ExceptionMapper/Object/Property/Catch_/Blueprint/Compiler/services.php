@@ -8,6 +8,7 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\Decorating\DecoratingExceptionMappi
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionWrappingExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
@@ -49,6 +50,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
                 PhdExceptionMapperExtension::isFaultTolerantMode($container)
                     ? service(FaultTolerantExceptionMappingCompiler::class)
                     : null,
+                service(ExceptionWrappingExceptionMappingCompiler::class),
                 inline_service(CatchExceptionMappingCompiler::class)
                     ->args([
                         service(MatchConditionCompiler::class.'<'.Throwable::class.'>'),

@@ -79,9 +79,9 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /** @param ReflectionClass<object> $reflector */
-    public function compilationFailedException(Throwable $cause, Reflector $reflector): ObjectExceptionMappingPrintCompilationFailedException
+    public function wrapException(Throwable $exception, Reflector $reflector): ObjectExceptionMappingPrintCompilationFailedException
     {
-        return new ObjectExceptionMappingPrintCompilationFailedException($reflector, $cause);
+        return new ObjectExceptionMappingPrintCompilationFailedException($reflector, $exception);
     }
 
     /**

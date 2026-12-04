@@ -11,7 +11,7 @@ use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Psr\Log\LoggerInterface;
 use Reflector;
 
-/** @internal */
+/** @deprecated */
 final class FaultTolerantExceptionMappingCompilerSetupMiddleware implements ExceptionMappingCompilerMiddleware
 {
     /** @api */

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Linter\Class;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingPrintCompilationFailedException;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Linter\Report\Defect\Location\DefectLocation;
 use PhPhD\ExceptionMapper\Linter\Report\Defect\MappingDefect;
 use PhPhD\ExceptionMapper\Util\Log\SpyLogger;
