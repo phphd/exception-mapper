@@ -10,7 +10,7 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerWalker;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Linter\Class\ClassMappingLinter;
 use PhPhD\ExceptionMapper\Linter\Class\DefectCollector\CompilationDefectCollector;
-use PhPhD\ExceptionMapper\Linter\Class\DefectCollector\CompilationDefectCollectorDecoratorInjector;
+use PhPhD\ExceptionMapper\Linter\Class\DefectCollector\CompilationDefectCollectingDecoratorInjector;
 use PhPhD\ExceptionMapper\Linter\Report\LintReport;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -41,7 +41,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     $services // Lint-mode object print compiler
         ->set(ClassMappingLinter::class.'::$objectPrintCompiler', ExceptionMappingCompiler::class)
         ->factory([
-            service(CompilationDefectCollectorDecoratorInjector::class),
+            service(CompilationDefectCollectingDecoratorInjector::class),
             'transform',
         ])->args([
             service(EagerExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'),
@@ -51,7 +51,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     $services // Lint-mode property print compiler
         ->set(ClassMappingLinter::class.'::$propertyPrintCompiler', ExceptionMappingCompiler::class)
         ->factory([
-            service(CompilationDefectCollectorDecoratorInjector::class),
+            service(CompilationDefectCollectingDecoratorInjector::class),
             'transform',
         ])->args([
             service(EagerExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),
@@ -59,7 +59,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     ;
 
     $services
-        ->set(CompilationDefectCollectorDecoratorInjector::class)
+        ->set($id = CompilationDefectCollectingDecoratorInjector::class, $id)
         ->args([service(CompilationDefectCollector::class.'::$compilationLogger')]);
 
     $services

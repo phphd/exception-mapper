@@ -26,10 +26,7 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
 
     final public function withTransformation(ExceptionMappingCompilerWalker $walker): self
     {
-        return new static(...[ // clone with
-            ...$this->objectProperties(),
-            'compiler' => $walker->transform($this->compiler),
-        ]);
+        return $this->cloneWith(['compiler' => $walker->transform($this->compiler)]);
     }
 
     /**
@@ -44,8 +41,18 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
         return $this->compiler->$name(...$arguments);
     }
 
+    /** @param array<string,mixed> $properties */
+    private function cloneWith(array $properties): static
+    {
+        if (\PHP_VERSION_ID < 80500) {
+            return new static(...$properties + $this->getObjectProperties());
+        }
+
+        return 'clone'($this, $properties); // Quoted 'clone' to preserve 8.1-8.4 parser compatibility
+    }
+
     /** @return array<string,mixed> */
-    private function objectProperties(): array
+    private function getObjectProperties(): array
     {
         /** @var array<string,mixed> */
         return (fn (): array => get_object_vars($this))->bindTo($this, static::class)->call($this);

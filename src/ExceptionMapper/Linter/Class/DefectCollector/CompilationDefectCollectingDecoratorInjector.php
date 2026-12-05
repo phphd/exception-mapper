@@ -16,7 +16,7 @@ use Psr\Log\LoggerInterface;
 use Traversable;
 
 /** @internal */
-final class CompilationDefectCollectorDecoratorInjector implements ExceptionMappingCompilerWalker
+final class CompilationDefectCollectingDecoratorInjector implements ExceptionMappingCompilerWalker
 {
     /** @api */
     public function __construct(
