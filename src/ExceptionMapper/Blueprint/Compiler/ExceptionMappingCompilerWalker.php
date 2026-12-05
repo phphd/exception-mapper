@@ -8,11 +8,11 @@ use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
 
 /**
- * Wraps every compiler of a graph that {@see ExceptionMappingCompiler::injecting()} rebuilds.
+ * Wraps every compiler of a graph that {@see ExceptionMappingCompiler::withTransformation()} rebuilds.
  *
  * @internal
  */
-interface ExceptionMappingCompilerDecoratorInjector
+interface ExceptionMappingCompilerWalker
 {
     /**
      * @template TReflector of Reflector
@@ -22,5 +22,5 @@ interface ExceptionMappingCompilerDecoratorInjector
      *
      * @return ExceptionMappingCompiler<TReflector,TPrint>
      */
-    public function injectTo(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler;
+    public function transform(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler;
 }

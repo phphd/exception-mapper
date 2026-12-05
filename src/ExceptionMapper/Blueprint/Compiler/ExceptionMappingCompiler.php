@@ -23,7 +23,7 @@ use Throwable;
 interface ExceptionMappingCompiler
 {
     /** @return self<TReflector,TPrint> */
-    public function injecting(ExceptionMappingCompilerDecoratorInjector $middleware): self;
+    public function withTransformation(ExceptionMappingCompilerWalker $walker): self;
 
     /**
      * @param TReflector $reflector

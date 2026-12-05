@@ -7,7 +7,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerWalker;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
@@ -33,9 +33,9 @@ final class CatchEagerExceptionMappingCompiler implements EagerExceptionMappingC
     ) {
     }
 
-    public function injecting(ExceptionMappingCompilerDecoratorInjector $middleware): self
+    public function withTransformation(ExceptionMappingCompilerWalker $walker): self
     {
-        return new self($middleware->injectTo($this->compiler));
+        return new self($walker->transform($this->compiler));
     }
 
     /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */

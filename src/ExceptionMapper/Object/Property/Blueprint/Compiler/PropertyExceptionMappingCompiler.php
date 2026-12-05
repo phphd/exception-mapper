@@ -6,7 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler;
 
 use Generator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerWalker;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
@@ -31,9 +31,9 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function injecting(ExceptionMappingCompilerDecoratorInjector $middleware): ExceptionMappingCompiler
+    public function withTransformation(ExceptionMappingCompilerWalker $walker): ExceptionMappingCompiler
     {
-        return new self($middleware->injectTo($this->catchCompiler));
+        return new self($walker->transform($this->catchCompiler));
     }
 
     /** @param ReflectionProperty $reflector */

@@ -7,7 +7,7 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler;
 use Generator;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerWalker;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -35,11 +35,11 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function injecting(ExceptionMappingCompilerDecoratorInjector $middleware): ExceptionMappingCompiler
+    public function withTransformation(ExceptionMappingCompilerWalker $walker): ExceptionMappingCompiler
     {
         return new self(
-            $middleware->injectTo($this->propertyCompiler),
-            $middleware->injectTo($this->cascadePropertyCompiler),
+            $walker->transform($this->propertyCompiler),
+            $walker->transform($this->cascadePropertyCompiler),
         );
     }
 

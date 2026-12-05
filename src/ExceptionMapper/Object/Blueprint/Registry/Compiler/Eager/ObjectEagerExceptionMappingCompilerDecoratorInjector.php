@@ -6,14 +6,14 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerWalker;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use ReflectionProperty;
 use Webmozart\Assert\Assert;
 
 /** @internal */
-final class ObjectEagerExceptionMappingCompilerDecoratorInjector implements ExceptionMappingCompilerDecoratorInjector
+final class ObjectEagerExceptionMappingCompilerDecoratorInjector implements ExceptionMappingCompilerWalker
 {
     public function __construct(
         /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint> */
@@ -21,10 +21,10 @@ final class ObjectEagerExceptionMappingCompilerDecoratorInjector implements Exce
     ) {
     }
 
-    public function injectTo(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
+    public function transform(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         if ($compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->injecting($this);
+            return $compiler->withTransformation($this);
         }
 
         Assert::isInstanceOf($compiler,ObjectExceptionMappingCompiler::class);

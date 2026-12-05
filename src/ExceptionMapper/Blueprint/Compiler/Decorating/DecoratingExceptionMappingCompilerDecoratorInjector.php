@@ -6,14 +6,14 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Decorating;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerWalker;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use Reflector;
 
 /** @internal */
-final class DecoratingExceptionMappingCompilerDecoratorInjector implements ExceptionMappingCompilerDecoratorInjector
+final class DecoratingExceptionMappingCompilerDecoratorInjector implements ExceptionMappingCompilerWalker
 {
     /** @api */
     public function __construct(
@@ -30,14 +30,14 @@ final class DecoratingExceptionMappingCompilerDecoratorInjector implements Excep
      *
      * @return ExceptionMappingCompilerDecorator<TReflector,TPrint>
      */
-    public function injectTo(ExceptionMappingCompiler $compiler): ExceptionMappingCompilerDecorator
+    public function transform(ExceptionMappingCompiler $compiler): ExceptionMappingCompilerDecorator
     {
         if ($compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->injecting($this);
+            return $compiler->withTransformation($this);
         }
 
         /** @var ExceptionMappingCompilerDecorator<TReflector,TPrint> $decoratedCompiler */
-        $decoratedCompiler = new ($this->decoratorClass)($compiler->injecting($this));
+        $decoratedCompiler = new ($this->decoratorClass)($compiler->withTransformation($this));
 
         return $decoratedCompiler;
     }

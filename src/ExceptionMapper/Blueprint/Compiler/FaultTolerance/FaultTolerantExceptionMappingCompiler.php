@@ -6,7 +6,7 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerWalker;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Psr\Log\LoggerInterface;
@@ -32,9 +32,9 @@ final class FaultTolerantExceptionMappingCompiler implements ExceptionMappingCom
     }
 
     /** @return self<TReflector,TPrint,ExceptionMappingCompiler<TReflector,TPrint>> */
-    public function injecting(ExceptionMappingCompilerDecoratorInjector $middleware): self
+    public function withTransformation(ExceptionMappingCompilerWalker $walker): self
     {
-        return new self($middleware->injectTo($this->compiler), $this->errorReporter);
+        return new self($walker->transform($this->compiler), $this->errorReporter);
     }
 
     /**

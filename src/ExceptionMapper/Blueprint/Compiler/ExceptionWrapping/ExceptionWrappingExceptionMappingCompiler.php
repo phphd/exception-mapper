@@ -6,7 +6,7 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerWalker;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use ReflectionClass;
@@ -31,9 +31,9 @@ final class ExceptionWrappingExceptionMappingCompiler implements ExceptionMappin
     ) {
     }
 
-    public function injecting(ExceptionMappingCompilerDecoratorInjector $middleware): ExceptionMappingCompilerDecorator
+    public function withTransformation(ExceptionMappingCompilerWalker $walker): ExceptionMappingCompilerDecorator
     {
-        return new self($middleware->injectTo($this->compiler));
+        return new self($walker->transform($this->compiler));
     }
 
     public function compile(Reflector $reflector, mixed ...$context): ?ExceptionMatcherBlueprint

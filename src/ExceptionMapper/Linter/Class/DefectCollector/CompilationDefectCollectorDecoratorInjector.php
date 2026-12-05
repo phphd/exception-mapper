@@ -7,7 +7,7 @@ namespace PhPhD\ExceptionMapper\Linter\Class\DefectCollector;
 use Closure;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerWalker;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler;
@@ -16,7 +16,7 @@ use Psr\Log\LoggerInterface;
 use Traversable;
 
 /** @internal */
-final class CompilationDefectCollectorDecoratorInjector implements ExceptionMappingCompilerDecoratorInjector
+final class CompilationDefectCollectorDecoratorInjector implements ExceptionMappingCompilerWalker
 {
     /** @api */
     public function __construct(
@@ -35,16 +35,16 @@ final class CompilationDefectCollectorDecoratorInjector implements ExceptionMapp
         return new self($this->errorReporter);
     }
 
-    public function injectTo(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
+    public function transform(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         if ($this->isRootMiddleware) {
-            return new FaultTolerantExceptionMappingCompiler($compiler->injecting($this->intermediaryMiddleware()), $this->errorReporter);
+            return new FaultTolerantExceptionMappingCompiler($compiler->withTransformation($this->intermediaryMiddleware()), $this->errorReporter);
         }
 
         if (!$compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->injecting($this->rootMiddleware());
+            return $compiler->withTransformation($this->rootMiddleware());
         }
 
-        return $compiler->injecting($this);
+        return $compiler->withTransformation($this);
     }
 }

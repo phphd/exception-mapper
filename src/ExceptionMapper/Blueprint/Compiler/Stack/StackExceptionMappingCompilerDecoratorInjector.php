@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Stack;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecoratorInjector;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerWalker;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
 
@@ -15,11 +15,11 @@ use Reflector;
  *
  * @internal
  */
-final class StackExceptionMappingCompilerDecoratorInjector implements ExceptionMappingCompilerDecoratorInjector
+final class StackExceptionMappingCompilerDecoratorInjector implements ExceptionMappingCompilerWalker
 {
     /** @api */
     public function __construct(
-        /** @var list<ExceptionMappingCompilerDecoratorInjector> */
+        /** @var list<ExceptionMappingCompilerWalker> */
         private readonly array $middlewares,
     ) {
     }
@@ -32,10 +32,10 @@ final class StackExceptionMappingCompilerDecoratorInjector implements ExceptionM
      *
      * @return ExceptionMappingCompiler<TReflector,TPrint>
      */
-    public function injectTo(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
+    public function transform(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         foreach ($this->middlewares as $middleware) {
-            $compiler = $middleware->injectTo($compiler);
+            $compiler = $middleware->transform($compiler);
         }
 
         return $compiler;
