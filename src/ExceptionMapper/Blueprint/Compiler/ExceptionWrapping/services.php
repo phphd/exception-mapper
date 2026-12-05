@@ -14,5 +14,6 @@ return static function (ContainerConfigurator $configurator): void {
     $services
         ->set($id = ExceptionWrappingExceptionMappingCompiler::class, $id)
         ->abstract()
-        ->args([service('.inner')]);
+        ->args([service('.inner')])
+    ;
 };

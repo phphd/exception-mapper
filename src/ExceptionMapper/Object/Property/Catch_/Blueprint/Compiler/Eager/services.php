@@ -23,8 +23,9 @@ return static function (ContainerConfigurator $configurator): void {
             ExceptionMappingCompiler::class,
         )->factory([
             inline_service(CatchEagerExceptionMappingCompilerDecoratorInjector::class),
-            'transform',
+            '__invoke',
         ])->args([
             service(ExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>'),
-        ]);
+        ])
+    ;
 };

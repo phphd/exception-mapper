@@ -30,7 +30,7 @@ final class CompilationDefectCollectingDecoratorInjector implements ExceptionMap
         return new self($this->errorReporter, false);
     }
 
-    public function transform(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
+    public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         if (!$this->isIntermediaryMiddleware) {
             return new FaultTolerantExceptionMappingCompiler($compiler->withTransformation($this->intermediaryMiddleware()), $this->errorReporter);

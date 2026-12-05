@@ -9,7 +9,6 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerTransformer
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
-use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\Exception\CascadePropertyExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\Type\PossiblyExceptionMappedType;
@@ -32,7 +31,7 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
     ) {
     }
 
-    public function withTransformation(ExceptionMappingCompilerTransformer $walker): ExceptionMappingCompiler
+    public function withTransformation(ExceptionMappingCompilerTransformer $transform): ExceptionMappingCompiler
     {
         // leaf node, doesn't need to inject anything
         return $this;

@@ -22,5 +22,5 @@ interface ExceptionMappingCompilerTransformer
      *
      * @return ExceptionMappingCompiler<TReflector,TPrint>
      */
-    public function transform(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler;
+    public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler;
 }

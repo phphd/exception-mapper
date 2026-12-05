@@ -13,7 +13,7 @@ use Webmozart\Assert\Assert;
 /** @internal */
 final class CatchEagerExceptionMappingCompilerDecoratorInjector implements ExceptionMappingCompilerTransformer
 {
-    public function transform(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
+    public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         if ($compiler instanceof ExceptionMappingCompilerDecorator) {
             return $compiler->withTransformation($this);

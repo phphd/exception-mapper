@@ -27,8 +27,9 @@ return static function (ContainerConfigurator $configurator): void {
                 ->args([
                     service(EagerExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),
                 ]),
-            'transform',
+            '__invoke',
         ])->args([
-            service(ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>')
-        ]);
+            service(ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'),
+        ])
+    ;
 };

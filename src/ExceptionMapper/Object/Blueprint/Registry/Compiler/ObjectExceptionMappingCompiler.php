@@ -35,14 +35,14 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function withTransformation(ExceptionMappingCompilerTransformer $walker): ExceptionMappingCompiler
+    public function withTransformation(ExceptionMappingCompilerTransformer $transform): ExceptionMappingCompiler
     {
         // $walker->visitPropertyNode()
         // $walker->visitCascadePropertyNode()
 
         return new self(
-            $walker->transform($this->propertyCompiler),
-            $walker->transform($this->cascadePropertyCompiler),
+            $transform($this->propertyCompiler),
+            $transform($this->cascadePropertyCompiler),
         );
     }
 

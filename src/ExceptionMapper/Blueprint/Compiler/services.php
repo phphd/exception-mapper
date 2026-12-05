@@ -10,19 +10,22 @@ use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
+use function array_filter;
+use function array_values;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 return static function (ContainerConfigurator $configurator, ContainerBuilder $container): void {
     $services = $configurator->services();
 
     $services
-        ->stack( // common decorators all compilers enwrap
+        ->stack( // Common decorators for all compilers
             ExceptionMappingCompilerDecorator::class.'<*>',
             array_values(array_filter([
                 PhdExceptionMapperExtension::isFaultTolerantMode($container)
                     ? service(FaultTolerantExceptionMappingCompiler::class)
                     : null,
                 service(ExceptionWrappingExceptionMappingCompiler::class),
-            ]))
-        );
+            ])),
+        )
+    ;
 };

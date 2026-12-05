@@ -21,13 +21,13 @@ final class ObjectEagerExceptionMappingCompilerDecoratorInjector implements Exce
     ) {
     }
 
-    public function transform(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
+    public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         if ($compiler instanceof ExceptionMappingCompilerDecorator) {
             return $compiler->withTransformation($this);
         }
 
-        Assert::isInstanceOf($compiler,ObjectExceptionMappingCompiler::class);
+        Assert::isInstanceOf($compiler, ObjectExceptionMappingCompiler::class);
 
         return new ObjectEagerExceptionMappingCompiler(new ObjectExceptionMappingCompiler(
             $this->propertyEagerCompiler,

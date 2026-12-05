@@ -23,13 +23,13 @@ final class PropertyEagerExceptionMappingCompilerDecoratorInjector implements Ex
     ) {
     }
 
-    public function transform(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
+    public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         if ($compiler instanceof ExceptionMappingCompilerDecorator) {
             return $compiler->withTransformation($this);
         }
 
-        Assert::isInstanceOf($compiler,PropertyExceptionMappingCompiler::class);
+        Assert::isInstanceOf($compiler, PropertyExceptionMappingCompiler::class);
 
         return new PropertyEagerExceptionMappingCompiler(new PropertyExceptionMappingCompiler($this->catchEagerCompiler));
     }

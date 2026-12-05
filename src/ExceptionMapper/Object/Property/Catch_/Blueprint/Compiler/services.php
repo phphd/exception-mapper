@@ -37,7 +37,8 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
                         tagged_locator(ExceptionMatchFormatterClassGenericNameUnion::class, 'id'),
                     ])
                     // #[Catch_] compilation requires mapping constants loaded
-                    ->configurator(service(ConstantsClassLoader::class))
+                    ->configurator(service(ConstantsClassLoader::class)),
             ],
-        );
+        )
+    ;
 };

@@ -6,10 +6,7 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerTransformer;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
-use ReflectionClass;
 use Reflector;
 use Throwable;
 

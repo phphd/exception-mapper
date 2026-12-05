@@ -16,6 +16,8 @@ use ReflectionClass;
 use ReflectionProperty;
 use Symfony\Component\HttpKernel\KernelInterface;
 
+use function dd;
+
 final class ThrowawayServiceTest extends BundleTestCase
 {
     private const KERNEL_OPTIONS = [

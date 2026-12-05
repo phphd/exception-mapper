@@ -21,5 +21,6 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ->set($id = FaultTolerantExceptionMappingCompiler::class, $id)
         ->abstract()
         ->args([service('.inner'), service('logger')->nullOnInvalid()])
-        ->tag('monolog.logger', ['channel' => PhdExceptionMapperExtension::LOGGER_CHANNEL]);
+        ->tag('monolog.logger', ['channel' => PhdExceptionMapperExtension::LOGGER_CHANNEL])
+    ;
 };

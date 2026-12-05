@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler;
 
+use Closure;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
@@ -14,11 +15,15 @@ use ReflectionProperty;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
+use function PhPhD\ExceptionMapper\Connector\Symfony\alias;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 return static function (ContainerConfigurator $configurator, ContainerBuilder $container): void {
     $services = $configurator->services();
+
+    /** @var Closure(class-string):((bool|class-string)) $hintLazy */
+    $hintLazy = $container->get('phd_exception_mapper.hint_lazy_proxy');
 
     $services
         ->stack(
@@ -28,10 +33,25 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
                     ->parent(ExceptionMappingCompilerDecorator::class.'<*>'),
                 inline_service(ObjectExceptionMappingCompiler::class)
                     ->args([
-                        // fixme: make both lazy since both are not always reached
-                        service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),
-                        service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMatcherBlueprint::class.'>'),
+                        // #[Autowire(lazy: ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>')]
+                        '$propertyCompiler' => service(ObjectExceptionMappingCompiler::class.'::$propertyCompiler'),
+
+                        // #[Autowire(lazy: ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMatcherBlueprint::class.'>')]
+                        '$cascadePropertyCompiler' => service(ObjectExceptionMappingCompiler::class.'::$cascadePropertyCompiler'),
                     ]),
             ],
-        );
+        )
+    ;
+
+    $propertyCompiler = $services
+        ->set(ObjectExceptionMappingCompiler::class.'::$propertyCompiler', ExceptionMappingCompiler::class)
+        ->lazy($hintLazy(ExceptionMappingCompiler::class))
+    ;
+    alias(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>')($propertyCompiler);
+
+    $cascadePropertyCompiler = $services
+        ->set(ObjectExceptionMappingCompiler::class.'::$cascadePropertyCompiler', ExceptionMappingCompiler::class)
+        ->lazy($hintLazy(ExceptionMappingCompiler::class))
+    ;
+    alias(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMatcherBlueprint::class.'>')($cascadePropertyCompiler);
 };

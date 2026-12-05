@@ -45,7 +45,7 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function withTransformation(ExceptionMappingCompilerTransformer $walker): ExceptionMappingCompiler
+    public function withTransformation(ExceptionMappingCompilerTransformer $transform): ExceptionMappingCompiler
     {
         // terminal node
         return $this;

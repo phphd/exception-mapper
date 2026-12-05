@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
-use Throwable;
+
+use function get_object_vars;
 
 /**
  * @internal
@@ -24,14 +24,16 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
     /** @var TCompiler */
     public readonly ExceptionMappingCompiler $compiler;
 
-    final public function withTransformation(ExceptionMappingCompilerTransformer $walker): self
+    final public function withTransformation(ExceptionMappingCompilerTransformer $transform): self
     {
         // One of, depending on what parent called:
         // $walker->visitObjectNode()
         // $walker->visitPropertyNode()
         // $walker->visitCatchNode()
 
-        return $this->cloneWith(['compiler' => $walker->transform($this->compiler)]);
+        return $this->cloneWith([
+            'compiler' => $transform($this->compiler),
+        ]);
     }
 
     /**
@@ -43,7 +45,7 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
 
     final public function __call(string $name, array $arguments): mixed
     {
-        return $this->compiler->$name(...$arguments);
+        return $this->compiler->{$name}(...$arguments);
     }
 
     /** @param array<string,mixed> $properties */
@@ -60,6 +62,6 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
     private function getObjectProperties(): array
     {
         /** @var array<string,mixed> */
-        return (fn (): array => get_object_vars($this))->bindTo($this, static::class)->call($this);
+        return (fn(): array => get_object_vars($this))->bindTo($this, static::class)->call($this);
     }
 }

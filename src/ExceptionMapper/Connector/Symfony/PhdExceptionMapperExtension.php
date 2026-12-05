@@ -9,7 +9,6 @@ use Composer\InstalledVersions;
 use Exception;
 use LogicException;
 use PhPhD\ExceptionMapper\FaultTolerance\FaultTolerantExceptionMapperDecorationCompilerPass;
-use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBlueprintRegistry;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsAutoloadingCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\AutoTag\ExceptionMatchFormatterTagAutoconfigurationCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\Materialize\ExceptionMatchFormatterTagMaterializationCompilerPass;
@@ -244,13 +243,13 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
  *
  * @return Closure(ServiceConfigurator): ServiceConfigurator
  */
-function lazy_alias(string $referenceId): Closure
+function alias(string $referenceId): Closure
 {
     return static function (ServiceConfigurator $alias) use ($referenceId): ServiceConfigurator {
         return $alias
-            ->lazy()
             ->share(false)
             ->factory('current')
-            ->args([[service($referenceId)]]);
+            ->args([[service($referenceId)]])
+        ;
     };
 }

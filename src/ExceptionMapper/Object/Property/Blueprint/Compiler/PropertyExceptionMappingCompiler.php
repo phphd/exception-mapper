@@ -31,10 +31,10 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function withTransformation(ExceptionMappingCompilerTransformer $walker): ExceptionMappingCompiler
+    public function withTransformation(ExceptionMappingCompilerTransformer $transform): ExceptionMappingCompiler
     {
         // $walker->visitCatchNode()
-        return new self($walker->transform($this->catchCompiler));
+        return new self($transform($this->catchCompiler));
     }
 
     /** @param ReflectionProperty $reflector */
