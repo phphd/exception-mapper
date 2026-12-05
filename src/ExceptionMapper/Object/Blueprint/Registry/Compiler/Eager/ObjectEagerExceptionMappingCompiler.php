@@ -19,7 +19,7 @@ use function iterator_to_array;
  * @internal
  *
  * @extends ExceptionMappingCompilerDecorator<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>
- * @implements EagerExceptionMappingCompiler<ObjectExceptionMatcherBlueprint<object>>
+ * @implements EagerExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>
  */
 final class ObjectEagerExceptionMappingCompiler extends ExceptionMappingCompilerDecorator implements EagerExceptionMappingCompiler
 {

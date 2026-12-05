@@ -12,7 +12,7 @@ use Reflector;
  *
  * @internal
  */
-interface ExceptionMappingCompilerWalker
+interface ExceptionMappingCompilerTransformer
 {
     /**
      * @template TReflector of Reflector

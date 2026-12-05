@@ -8,7 +8,6 @@ use InvalidArgumentException;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerWalker;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
@@ -36,7 +35,6 @@ use function var_export;
  * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerSetupMiddleware
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager\PropertyEagerExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager\CatchEagerExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Delegating\DelegatingExceptionMappingCompilerDecoratorInjector
  *
  * @internal
  */
@@ -57,26 +55,14 @@ final class EnumValueMatchConditionCompilerUnitTest extends TestCase
             'kernel.build_dir' => __DIR__.'/var',
         ]);
 
-        $container->addCompilerPass(new PublicServiceCompilerPass(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'));
-        $container->addCompilerPass(new PublicServiceCompilerPass(FaultTolerantExceptionMappingCompilerSetupMiddleware::class));
-        $container->addCompilerPass(new PublicServiceCompilerPass(ExceptionMappingCompilerWalker::class.'<'.EagerExceptionMappingCompiler::class.'>'));
+        $container->addCompilerPass(new PublicServiceCompilerPass(EagerExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'));
 
         $container->compile();
 
         /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint> $compiler */
-        $compiler = $container->get(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>');
+        $compiler = $container->get(EagerExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>');
 
-        /** @var ExceptionMappingCompilerWalker $eagerMiddleware */
-        $eagerMiddleware = $container->get(ExceptionMappingCompilerWalker::class.'<'.EagerExceptionMappingCompiler::class.'>');
-
-        /** @var FaultTolerantExceptionMappingCompilerSetupMiddleware $faultTolerantMiddleware */
-        $faultTolerantMiddleware = $container->get(FaultTolerantExceptionMappingCompilerSetupMiddleware::class);
-//        dd($eagerMiddleware);
-
-        dd($eagerMiddleware->transform($compiler));
-//        dd($faultTolerantMiddleware->wrap($compiler));
-        dd($eagerMiddleware->transform($faultTolerantMiddleware->wrap($compiler)));
-        $this->compiler = $compiler->withTransformation($faultTolerantMiddleware)->withTransformation($eagerMiddleware);
+        $this->compiler = $compiler;
     }
 
     public function testThrowsWhenMatchConditionUsesNonValueErrorExceptionClass(): void

@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerWalker;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerTransformer;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\Exception\CascadePropertyExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\Type\PossiblyExceptionMappedType;
 use PhPhD\ExceptionMapper\Object\Property\Type\PropertyType;
 use ReflectionProperty;
@@ -31,16 +32,16 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
     ) {
     }
 
-    public function withTransformation(ExceptionMappingCompilerWalker $walker): ExceptionMappingCompiler
+    public function withTransformation(ExceptionMappingCompilerTransformer $walker): ExceptionMappingCompiler
     {
         // leaf node, doesn't need to inject anything
         return $this;
     }
 
     /** @param ReflectionProperty $reflector */
-    public function wrapException(Throwable $exception, Reflector $reflector): PropertyExceptionMappingPrintCompilationFailedException
+    public function wrapException(Throwable $exception, Reflector $reflector): CascadePropertyExceptionMappingPrintCompilationFailedException
     {
-        return new PropertyExceptionMappingPrintCompilationFailedException($reflector, $exception);
+        return new CascadePropertyExceptionMappingPrintCompilationFailedException($reflector, $exception);
     }
 
     /** @param ReflectionProperty $reflector */

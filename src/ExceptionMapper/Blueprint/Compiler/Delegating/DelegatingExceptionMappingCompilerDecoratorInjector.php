@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Delegating;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerWalker;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerTransformer;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Psr\Container\ContainerInterface;
 use Reflector;
 
 /** @internal */
-final class DelegatingExceptionMappingCompilerDecoratorInjector implements ExceptionMappingCompilerWalker
+final class DelegatingExceptionMappingCompilerDecoratorInjector implements ExceptionMappingCompilerTransformer
 {
     /**
      * @api
@@ -19,7 +19,7 @@ final class DelegatingExceptionMappingCompilerDecoratorInjector implements Excep
      * @phpstan-ignore missingType.generics
      */
     public function __construct(
-        /** @var ContainerInterface<class-string<ExceptionMappingCompiler>,ExceptionMappingCompilerWalker> */
+        /** @var ContainerInterface<class-string<ExceptionMappingCompiler>,ExceptionMappingCompilerTransformer> */
         private readonly ContainerInterface $middlewareLocator,
     ) {
     }
@@ -42,7 +42,7 @@ final class DelegatingExceptionMappingCompilerDecoratorInjector implements Excep
      *
      * @phpstan-ignore missingType.generics
      */
-    private function getMiddlewareFor(string $compilerClass): ?ExceptionMappingCompilerWalker
+    private function getMiddlewareFor(string $compilerClass): ?ExceptionMappingCompilerTransformer
     {
         if (!$this->middlewareLocator->has($compilerClass)) {
             return null;

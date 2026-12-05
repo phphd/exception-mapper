@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Connector\Symfony;
 
+use Closure;
 use Composer\InstalledVersions;
 use Exception;
 use LogicException;
 use PhPhD\ExceptionMapper\FaultTolerance\FaultTolerantExceptionMapperDecorationCompilerPass;
+use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBlueprintRegistry;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsAutoloadingCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\AutoTag\ExceptionMatchFormatterTagAutoconfigurationCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\Materialize\ExceptionMatchFormatterTagMaterializationCompilerPass;
@@ -21,6 +23,7 @@ use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\AbstractExtension;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ServiceConfigurator;
 use Symfony\Component\Messenger\Middleware\MiddlewareInterface as MessengerMiddlewareInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
@@ -28,6 +31,7 @@ use function array_keys;
 use function array_map;
 use function interface_exists;
 use function sprintf;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function version_compare;
 
 /** @api */
@@ -233,4 +237,20 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
             ));
         }
     }
+}
+
+/**
+ * @internal
+ *
+ * @return Closure(ServiceConfigurator): ServiceConfigurator
+ */
+function lazy_alias(string $referenceId): Closure
+{
+    return static function (ServiceConfigurator $alias) use ($referenceId): ServiceConfigurator {
+        return $alias
+            ->lazy()
+            ->share(false)
+            ->factory('current')
+            ->args([[service($referenceId)]]);
+    };
 }

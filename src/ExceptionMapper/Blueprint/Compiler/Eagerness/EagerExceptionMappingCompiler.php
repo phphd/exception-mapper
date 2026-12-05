@@ -12,9 +12,13 @@ use Reflector;
 /**
  * @internal
  *
+ * @template TReflector of Reflector
+ *
  * @template TPrint of ExceptionMatcherBlueprint
+ *
+ * @extends ExceptionMappingCompiler<TReflector,TPrint>
  */
-interface EagerExceptionMappingCompiler
+interface EagerExceptionMappingCompiler extends ExceptionMappingCompiler
 {
     /**
      * @param TPrint $print

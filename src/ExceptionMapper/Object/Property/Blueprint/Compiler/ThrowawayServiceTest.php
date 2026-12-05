@@ -42,7 +42,7 @@ final class ThrowawayServiceTest extends BundleTestCase
         $propertyService = $this->container2->get(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>');
         $catchService = $this->container2->get(ExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>');
 
-//        dd($objectService);
+        dd($objectService);
 
         $eagerObjectService = $this->container2->get(EagerExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>');
         $eagerPropertyService = $this->container2->get(EagerExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>');

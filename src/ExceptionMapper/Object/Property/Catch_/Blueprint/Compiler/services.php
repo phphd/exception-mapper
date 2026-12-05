@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionWrappingExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsClassLoader;
@@ -26,28 +24,12 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_lo
 return static function (ContainerConfigurator $configurator, ContainerBuilder $container): void {
     $services = $configurator->services();
 
-// // --- REMOVE --- //
-//
-//    $services
-//        ->set(
-//            ExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>',
-//            CatchExceptionMappingCompiler::class,
-//        )
-//        ->arg('$matchConditionCompiler', service(MatchConditionCompiler::class.'<'.Throwable::class.'>'))
-//        ->arg('$exceptionFormatterRegistry', tagged_locator(ExceptionMatchFormatter::class, 'id'))
-//        ->arg('$formatterClassGenericNameRegistry', tagged_locator(ExceptionMatchFormatterClassGenericNameUnion::class, 'id'))
-//        // #[Catch_] compilation requires mapping constants loaded
-//        ->configurator(service(ConstantsClassLoader::class))
-//    ;
-
     $services
         ->stack(
             ExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>',
-            array_values(array_filter([
-                PhdExceptionMapperExtension::isFaultTolerantMode($container)
-                    ? service(FaultTolerantExceptionMappingCompiler::class)
-                    : null,
-                service(ExceptionWrappingExceptionMappingCompiler::class),
+            [
+                inline_service()
+                    ->parent(ExceptionMappingCompilerDecorator::class.'<*>'),
                 inline_service(CatchExceptionMappingCompiler::class)
                     ->args([
                         service(MatchConditionCompiler::class.'<'.Throwable::class.'>'),
@@ -56,6 +38,6 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
                     ])
                     // #[Catch_] compilation requires mapping constants loaded
                     ->configurator(service(ConstantsClassLoader::class))
-            ]))
+            ],
         );
 };

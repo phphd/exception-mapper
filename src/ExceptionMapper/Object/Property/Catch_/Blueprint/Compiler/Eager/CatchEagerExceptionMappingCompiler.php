@@ -22,7 +22,7 @@ use function iterator_to_array;
  * @internal
  *
  * @extends ExceptionMappingCompilerDecorator<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>
- * @implements EagerExceptionMappingCompiler<CatchExceptionMatcherBlueprint<Throwable>>
+ * @implements EagerExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>
  */
 final class CatchEagerExceptionMappingCompiler extends ExceptionMappingCompilerDecorator implements EagerExceptionMappingCompiler
 {
