@@ -11,8 +11,6 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\MatchCondition;
 use PhPhD\ExceptionMapper\Util\Iterator\MemoizingIteratorAggregate;
 use Throwable;
 
-use function iterator_count;
-
 /**
  * @internal
  *
@@ -31,17 +29,12 @@ final class CompositeMatchConditionBlueprint implements MatchConditionBlueprint
         return new CompositeMatchCondition(new MemoizingIteratorAggregate($this->conditions($node)));
     }
 
-    public function forceCompleteCompilation(): int
-    {
-        return iterator_count($this->getLeafPrintsDFS());
-    }
-
     /** @return Iterator<MatchConditionBlueprint<Throwable>> */
-    private function getLeafPrintsDFS(): Iterator
+    public function getLeafPrints(): Iterator
     {
         foreach ($this->prints as $print) {
             if ($print instanceof self) {
-                yield from $print->getLeafPrintsDFS();
+                yield from $print->getLeafPrints();
             } else {
                 yield $print;
             }

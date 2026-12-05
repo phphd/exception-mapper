@@ -7,8 +7,7 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler;
 use Generator;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerTransformer;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -36,68 +35,47 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
+    public function withTransformation(ExceptionMappingCompilerTransformer $transform): ExceptionMappingCompiler
+    {
+        // $walker->visitPropertyNode()
+        // $walker->visitCascadePropertyNode()
+
+        return new self(
+            $transform($this->propertyCompiler),
+            $transform($this->cascadePropertyCompiler),
+        );
+    }
+
     /** @param ReflectionClass<object> $reflectionClass */
     public static function isMappedClass(ReflectionClass $reflectionClass): bool
     {
         return [] !== $reflectionClass->getAttributes(Try_::class);
     }
 
-    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
-    {
-        return $middleware->wrap(new self(
-            $this->propertyCompiler->enwrap($middleware),
-            $this->cascadePropertyCompiler->enwrap($middleware),
-        ));
-    }
-
     /** @param ReflectionClass<object> $reflector */
-    public function compile(Reflector $reflector): ?ObjectExceptionMatcherBlueprint
+    public function wrapException(Throwable $exception, Reflector $reflector): ObjectExceptionMappingPrintCompilationFailedException
     {
-        try {
-            return $this->doCompile($reflector);
-        } catch (Throwable $e) {
-            throw new ObjectExceptionMappingPrintCompilationFailedException($reflector, $e);
-        }
-    }
-
-    /** @param ObjectExceptionMatcherBlueprint<object> $blueprint */
-    public function forceFullCompilation(ExceptionMatcherBlueprint $blueprint): void
-    {
-        try {
-            foreach ($blueprint->catchPropertyPrints as $propertyPrint) {
-                $this->propertyCompiler->forceFullCompilation($propertyPrint);
-            }
-        } catch (Throwable $e) {
-            throw new ObjectExceptionMappingPrintCompilationFailedException(new ReflectionClass($blueprint->className), $e);
-        }
-
-        try {
-            foreach ($blueprint->cascadePropertyPrints as $cascadePrint) {
-                $this->cascadePropertyCompiler->forceFullCompilation($cascadePrint);
-            }
-        } catch (Throwable $e) {
-            throw new ObjectExceptionMappingPrintCompilationFailedException(new ReflectionClass($blueprint->className), $e);
-        }
+        return new ObjectExceptionMappingPrintCompilationFailedException($reflector, $exception);
     }
 
     /**
-     * @param ReflectionClass<object> $reflectionClass
+     * @param ReflectionClass<object> $reflector
      *
      * @return ?ObjectExceptionMatcherBlueprint<object>
      */
-    private function doCompile(ReflectionClass $reflectionClass): ?ObjectExceptionMatcherBlueprint
+    public function compile(Reflector $reflector): ?ObjectExceptionMatcherBlueprint
     {
-        if (!self::isMappedClass($reflectionClass)) {
+        if (!self::isMappedClass($reflector)) {
             return null;
         }
 
-        if ($reflectionClass->isAbstract()) {
+        if ($reflector->isAbstract()) {
             throw new LogicException('#[Try_] on an abstract class has no effect: the attribute is not inherited by the subclasses.');
         }
 
         $objectPrint = new ObjectExceptionMatcherBlueprint(
-            $reflectionClass->getName(),
-            new MemoizingIteratorAggregate($this->compilePropertyPrints($properties = $reflectionClass->getProperties())),
+            $reflector->getName(),
+            new MemoizingIteratorAggregate($this->compilePropertyPrints($properties = $reflector->getProperties())),
             new MemoizingIteratorAggregate($this->compileCascadePropertyPrints($properties)),
         );
 

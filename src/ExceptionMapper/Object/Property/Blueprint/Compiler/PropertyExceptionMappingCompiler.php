@@ -6,8 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler;
 
 use Generator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerTransformer;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
@@ -32,39 +31,24 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
+    public function withTransformation(ExceptionMappingCompilerTransformer $transform): ExceptionMappingCompiler
     {
-        return $middleware->wrap(new self($this->catchCompiler->enwrap($middleware)));
+        // $walker->visitCatchNode()
+        return new self($transform($this->catchCompiler));
+    }
+
+    /** @param ReflectionProperty $reflector */
+    public function wrapException(Throwable $exception, Reflector $reflector): PropertyExceptionMappingPrintCompilationFailedException
+    {
+        return new PropertyExceptionMappingPrintCompilationFailedException($reflector, $exception);
     }
 
     /** @param ReflectionProperty $reflector */
     public function compile(Reflector $reflector): ?PropertyExceptionMatcherBlueprint
     {
-        try {
-            return $this->doCompile($reflector);
-        } catch (Throwable $e) {
-            throw new PropertyExceptionMappingPrintCompilationFailedException($reflector, $e);
-        }
-    }
+        $catchPrints = new MemoizingIteratorAggregate($this->compileCatchPrints($reflector));
 
-    /** @param PropertyExceptionMatcherBlueprint $blueprint */
-    public function forceFullCompilation(ExceptionMatcherBlueprint $blueprint): void
-    {
-        try {
-            /** @psalm-suppress TooManyArguments */
-            foreach ($blueprint->catchPrints as $catchPrint) {
-                $this->catchCompiler->forceFullCompilation($catchPrint, $blueprint->property); // @phpstan-ignore arguments.count
-            }
-        } catch (Throwable $e) {
-            throw new PropertyExceptionMappingPrintCompilationFailedException($blueprint->property, $e);
-        }
-    }
-
-    private function doCompile(ReflectionProperty $property): ?PropertyExceptionMatcherBlueprint
-    {
-        $catchPrints = new MemoizingIteratorAggregate($this->compileCatchPrints($property));
-
-        $propertyPrint = new PropertyExceptionMatcherBlueprint($property, $catchPrints);
+        $propertyPrint = new PropertyExceptionMatcherBlueprint($reflector, $catchPrints);
 
         if ((new IsEmptyIterable($propertyPrint->catchPrints))()) {
             return null;

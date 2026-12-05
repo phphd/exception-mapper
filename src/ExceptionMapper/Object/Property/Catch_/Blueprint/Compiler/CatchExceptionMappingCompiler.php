@@ -6,8 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler;
 
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerTransformer;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Exception\CatchAttributeInstantiationFailedException;
@@ -16,7 +15,6 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\Match
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\PreCompiledMatchConditionBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Bool\FalseCondition;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\ExceptionMatchQualifiedFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericNameUnion;
@@ -47,9 +45,18 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
+    public function withTransformation(ExceptionMappingCompilerTransformer $transform): ExceptionMappingCompiler
     {
-        return $middleware->wrap($this);
+        // terminal node
+        return $this;
+    }
+
+    /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */
+    public function wrapException(Throwable $exception, Reflector $reflector, ?ReflectionProperty $property = null): CatchExceptionMappingPrintCompilationFailedException
+    {
+        Assert::notNull($property);
+
+        return new CatchExceptionMappingPrintCompilationFailedException($property, $exception);
     }
 
     /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */
@@ -57,35 +64,11 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     {
         Assert::notNull($property);
 
-        try {
-            $catch = $this->instantiateCatch($reflector);
-
-            return $this->doCompile($property, $catch);
-        } catch (Throwable $e) {
-            throw new CatchExceptionMappingPrintCompilationFailedException($property, $e);
-        }
-    }
-
-    /** @param CatchExceptionMatcherBlueprint<Throwable> $blueprint */
-    public function forceFullCompilation(ExceptionMatcherBlueprint $blueprint, ?ReflectionProperty $property = null): void
-    {
-        Assert::notNull($property);
-
-        try {
-            $conditionPrint = $blueprint->getConditionPrint();
-
-            if (!$conditionPrint instanceof CompositeMatchConditionBlueprint) {
-                throw new LogicException('#[Catch_] condition print is not composite, so it cannot be pre-compiled');
-            }
-
-            $conditionsCount = $conditionPrint->forceCompleteCompilation();
-
-            if (0 === $conditionsCount) {
-                throw new LogicException('#[Catch_] condition is compiled to an empty condition, so it matches any exception');
-            }
-        } catch (Throwable $e) {
-            throw new CatchExceptionMappingPrintCompilationFailedException($property, $e);
-        }
+        return new CatchExceptionMatcherBlueprint(
+            $this->compileMatchConditionPrint($property, $catch = $this->instantiateCatch($reflector)),
+            $this->compileExceptionMatchFormatter($catch),
+            $catch->getMessage(),
+        );
     }
 
     /**
@@ -100,20 +83,6 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
         } catch (Throwable $e) {
             throw new CatchAttributeInstantiationFailedException($e);
         }
-    }
-
-    /**
-     * @param Catch_<Throwable,Throwable> $catch
-     *
-     * @return CatchExceptionMatcherBlueprint<Throwable>
-     */
-    private function doCompile(ReflectionProperty $property, Catch_ $catch): CatchExceptionMatcherBlueprint
-    {
-        return new CatchExceptionMatcherBlueprint(
-            $this->compileMatchConditionPrint($property, $catch),
-            $this->compileExceptionMatchFormatter($catch),
-            $catch->getMessage(),
-        );
     }
 
     /**

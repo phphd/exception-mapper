@@ -8,11 +8,11 @@ use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
 
 /**
- * Wraps every compiler of a graph that {@see ExceptionMappingCompiler::enwrap()} rebuilds.
+ * Wraps every compiler of a graph that {@see ExceptionMappingCompiler::withTransformation()} rebuilds.
  *
  * @internal
  */
-interface ExceptionMappingCompilerMiddleware
+interface ExceptionMappingCompilerTransformer
 {
     /**
      * @template TReflector of Reflector
@@ -22,5 +22,5 @@ interface ExceptionMappingCompilerMiddleware
      *
      * @return ExceptionMappingCompiler<TReflector,TPrint>
      */
-    public function wrap(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler;
+    public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler;
 }
