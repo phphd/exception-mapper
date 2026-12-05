@@ -6,6 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerWalker;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
@@ -20,20 +21,16 @@ use function iterator_to_array;
 /**
  * @internal
  *
- * @implements EagerExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>
+ * @extends ExceptionMappingCompilerDecorator<ReflectionProperty,PropertyExceptionMatcherBlueprint>
+ * @implements EagerExceptionMappingCompiler<PropertyExceptionMatcherBlueprint>
  */
-final class PropertyEagerExceptionMappingCompiler implements EagerExceptionMappingCompiler
+final class PropertyEagerExceptionMappingCompiler extends ExceptionMappingCompilerDecorator implements EagerExceptionMappingCompiler
 {
     /** @api */
     public function __construct(
         /** @var ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint> */
-        private readonly ExceptionMappingCompiler $compiler,
+        public readonly ExceptionMappingCompiler $compiler,
     ) {
-    }
-
-    public function withTransformation(ExceptionMappingCompilerWalker $walker): self
-    {
-        return new self($walker->transform($this->compiler));
     }
 
     /** @param ReflectionProperty $reflector */
@@ -57,10 +54,5 @@ final class PropertyEagerExceptionMappingCompiler implements EagerExceptionMappi
             $print->property,
             iterator_to_array($print->catchPrints, preserve_keys: false),
         );
-    }
-
-    public function __call(string $name, array $arguments): ExceptionMappingPrintCompilationFailedException
-    {
-        return $this->compiler->$name(...$arguments);
     }
 }

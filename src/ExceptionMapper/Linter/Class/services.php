@@ -42,7 +42,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ->set(ClassMappingLinter::class.'::$objectPrintCompiler', ExceptionMappingCompiler::class)
         ->factory([
             service(CompilationDefectCollectorDecoratorInjector::class),
-            'wrap',
+            'transform',
         ])->args([
             service(EagerExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'),
         ])
@@ -52,7 +52,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ->set(ClassMappingLinter::class.'::$propertyPrintCompiler', ExceptionMappingCompiler::class)
         ->factory([
             service(CompilationDefectCollectorDecoratorInjector::class),
-            'wrap',
+            'transform',
         ])->args([
             service(EagerExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),
         ])

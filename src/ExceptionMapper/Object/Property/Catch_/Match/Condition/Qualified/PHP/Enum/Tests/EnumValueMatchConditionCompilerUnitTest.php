@@ -9,7 +9,6 @@ use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerWalker;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerSetupMiddleware;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
@@ -38,7 +37,6 @@ use function var_export;
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager\PropertyEagerExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager\CatchEagerExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Delegating\DelegatingExceptionMappingCompilerDecoratorInjector
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorating\DecoratingExceptionMappingCompilerDecoratorInjector
  *
  * @internal
  */

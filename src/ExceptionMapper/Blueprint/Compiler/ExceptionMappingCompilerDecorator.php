@@ -15,16 +15,39 @@ use Throwable;
  * @template TReflector of Reflector
  * @template TPrint of ExceptionMatcherBlueprint
  *
- * @extends ExceptionMappingCompiler<TReflector,TPrint>
+ * @template-covariant TCompiler of ExceptionMappingCompiler<TReflector,TPrint>
+ *
+ * @implements ExceptionMappingCompiler<TReflector,TPrint>
  */
-interface ExceptionMappingCompilerDecorator extends ExceptionMappingCompiler
+abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingCompiler
 {
+    /** @var TCompiler */
+    public readonly ExceptionMappingCompiler $compiler;
+
+    final public function withTransformation(ExceptionMappingCompilerWalker $walker): self
+    {
+        return new static(...[ // clone with
+            ...$this->objectProperties(),
+            'compiler' => $walker->transform($this->compiler),
+        ]);
+    }
+
     /**
      * @param TReflector $reflector
      *
      * @return null|TPrint
      */
-    public function compile(Reflector $reflector, mixed ...$context): ?ExceptionMatcherBlueprint;
+    abstract public function compile(Reflector $reflector, mixed ...$context): ?ExceptionMatcherBlueprint;
 
-    public function __call(string $name, array $arguments): mixed;
+    final public function __call(string $name, array $arguments): mixed
+    {
+        return $this->compiler->$name(...$arguments);
+    }
+
+    /** @return array<string,mixed> */
+    private function objectProperties(): array
+    {
+        /** @var array<string,mixed> */
+        return (fn (): array => get_object_vars($this))->bindTo($this, static::class)->call($this);
+    }
 }

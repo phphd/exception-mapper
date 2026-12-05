@@ -7,8 +7,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerWalker;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
@@ -22,20 +21,16 @@ use function iterator_to_array;
 /**
  * @internal
  *
- * @implements EagerExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>
+ * @extends ExceptionMappingCompilerDecorator<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>
+ * @implements EagerExceptionMappingCompiler<CatchExceptionMatcherBlueprint<Throwable>>
  */
-final class CatchEagerExceptionMappingCompiler implements EagerExceptionMappingCompiler
+final class CatchEagerExceptionMappingCompiler extends ExceptionMappingCompilerDecorator implements EagerExceptionMappingCompiler
 {
     /** @api */
     public function __construct(
         /** @var ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>> */
-        private readonly ExceptionMappingCompiler $compiler,
+        public readonly ExceptionMappingCompiler $compiler,
     ) {
-    }
-
-    public function withTransformation(ExceptionMappingCompilerWalker $walker): self
-    {
-        return new self($walker->transform($this->compiler));
     }
 
     /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */
@@ -72,10 +67,5 @@ final class CatchEagerExceptionMappingCompiler implements EagerExceptionMappingC
             $print->formatterId,
             $print->messageTemplate,
         );
-    }
-
-    public function __call(string $name, array $arguments): ExceptionMappingPrintCompilationFailedException
-    {
-        return $this->compiler->$name(...$arguments);
     }
 }

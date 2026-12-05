@@ -6,13 +6,11 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerWalker;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use ReflectionClass;
 use Reflector;
-use Throwable;
 
 use function is_array;
 use function iterator_to_array;
@@ -20,20 +18,16 @@ use function iterator_to_array;
 /**
  * @internal
  *
- * @implements EagerExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>
+ * @extends ExceptionMappingCompilerDecorator<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>
+ * @implements EagerExceptionMappingCompiler<ObjectExceptionMatcherBlueprint<object>>
  */
-final class ObjectEagerExceptionMappingCompiler implements EagerExceptionMappingCompiler
+final class ObjectEagerExceptionMappingCompiler extends ExceptionMappingCompilerDecorator implements EagerExceptionMappingCompiler
 {
     /** @api */
     public function __construct(
         /** @var ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>> */
-        private readonly ExceptionMappingCompiler $compiler,
+        public readonly ExceptionMappingCompiler $compiler,
     ) {
-    }
-
-    public function withTransformation(ExceptionMappingCompilerWalker $walker): self
-    {
-        return new self($walker->transform($this->compiler));
     }
 
     /** @param ReflectionClass<object> $reflector */
@@ -70,10 +64,5 @@ final class ObjectEagerExceptionMappingCompiler implements EagerExceptionMapping
             $catchPropertyPrints ?? $print->catchPropertyPrints,
             $cascadePropertyPrints ?? $print->cascadePropertyPrints,
         );
-    }
-
-    public function __call(string $name, array $arguments): ExceptionMappingPrintCompilationFailedException
-    {
-        return $this->compiler->$name(...$arguments);
     }
 }

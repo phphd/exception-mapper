@@ -20,20 +20,15 @@ use Throwable;
  * @template TPrint of ExceptionMatcherBlueprint
  * @template-covariant TCompiler of ExceptionMappingCompiler<TReflector,TPrint>
  *
- * @implements ExceptionMappingCompilerDecorator<TReflector,TPrint>
+ * @extends ExceptionMappingCompilerDecorator<TReflector,TPrint>
  */
-final class ExceptionWrappingExceptionMappingCompiler implements ExceptionMappingCompilerDecorator
+final class ExceptionWrappingExceptionMappingCompiler extends ExceptionMappingCompilerDecorator
 {
     /** @api */
     public function __construct(
-        /** @var ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>> */
-        private readonly ExceptionMappingCompiler $compiler,
+        /** @var TCompiler */
+        public readonly ExceptionMappingCompiler $compiler,
     ) {
-    }
-
-    public function withTransformation(ExceptionMappingCompilerWalker $walker): ExceptionMappingCompilerDecorator
-    {
-        return new self($walker->transform($this->compiler));
     }
 
     public function compile(Reflector $reflector, mixed ...$context): ?ExceptionMatcherBlueprint
@@ -43,10 +38,5 @@ final class ExceptionWrappingExceptionMappingCompiler implements ExceptionMappin
         } catch (Throwable $compilerFailure) {
             throw $this->compiler->wrapException($compilerFailure, $reflector, ...$context);
         }
-    }
-
-    public function __call(string $name, array $arguments): mixed
-    {
-        return $this->compiler->$name(...$arguments);
     }
 }

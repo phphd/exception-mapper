@@ -10,6 +10,7 @@ use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
 
 /**
+ * @deprecated
  * Applies the middleware to the compiler one after another, in the listed order:
  * every next middleware wraps the compiler that the previous one returned.
  *

@@ -20,21 +20,15 @@ use Throwable;
  * @template TPrint of ExceptionMatcherBlueprint
  * @template-covariant TCompiler of ExceptionMappingCompiler<TReflector,TPrint>
  *
- * @implements ExceptionMappingCompilerDecorator<TReflector,TPrint>
+ * @extends ExceptionMappingCompilerDecorator<TReflector,TPrint>
  */
-final class FaultTolerantExceptionMappingCompiler implements ExceptionMappingCompilerDecorator
+final class FaultTolerantExceptionMappingCompiler extends ExceptionMappingCompilerDecorator
 {
     public function __construct(
         /** @var TCompiler */
         public readonly ExceptionMappingCompiler $compiler,
         public readonly ?LoggerInterface $errorReporter,
     ) {
-    }
-
-    /** @return self<TReflector,TPrint,ExceptionMappingCompiler<TReflector,TPrint>> */
-    public function withTransformation(ExceptionMappingCompilerWalker $walker): self
-    {
-        return new self($walker->transform($this->compiler), $this->errorReporter);
     }
 
     /**
@@ -59,10 +53,5 @@ final class FaultTolerantExceptionMappingCompiler implements ExceptionMappingCom
 
             throw $compilerFailure;
         }
-    }
-
-    public function __call(string $name, array $arguments): ExceptionMappingPrintCompilationFailedException
-    {
-        return $this->compiler->$name(...$arguments);
     }
 }
