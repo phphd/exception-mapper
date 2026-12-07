@@ -18,7 +18,7 @@ use function iterator_to_array;
 /**
  * @internal
  *
- * @extends ExceptionMappingCompilerDecorator<ReflectionProperty,PropertyExceptionMatcherBlueprint>
+ * @extends ExceptionMappingCompilerDecorator<ReflectionProperty,PropertyExceptionMatcherBlueprint,ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>>
  * @implements EagerExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>
  */
 final class PropertyEagerExceptionMappingCompiler extends ExceptionMappingCompilerDecorator implements EagerExceptionMappingCompiler

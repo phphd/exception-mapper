@@ -18,7 +18,7 @@ use Throwable;
  * @template TPrint of ExceptionMatcherBlueprint
  * @template-covariant TCompiler of ExceptionMappingCompiler<TReflector,TPrint>
  *
- * @extends ExceptionMappingCompilerDecorator<TReflector,TPrint>
+ * @extends ExceptionMappingCompilerDecorator<TReflector,TPrint,TCompiler>
  */
 final class FaultTolerantExceptionMappingCompiler extends ExceptionMappingCompilerDecorator
 {
