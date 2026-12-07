@@ -16,55 +16,30 @@ final class CompilationDefectCollectingDecoratorInjector implements ExceptionMap
     /** @api */
     public function __construct(
         private readonly ?LoggerInterface $errorReporter,
-        private readonly bool $isIntermediaryMiddleware = false,
+        private readonly bool $isRootCall = true,
     ) {
     }
 
     public function intermediaryMiddleware(): self
     {
-        return new self($this->errorReporter, true);
+        return new self($this->errorReporter, false);
     }
 
     public function rootMiddleware(): self
     {
-        return new self($this->errorReporter, false);
+        return new self($this->errorReporter, true);
     }
 
     public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
-        if (!$this->isIntermediaryMiddleware) {
+        if ($this->isRootCall) {
             return new FaultTolerantExceptionMappingCompiler($compiler->withTransformation($this->intermediaryMiddleware()), $this->errorReporter);
         }
 
-        if (!$compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->withTransformation($this->rootMiddleware());
+        if ($compiler instanceof ExceptionMappingCompilerDecorator) {
+            return $compiler->withTransformation($this);
         }
 
-        return $compiler->withTransformation($this);
-    }
-
-    public function visitDecorator(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
-    {
-        return $compiler->withTransformation($this);
-    }
-
-    public function visitObjectDecorator(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
-    {
-        return $compiler->withTransformation($this);
-    }
-
-    public function visitObject(ExceptionMappingCompiler $compiler)
-    {
-        return new FaultTolerantExceptionMappingCompiler($compiler->withTransformation($this->intermediaryMiddleware()), $this->errorReporter);
-    }
-
-    public function visitProperty(ExceptionMappingCompiler $compiler, bool $isDecorator): ExceptionMappingCompiler
-    {
-        return $compiler->withTransformation($this->rootMiddleware());
-    }
-
-    public function visitCatch(ExceptionMappingCompiler $compiler, bool $isDecorator): ExceptionMappingCompiler
-    {
         return $compiler->withTransformation($this->rootMiddleware());
     }
 }
