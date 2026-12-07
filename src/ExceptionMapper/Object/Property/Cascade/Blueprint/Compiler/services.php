@@ -10,14 +10,13 @@ use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBluepr
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeExceptionMatcherBlueprint;
 use ReflectionProperty;
-use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 use function PhPhD\ExceptionMapper\Connector\Symfony\alias;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
-return static function (ContainerConfigurator $configurator, ContainerBuilder $container): void {
+return static function (ContainerConfigurator $configurator): void {
     $services = $configurator->services();
 
     $services

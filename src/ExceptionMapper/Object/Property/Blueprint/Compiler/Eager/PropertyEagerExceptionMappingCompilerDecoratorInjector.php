@@ -17,6 +17,7 @@ use Webmozart\Assert\Assert;
 /** @internal */
 final class PropertyEagerExceptionMappingCompilerDecoratorInjector implements ExceptionMappingCompilerTransformer
 {
+    /** @api */
     public function __construct(
         /** @var ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>> */
         public readonly ExceptionMappingCompiler $catchEagerCompiler,

@@ -13,7 +13,6 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\Match
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericNameUnion;
 use ReflectionAttribute;
-use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Throwable;
 
@@ -21,7 +20,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_se
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_locator;
 
-return static function (ContainerConfigurator $configurator, ContainerBuilder $container): void {
+return static function (ContainerConfigurator $configurator): void {
     $services = $configurator->services();
 
     $services
