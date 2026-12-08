@@ -22,8 +22,12 @@ use Throwable;
  */
 interface ExceptionMappingCompiler
 {
-    /** @return self<TReflector,TPrint> */
-    public function withTransformation(ExceptionMappingCompilerTransformer $transform): self;
+    /**
+     * @param ExceptionMappingCompilerTransformer<contravariant ExceptionMappingCompiler<TReflector,TPrint>> $visitor
+     *
+     * @return self<TReflector,TPrint>
+     */
+    public function transformed(ExceptionMappingCompilerTransformer $visitor): self;
 
     /**
      * @param TReflector $reflector

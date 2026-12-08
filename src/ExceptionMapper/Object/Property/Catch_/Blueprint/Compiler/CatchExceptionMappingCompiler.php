@@ -45,10 +45,9 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function withTransformation(ExceptionMappingCompilerTransformer $transform): ExceptionMappingCompiler
+    public function transformed(ExceptionMappingCompilerTransformer $visitor): ExceptionMappingCompiler
     {
-        // terminal node
-        return $this;
+        return $visitor->visitCatch($this);
     }
 
     /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */

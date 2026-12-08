@@ -22,10 +22,10 @@ return static function (ContainerConfigurator $configurator): void {
             EagerExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>',
             ExceptionMappingCompiler::class,
         )->factory([
-            inline_service(CatchEagerExceptionMappingCompilerDecoratorInjector::class),
-            '__invoke',
-        ])->args([
             service(ExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>'),
+            'transformed',
+        ])->args([
+            inline_service(CatchEagerExceptionMappingCompilerDecoratorInjector::class),
         ])
     ;
 };

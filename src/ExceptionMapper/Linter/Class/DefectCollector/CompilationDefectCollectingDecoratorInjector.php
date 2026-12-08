@@ -10,7 +10,13 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerTransformer
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
 use Psr\Log\LoggerInterface;
 
-/** @internal */
+/**
+ * @internal
+ *
+ * @template TCompiler of ExceptionMappingCompiler
+ *
+ * @implements ExceptionMappingCompilerTransformer<TCompiler>
+ */
 final class CompilationDefectCollectingDecoratorInjector implements ExceptionMappingCompilerTransformer
 {
     /** @api */
@@ -33,13 +39,61 @@ final class CompilationDefectCollectingDecoratorInjector implements ExceptionMap
     public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         if ($this->isRootCall) {
-            return new FaultTolerantExceptionMappingCompiler($compiler->withTransformation($this->intermediaryMiddleware()), $this->errorReporter);
+            return new FaultTolerantExceptionMappingCompiler($compiler->transformed($this->intermediaryMiddleware()), $this->errorReporter);
         }
 
         if ($compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->withTransformation($this);
+            return $compiler->transformed($this);
         }
 
-        return $compiler->withTransformation($this->rootMiddleware());
+        return $compiler->transformed($this->rootMiddleware());
+    }
+
+    public function __invoke2(ExceptionMappingCompiler $compiler): void
+    {
+
+
+    }
+
+    public function visitObject(
+        ExceptionMappingCompiler $objectCompiler,
+        ?ExceptionMappingCompiler $innerObjectCompiler = null
+    ): ExceptionMappingCompiler {
+        if (null !== $innerObjectCompiler) {
+            return $objectCompiler;
+        }
+
+        return new FaultTolerantExceptionMappingCompiler($objectCompiler, $this->errorReporter);
+    }
+
+    public function visitProperty(
+        ExceptionMappingCompiler $propertyCompiler,
+        ?ExceptionMappingCompiler $innerPropertyCompiler = null
+    ): ExceptionMappingCompiler {
+        if (null !== $innerPropertyCompiler) {
+            return $propertyCompiler;
+        }
+
+        return new FaultTolerantExceptionMappingCompiler($propertyCompiler, $this->errorReporter);
+    }
+
+    public function visitCascadeProperty(
+        ExceptionMappingCompiler $cascadePropertyCompiler,
+        ?ExceptionMappingCompiler $innerCascadePropertyCompiler = null
+    ): ExceptionMappingCompiler {
+        if (null !== $innerCascadePropertyCompiler) {
+            return $cascadePropertyCompiler;
+        }
+
+        return new FaultTolerantExceptionMappingCompiler($cascadePropertyCompiler, $this->errorReporter);
+    }
+
+    public function visitCatch(ExceptionMappingCompiler $catchCompiler, ?ExceptionMappingCompiler $innerCatchCompiler = null): ExceptionMappingCompiler
+    {
+        if (null !== $innerCatchCompiler) {
+            return $catchCompiler;
+        }
+
+        return new FaultTolerantExceptionMappingCompiler($catchCompiler, $this->errorReporter);
     }
 }

@@ -23,13 +23,13 @@ return static function (ContainerConfigurator $configurator): void {
             EagerExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>',
             ExceptionMappingCompiler::class,
         )->factory([
+            service(ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'),
+            'transformed',
+        ])->args([
             inline_service(ObjectEagerExceptionMappingCompilerDecoratorInjector::class)
                 ->args([
                     service(EagerExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),
                 ]),
-            '__invoke',
-        ])->args([
-            service(ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'),
         ])
     ;
 };

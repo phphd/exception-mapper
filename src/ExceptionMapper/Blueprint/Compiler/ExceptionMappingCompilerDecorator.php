@@ -24,16 +24,21 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
     /** @var TCompiler */
     public readonly ExceptionMappingCompiler $compiler;
 
-    final public function withTransformation(ExceptionMappingCompilerTransformer $transform): self
+    final public function transformed(ExceptionMappingCompilerTransformer $visitor): static
     {
-        // One of, depending on what parent called:
-        // $walker->visitObjectNode()
-        // $walker->visitPropertyNode()
-        // $walker->visitCatchNode()
+        // [
+        //    FaultTolerance *
+        //    ExceptionWrapping *
+        //    Object: visitObject($this)
+        // ]
 
-        return $this->cloneWith([
-            'compiler' => $transform($this->compiler),
-        ]);
+        if (!$visitor instanceof ExceptionMappingCompilerDecoratorTransformer) {
+            $visitor = new ExceptionMappingCompilerDecoratorTransformer($visitor);
+        }
+
+        return $visitor->visitDecorator($this->cloneWith([
+            'compiler' => $this->compiler->transformed($visitor),
+        ]));
     }
 
     /**

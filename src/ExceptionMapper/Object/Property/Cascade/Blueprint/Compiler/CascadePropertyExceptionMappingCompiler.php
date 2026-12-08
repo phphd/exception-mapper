@@ -31,10 +31,9 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
     ) {
     }
 
-    public function withTransformation(ExceptionMappingCompilerTransformer $transform): ExceptionMappingCompiler
+    public function transformed(ExceptionMappingCompilerTransformer $visitor): ExceptionMappingCompiler
     {
-        // leaf node, doesn't need to inject anything
-        return $this;
+        return $visitor->visitCascadeProperty($this);
     }
 
     /** @param ReflectionProperty $reflector */

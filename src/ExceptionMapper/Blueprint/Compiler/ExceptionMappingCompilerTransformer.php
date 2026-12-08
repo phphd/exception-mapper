@@ -4,23 +4,35 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
-use Reflector;
+use Closure;
+use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Catch_;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
+use ReflectionAttribute;
+use ReflectionClass;
+use ReflectionProperty;
+use Throwable;
 
 /**
- * Wraps every compiler of a graph that {@see ExceptionMappingCompiler::withTransformation()} rebuilds.
+ * Wraps every compiler of a graph that {@see ExceptionMappingCompiler::transformed()} rebuilds.
  *
  * @internal
+ *
+ * @template TCompiler of ExceptionMappingCompiler
  */
 interface ExceptionMappingCompilerTransformer
 {
-    /**
-     * @template TReflector of Reflector
-     * @template TPrint of ExceptionMatcherBlueprint
-     *
-     * @param ExceptionMappingCompiler<TReflector,TPrint> $compiler
-     *
-     * @return ExceptionMappingCompiler<TReflector,TPrint>
-     */
-    public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler;
+    /** @return ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>> */
+    public function visitObject(ExceptionMappingCompiler $objectCompiler, ?ExceptionMappingCompiler $innerObjectCompiler = null): ExceptionMappingCompiler;
+
+    /** @return ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint> */
+    public function visitProperty(ExceptionMappingCompiler $propertyCompiler, ?ExceptionMappingCompiler $innerPropertyCompiler = null): ExceptionMappingCompiler;
+
+    /** @return ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint> */
+    public function visitCascadeProperty(ExceptionMappingCompiler $cascadePropertyCompiler, ?ExceptionMappingCompiler $innerCascadePropertyCompiler = null): ExceptionMappingCompiler;
+
+    /** @return ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>> */
+    public function visitCatch(ExceptionMappingCompiler $catchCompiler, ?ExceptionMappingCompiler $innerCatchCompiler = null): ExceptionMappingCompiler;
 }
