@@ -24,7 +24,7 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
     /** @var TCompiler */
     public readonly ExceptionMappingCompiler $compiler;
 
-    final public function transformed(ExceptionMappingCompilerTransformer $visitor): static
+    final public function transformedWith(ExceptionMappingCompilerTransformer $visitor): static
     {
         // [
         //    FaultTolerance *
@@ -37,7 +37,7 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
         }
 
         return $visitor->visitDecorator(ExceptionMappingCompilerNode::decorator($this->cloneWith([
-            'compiler' => $innerCompiler = $this->compiler->transformed($visitor),
+            'compiler' => $innerCompiler = $this->compiler->transformedWith($visitor),
         ]), $innerCompiler));
     }
 

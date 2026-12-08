@@ -16,7 +16,7 @@ use ReflectionProperty;
 use Throwable;
 
 /**
- * Wraps every compiler of a graph that {@see ExceptionMappingCompiler::transformed()} rebuilds.
+ * Wraps every compiler of a graph that {@see ExceptionMappingCompiler::transformedWith()} rebuilds.
  *
  * @internal
  *
@@ -25,30 +25,30 @@ use Throwable;
 interface ExceptionMappingCompilerTransformer
 {
     /**
-     * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>> $objectNode
+     * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>> $objectCompiler
      *
      * @return ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>
      */
-    public function visitObject(ExceptionMappingCompilerNode $objectNode): ExceptionMappingCompiler;
+    public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler;
 
     /**
-     * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>> $propertyNode
+     * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>> $propertyCompiler
      *
      * @return ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>
      */
-    public function visitProperty(ExceptionMappingCompilerNode $propertyNode): ExceptionMappingCompiler;
+    public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler;
 
     /**
-     * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint>> $cascadePropertyNode
+     * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint>> $cascadePropertyCompiler
      *
      * @return ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint>
      */
-    public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyNode): ExceptionMappingCompiler;
+    public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyCompiler): ExceptionMappingCompiler;
 
     /**
-     * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>> $catchNode
+     * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>> $catchCompiler
      *
      * @return ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>
      */
-    public function visitCatch(ExceptionMappingCompilerNode $catchNode): ExceptionMappingCompiler;
+    public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler;
 }

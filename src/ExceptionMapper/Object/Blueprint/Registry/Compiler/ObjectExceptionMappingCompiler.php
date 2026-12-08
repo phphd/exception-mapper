@@ -36,7 +36,7 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function transformed(ExceptionMappingCompilerTransformer $visitor): ExceptionMappingCompiler
+    public function transformedWith(ExceptionMappingCompilerTransformer $visitor): ExceptionMappingCompiler
     {
         return $visitor->visitObject(ExceptionMappingCompilerNode::core(new self(
             $visitor->visitProperty(ExceptionMappingCompilerNode::reference($this->propertyCompiler)),

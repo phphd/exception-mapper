@@ -6,6 +6,7 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
 use Closure;
 use LogicException;
+use Webmozart\Assert\Assert;
 
 final class ExceptionMappingCompilerDecoratorTransformer implements ExceptionMappingCompilerTransformer
 {
@@ -19,38 +20,40 @@ final class ExceptionMappingCompilerDecoratorTransformer implements ExceptionMap
 
     public function visitDecorator(ExceptionMappingCompilerNode $decoratorNode): ExceptionMappingCompiler
     {
+        Assert::true($decoratorNode->isDecorator());
+
         if (null === $this->decorationCall) {
             throw new LogicException('No visit*() method was called before dispatchDecorated().');
         }
 
-        return ($this->decorationCall)($decoratorNode);
+//        return ($this->decorationCall)($decoratorNode); // fixme: prepare it for async usage
     }
 
-    public function visitObject(ExceptionMappingCompilerNode $objectNode): ExceptionMappingCompiler
+    public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler
     {
-        $this->decorationCall = $this->visitObject(...);
+        $this->decorationCall = $this->transformer->visitObject(...);
 
-        return $this->transformer->visitObject($objectNode);
+        return $this->transformer->visitObject($objectCompiler);
     }
 
-    public function visitProperty(ExceptionMappingCompilerNode $propertyNode): ExceptionMappingCompiler
+    public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler
     {
-        $this->decorationCall = $this->visitProperty(...);
+        $this->decorationCall = $this->transformer->visitProperty(...);
 
-        return $this->transformer->visitProperty($propertyNode);
+        return $this->transformer->visitProperty($propertyCompiler);
     }
 
-    public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyNode): ExceptionMappingCompiler
+    public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyCompiler): ExceptionMappingCompiler
     {
-        $this->decorationCall = $this->visitCascadeProperty(...);
+        $this->decorationCall = $this->transformer->visitCascadeProperty(...);
 
-        return $this->transformer->visitCascadeProperty($cascadePropertyNode);
+        return $this->transformer->visitCascadeProperty($cascadePropertyCompiler);
     }
 
-    public function visitCatch(ExceptionMappingCompilerNode $catchNode): ExceptionMappingCompiler
+    public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
     {
-        $this->decorationCall = $this->visitCatch(...);
+        $this->decorationCall = $this->transformer->visitCatch(...);
 
-        return $this->transformer->visitCatch($catchNode);
+        return $this->transformer->visitCatch($catchCompiler);
     }
 }

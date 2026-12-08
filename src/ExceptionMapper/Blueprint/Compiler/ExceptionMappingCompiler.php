@@ -27,7 +27,7 @@ interface ExceptionMappingCompiler
      *
      * @return self<TReflector,TPrint>
      */
-    public function transformed(ExceptionMappingCompilerTransformer $visitor): self;
+    public function transformedWith(ExceptionMappingCompilerTransformer $visitor): self;
 
     /**
      * @param TReflector $reflector

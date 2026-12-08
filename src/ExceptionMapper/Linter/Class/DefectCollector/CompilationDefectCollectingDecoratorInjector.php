@@ -10,6 +10,7 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerTransformer;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
 use Psr\Log\LoggerInterface;
+use Webmozart\Assert\Assert;
 
 /**
  * @internal
@@ -40,49 +41,59 @@ final class CompilationDefectCollectingDecoratorInjector implements ExceptionMap
     public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         if ($this->isRootCall) {
-            return new FaultTolerantExceptionMappingCompiler($compiler->transformed($this->intermediaryMiddleware()), $this->errorReporter);
+            return new FaultTolerantExceptionMappingCompiler($compiler->transformedWith($this->intermediaryMiddleware()), $this->errorReporter);
         }
 
         if ($compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->transformed($this);
+            return $compiler->transformedWith($this);
         }
 
-        return $compiler->transformed($this->rootMiddleware());
+        return $compiler->transformedWith($this->rootMiddleware());
     }
 
-    public function visitObject(ExceptionMappingCompilerNode $objectNode): ExceptionMappingCompiler
+    public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler
     {
-        if ($objectNode->isDecorator()) {
-            return $objectNode->getCompiler();
+        if (!$objectCompiler->isReference()) {
+            return $objectCompiler->getCompiler();
         }
 
-        return new FaultTolerantExceptionMappingCompiler($objectNode->getCompiler(), $this->errorReporter);
+        return new FaultTolerantExceptionMappingCompiler(
+            // Transforming down: wrapping property compiler
+            $objectCompiler->getCompiler()->transformedWith($this),
+            $this->errorReporter,
+        );
     }
 
-    public function visitProperty(ExceptionMappingCompilerNode $propertyNode): ExceptionMappingCompiler
+    public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler
     {
-        if ($propertyNode->isDecorator()) {
-            return $propertyNode->getCompiler();
+        if (!$propertyCompiler->isReference()) {
+            return $propertyCompiler->getCompiler();
         }
 
-        return new FaultTolerantExceptionMappingCompiler($propertyNode->getCompiler(), $this->errorReporter);
+        return new FaultTolerantExceptionMappingCompiler(
+            // Transforming down: wrapping catch compiler
+            $propertyCompiler->getCompiler()->transformedWith($this),
+            $this->errorReporter,
+        );
     }
 
-    public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyNode): ExceptionMappingCompiler
+    public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyCompiler): ExceptionMappingCompiler
     {
-        if ($cascadePropertyNode->isDecorator()) {
-            return $cascadePropertyNode->getCompiler();
-        }
+        Assert::true($cascadePropertyCompiler->isReference());
 
-        return new FaultTolerantExceptionMappingCompiler($cascadePropertyNode->getCompiler(), $this->errorReporter);
+        return new FaultTolerantExceptionMappingCompiler(
+            $cascadePropertyCompiler->getCompiler(), // not following the reference down
+            $this->errorReporter,
+        );
     }
 
-    public function visitCatch(ExceptionMappingCompilerNode $catchNode): ExceptionMappingCompiler
+    public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
     {
-        if ($catchNode->isDecorator()) {
-            return $catchNode->getCompiler();
-        }
+        Assert::true($catchCompiler->isReference());
 
-        return new FaultTolerantExceptionMappingCompiler($catchNode->getCompiler(), $this->errorReporter);
+        return new FaultTolerantExceptionMappingCompiler(
+            $catchCompiler->getCompiler(), // not following the reference down
+            $this->errorReporter,
+        );
     }
 }

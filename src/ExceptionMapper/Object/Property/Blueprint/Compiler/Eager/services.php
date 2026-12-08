@@ -25,7 +25,7 @@ return static function (ContainerConfigurator $configurator): void {
             ExceptionMappingCompiler::class,
         )->factory([
             service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),
-            'transformed',
+            'transformedWith',
         ])->args([
             inline_service(PropertyEagerExceptionMappingCompilerDecoratorInjector::class)
                 ->args([

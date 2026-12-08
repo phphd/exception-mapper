@@ -46,7 +46,7 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function transformed(ExceptionMappingCompilerTransformer $visitor): ExceptionMappingCompiler
+    public function transformedWith(ExceptionMappingCompilerTransformer $visitor): ExceptionMappingCompiler
     {
         return $visitor->visitCatch(ExceptionMappingCompilerNode::core($this));
     }

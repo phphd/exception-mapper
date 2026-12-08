@@ -34,7 +34,7 @@ final class ObjectEagerExceptionMappingCompilerDecoratorInjector implements Exce
     public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         if ($compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->transformed($this);
+            return $compiler->transformedWith($this);
         }
 
         Assert::isInstanceOf($compiler, ObjectExceptionMappingCompiler::class);
@@ -54,13 +54,13 @@ final class ObjectEagerExceptionMappingCompilerDecoratorInjector implements Exce
     // 1. FaultTolerantExceptionMappingCompiler: visitObject()
     // 2. ExceptionWrappingExceptionMappingCompiler: visitObject()
     // 3. ObjectExceptionMappingCompiler: visitObject()
-    public function visitObject(ExceptionMappingCompilerNode $objectNode): ExceptionMappingCompiler
+    public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler
     {
-        if ($objectNode->isDecorator()) {
-            return $objectNode->getCompiler();
+        if ($objectCompiler->isDecorator()) {
+            return $objectCompiler->getCompiler();
         }
 
-        return new ObjectEagerExceptionMappingCompiler($objectNode->getCompiler());
+        return new ObjectEagerExceptionMappingCompiler($objectCompiler->getCompiler());
     }
 
     // Innermost-first order (post-order): Last-in -> first-out: // travels through all decorators
@@ -72,7 +72,7 @@ final class ObjectEagerExceptionMappingCompilerDecoratorInjector implements Exce
     // 1. FaultTolerantExceptionMappingCompiler: visitProperty()
     // 2. ExceptionWrappingExceptionMappingCompiler: visitProperty()
     // 3. PropertyExceptionMappingCompiler: visitProperty()
-    public function visitProperty(ExceptionMappingCompilerNode $propertyNode): ExceptionMappingCompiler
+    public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler
     {
         return $this->propertyEagerCompiler;
     }
@@ -86,12 +86,12 @@ final class ObjectEagerExceptionMappingCompilerDecoratorInjector implements Exce
     // 1. FaultTolerantExceptionMappingCompiler: visitCascadeProperty()
     // 2. ExceptionWrappingExceptionMappingCompiler: visitCascadeProperty()
     // 3. CascadePropertyExceptionMappingCompiler: visitCascadeProperty()
-    public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyNode): ExceptionMappingCompiler
+    public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyCompiler): ExceptionMappingCompiler
     {
-        return $cascadePropertyNode->getCompiler();
+        return $cascadePropertyCompiler->getCompiler();
     }
 
-    public function visitCatch(ExceptionMappingCompilerNode $catchNode): ExceptionMappingCompiler
+    public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
     {
         throw new \BadMethodCallException('Not implemented visitCatch() method');
     }

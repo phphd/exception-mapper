@@ -38,7 +38,7 @@ final class PropertyEagerExceptionMappingCompilerDecoratorInjector implements Ex
     public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         if ($compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->transformed($this);
+            return $compiler->transformedWith($this);
         }
 
         Assert::isInstanceOf($compiler, PropertyExceptionMappingCompiler::class);
@@ -55,13 +55,13 @@ final class PropertyEagerExceptionMappingCompilerDecoratorInjector implements Ex
     // 1. FaultTolerantExceptionMappingCompiler: visitProperty()
     // 2. ExceptionWrappingExceptionMappingCompiler: visitProperty()
     // 3. PropertyExceptionMappingCompiler: visitProperty()
-    public function visitProperty(ExceptionMappingCompilerNode $propertyNode): ExceptionMappingCompiler
+    public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler
     {
-        if ($propertyNode->isDecorator()) {
-            return $propertyNode->getCompiler();
+        if ($propertyCompiler->isDecorator()) {
+            return $propertyCompiler->getCompiler();
         }
 
-        return new PropertyEagerExceptionMappingCompiler($propertyNode->getCompiler());
+        return new PropertyEagerExceptionMappingCompiler($propertyCompiler->getCompiler());
     }
 
     // Innermost-first order (post-order): Last-in -> first-out:  // travels through all decorators
@@ -73,17 +73,17 @@ final class PropertyEagerExceptionMappingCompilerDecoratorInjector implements Ex
     // 1. FaultTolerantExceptionMappingCompiler: visitCatch()
     // 2. ExceptionWrappingExceptionMappingCompiler: visitCatch()
     // 3. CatchExceptionMappingCompiler: visitCatch()
-    public function visitCatch(ExceptionMappingCompilerNode $catchNode): ExceptionMappingCompiler
+    public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
     {
         return $this->catchEagerCompiler;
     }
 
-    public function visitObject(ExceptionMappingCompilerNode $objectNode): ExceptionMappingCompiler
+    public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler
     {
         throw new \BadMethodCallException('Not implemented visitObject() method');
     }
 
-    public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyNode): ExceptionMappingCompiler
+    public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyCompiler): ExceptionMappingCompiler
     {
         throw new \BadMethodCallException('Not implemented visitCascadeProperty() method');
     }
