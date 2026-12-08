@@ -25,28 +25,28 @@ use Throwable;
 interface ExceptionMappingCompilerTransformer
 {
     /**
-     * @param ExceptionMappingCompilerNode<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>> $objectNode
+     * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>> $objectNode
      *
      * @return ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>
      */
     public function visitObject(ExceptionMappingCompilerNode $objectNode): ExceptionMappingCompiler;
 
     /**
-     * @param ExceptionMappingCompilerNode<ReflectionProperty,PropertyExceptionMatcherBlueprint> $propertyNode
+     * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>> $propertyNode
      *
      * @return ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>
      */
     public function visitProperty(ExceptionMappingCompilerNode $propertyNode): ExceptionMappingCompiler;
 
     /**
-     * @param ExceptionMappingCompilerNode<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint> $cascadePropertyNode
+     * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint>> $cascadePropertyNode
      *
      * @return ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint>
      */
     public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyNode): ExceptionMappingCompiler;
 
     /**
-     * @param ExceptionMappingCompilerNode<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>> $catchNode
+     * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>> $catchNode
      *
      * @return ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>
      */
