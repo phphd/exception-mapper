@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
+use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
 
@@ -18,12 +19,16 @@ use Reflector;
  */
 final class ExceptionMappingCompilerNode
 {
-    public function __construct(
-        /** @var ExceptionMappingCompiler<TReflector,TPrint> */
-        private readonly ExceptionMappingCompiler $outerCompiler,
+    /** @var ExceptionMappingCompiler<TReflector,TPrint> */
+    private readonly ExceptionMappingCompiler $compiler;
+
+    private function __construct(
         /** @var ?ExceptionMappingCompiler<TReflector,TPrint> */
-        private readonly ?ExceptionMappingCompiler $innerCompiler = null,
+        private readonly ?ExceptionMappingCompiler $outerCompiler,
+        /** @var ?ExceptionMappingCompiler<TReflector,TPrint> */
+        private readonly ?ExceptionMappingCompiler $innerCompiler,
     ) {
+        $this->compiler = $outerCompiler ?? $innerCompiler ?? throw new LogicException('Compiler must be provided.');
     }
 
     /**
@@ -41,6 +46,19 @@ final class ExceptionMappingCompilerNode
     }
 
     /**
+     * @template TCoreReflector of Reflector
+     * @template TCorePrint of ExceptionMatcherBlueprint
+     *
+     * @param ExceptionMappingCompiler<TCoreReflector,TCorePrint> $compiler
+     *
+     * @return self<TCoreReflector,TCorePrint>
+     */
+    public static function core(ExceptionMappingCompiler $compiler): self
+    {
+        return new self(null, $compiler);
+    }
+
+    /**
      * @template TEdgeReflector of Reflector
      * @template TEdgePrint of ExceptionMatcherBlueprint
      *
@@ -48,18 +66,29 @@ final class ExceptionMappingCompilerNode
      *
      * @return self<TEdgeReflector,TEdgePrint>
      */
-    public static function edge(ExceptionMappingCompiler $compiler): self
+    public static function reference(ExceptionMappingCompiler $compiler): self
     {
         return new self($compiler, null);
     }
 
+    /** @return ExceptionMappingCompiler<TReflector,TPrint> */
     public function getCompiler(): ExceptionMappingCompiler
     {
-        return $this->outerCompiler;
+        return $this->compiler;
     }
 
     public function isDecorator(): bool
     {
-        return null !== $this->innerCompiler;
+        return null !== $this->outerCompiler && null !== $this->innerCompiler;
+    }
+
+    public function isCore(): bool
+    {
+        return null === $this->outerCompiler && null !== $this->innerCompiler;
+    }
+
+    public function isReference(): bool
+    {
+        return null !== $this->outerCompiler && null === $this->innerCompiler;
     }
 }

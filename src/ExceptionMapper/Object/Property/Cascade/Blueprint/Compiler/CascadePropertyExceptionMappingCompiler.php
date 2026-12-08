@@ -34,7 +34,7 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
 
     public function transformed(ExceptionMappingCompilerTransformer $visitor): ExceptionMappingCompiler
     {
-        return $visitor->visitCascadeProperty(new ExceptionMappingCompilerNode($this));
+        return $visitor->visitCascadeProperty(ExceptionMappingCompilerNode::core($this));
     }
 
     /** @param ReflectionProperty $reflector */
