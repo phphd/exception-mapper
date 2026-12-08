@@ -26,11 +26,6 @@ final class ExceptionMappingCompilerNode
     ) {
     }
 
-    public static function reference(ExceptionMappingCompiler $compiler): self
-    {
-        return new self($compiler, null);
-    }
-
     /**
      * @template TDecoratorReflector of Reflector
      * @template TDecoratorPrint of ExceptionMatcherBlueprint
@@ -43,6 +38,19 @@ final class ExceptionMappingCompilerNode
     public static function decorator(ExceptionMappingCompiler $decorator, ExceptionMappingCompiler $innerCompiler): self
     {
         return new self($decorator, $innerCompiler);
+    }
+
+    /**
+     * @template TEdgeReflector of Reflector
+     * @template TEdgePrint of ExceptionMatcherBlueprint
+     *
+     * @param ExceptionMappingCompiler<TEdgeReflector,TEdgePrint> $compiler
+     *
+     * @return self<TEdgeReflector,TEdgePrint>
+     */
+    public static function edge(ExceptionMappingCompiler $compiler): self
+    {
+        return new self($compiler, null);
     }
 
     public function getCompiler(): ExceptionMappingCompiler

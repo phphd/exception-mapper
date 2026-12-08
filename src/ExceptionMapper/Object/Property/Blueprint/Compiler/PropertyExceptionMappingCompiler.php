@@ -35,7 +35,7 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
     public function transformed(ExceptionMappingCompilerTransformer $visitor): ExceptionMappingCompiler
     {
         return $visitor->visitProperty(new ExceptionMappingCompilerNode(new self(
-            $visitor->visitCatch(new ExceptionMappingCompilerNode($this->catchCompiler)),
+            $visitor->visitCatch(ExceptionMappingCompilerNode::edge($this->catchCompiler)),
         )));
     }
 
