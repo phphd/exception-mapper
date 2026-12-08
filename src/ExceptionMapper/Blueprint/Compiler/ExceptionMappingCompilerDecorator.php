@@ -36,9 +36,9 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
             $visitor = new ExceptionMappingCompilerDecoratorTransformer($visitor);
         }
 
-        return $visitor->visitDecorator($this->cloneWith([
-            'compiler' => $this->compiler->transformed($visitor),
-        ]));
+        return $visitor->visitDecorator(ExceptionMappingCompilerNode::decorator($this->cloneWith([
+            'compiler' => $innerCompiler = $this->compiler->transformed($visitor),
+        ]), $innerCompiler));
     }
 
     /**

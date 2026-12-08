@@ -24,15 +24,31 @@ use Throwable;
  */
 interface ExceptionMappingCompilerTransformer
 {
-    /** @return ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>> */
-    public function visitObject(ExceptionMappingCompiler $objectCompiler, ?ExceptionMappingCompiler $innerObjectCompiler = null): ExceptionMappingCompiler;
+    /**
+     * @param ExceptionMappingCompilerNode<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>> $objectNode
+     *
+     * @return ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>
+     */
+    public function visitObject(ExceptionMappingCompilerNode $objectNode): ExceptionMappingCompiler;
 
-    /** @return ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint> */
-    public function visitProperty(ExceptionMappingCompiler $propertyCompiler, ?ExceptionMappingCompiler $innerPropertyCompiler = null): ExceptionMappingCompiler;
+    /**
+     * @param ExceptionMappingCompilerNode<ReflectionProperty,PropertyExceptionMatcherBlueprint> $propertyNode
+     *
+     * @return ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>
+     */
+    public function visitProperty(ExceptionMappingCompilerNode $propertyNode): ExceptionMappingCompiler;
 
-    /** @return ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint> */
-    public function visitCascadeProperty(ExceptionMappingCompiler $cascadePropertyCompiler, ?ExceptionMappingCompiler $innerCascadePropertyCompiler = null): ExceptionMappingCompiler;
+    /**
+     * @param ExceptionMappingCompilerNode<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint> $cascadePropertyNode
+     *
+     * @return ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint>
+     */
+    public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyNode): ExceptionMappingCompiler;
 
-    /** @return ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>> */
-    public function visitCatch(ExceptionMappingCompiler $catchCompiler, ?ExceptionMappingCompiler $innerCatchCompiler = null): ExceptionMappingCompiler;
+    /**
+     * @param ExceptionMappingCompilerNode<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>> $catchNode
+     *
+     * @return ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>
+     */
+    public function visitCatch(ExceptionMappingCompilerNode $catchNode): ExceptionMappingCompiler;
 }

@@ -7,6 +7,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager;
 use Closure;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerTransformer;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -54,13 +55,13 @@ final class PropertyEagerExceptionMappingCompilerDecoratorInjector implements Ex
     // 1. FaultTolerantExceptionMappingCompiler: visitProperty()
     // 2. ExceptionWrappingExceptionMappingCompiler: visitProperty()
     // 3. PropertyExceptionMappingCompiler: visitProperty()
-    public function visitProperty(ExceptionMappingCompiler $propertyCompiler, ?ExceptionMappingCompiler $innerPropertyCompiler = null): ExceptionMappingCompiler
+    public function visitProperty(ExceptionMappingCompilerNode $propertyNode): ExceptionMappingCompiler
     {
-        if (null !== $innerPropertyCompiler) {
-            return $propertyCompiler;
+        if ($propertyNode->isDecorator()) {
+            return $propertyNode->getCompiler();
         }
 
-        return new PropertyEagerExceptionMappingCompiler($propertyCompiler);
+        return new PropertyEagerExceptionMappingCompiler($propertyNode->getCompiler());
     }
 
     // Innermost-first order (post-order): Last-in -> first-out:  // travels through all decorators
@@ -72,18 +73,17 @@ final class PropertyEagerExceptionMappingCompilerDecoratorInjector implements Ex
     // 1. FaultTolerantExceptionMappingCompiler: visitCatch()
     // 2. ExceptionWrappingExceptionMappingCompiler: visitCatch()
     // 3. CatchExceptionMappingCompiler: visitCatch()
-    public function visitCatch(ExceptionMappingCompiler $catchCompiler, ?ExceptionMappingCompiler $innerCatchCompiler = null): ExceptionMappingCompiler
+    public function visitCatch(ExceptionMappingCompilerNode $catchNode): ExceptionMappingCompiler
     {
         return $this->catchEagerCompiler;
     }
 
-    public function visitObject(ExceptionMappingCompiler $objectCompiler, ?ExceptionMappingCompiler $innerObjectCompiler = null): ExceptionMappingCompiler
+    public function visitObject(ExceptionMappingCompilerNode $objectNode): ExceptionMappingCompiler
     {
         throw new \BadMethodCallException('Not implemented visitObject() method');
     }
 
-    public function visitCascadeProperty(ExceptionMappingCompiler $cascadePropertyCompiler, ?ExceptionMappingCompiler $innerCascadePropertyCompiler = null
-    ): ExceptionMappingCompiler
+    public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyNode): ExceptionMappingCompiler
     {
         throw new \BadMethodCallException('Not implemented visitCascadeProperty() method');
     }

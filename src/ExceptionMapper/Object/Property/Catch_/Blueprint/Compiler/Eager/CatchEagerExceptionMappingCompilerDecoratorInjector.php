@@ -7,6 +7,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager;
 use Closure;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerTransformer;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
@@ -43,33 +44,27 @@ final class CatchEagerExceptionMappingCompilerDecoratorInjector implements Excep
     // 1. FaultTolerantExceptionMappingCompiler: visitCatch()
     // 2. ExceptionWrappingExceptionMappingCompiler: visitCatch()
     // 3. CatchExceptionMappingCompiler: visitCatch()
-    public function visitCatch(ExceptionMappingCompiler $catchCompiler, ?ExceptionMappingCompiler $innerCatchCompiler = null): ExceptionMappingCompiler
+    public function visitCatch(ExceptionMappingCompilerNode $catchNode): ExceptionMappingCompiler
     {
-        if (null !== $innerCatchCompiler) {
-            return $catchCompiler;
+        if ($catchNode->isDecorator()) {
+            return $catchNode->getCompiler();
         }
 
-        return new CatchEagerExceptionMappingCompiler($catchCompiler);
+        return new CatchEagerExceptionMappingCompiler($catchNode->getCompiler());
     }
 
-    public function visitObject(
-        ExceptionMappingCompiler $objectCompiler,
-        ?ExceptionMappingCompiler $innerObjectCompiler = null
-    ): ExceptionMappingCompiler {
+    public function visitObject(ExceptionMappingCompilerNode $objectNode): ExceptionMappingCompiler
+    {
         throw new \BadMethodCallException('Not implemented visitObject() method');
     }
 
-    public function visitProperty(
-        ExceptionMappingCompiler $propertyCompiler,
-        ?ExceptionMappingCompiler $innerPropertyCompiler = null
-    ): ExceptionMappingCompiler {
+    public function visitProperty(ExceptionMappingCompilerNode $propertyNode): ExceptionMappingCompiler
+    {
         throw new \BadMethodCallException('Not implemented visitProperty() method');
     }
 
-    public function visitCascadeProperty(
-        ExceptionMappingCompiler $cascadePropertyCompiler,
-        ?ExceptionMappingCompiler $innerCascadePropertyCompiler = null
-    ): ExceptionMappingCompiler {
+    public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyNode): ExceptionMappingCompiler
+    {
         throw new \BadMethodCallException('Not implemented visitCascadeProperty() method');
     }
 }
