@@ -38,7 +38,7 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
 
     public function derivativeOf(ExceptionMappingCompilerDerivator $derivator): ExceptionMappingCompiler
     {
-        return $derivator->visitObject(ExceptionMappingCompilerNode::core(new self(
+        return $derivator->visitObject(ExceptionMappingCompilerNode::pivot(new self(
             $derivator->visitProperty(ExceptionMappingCompilerNode::reference($this->propertyCompiler)),
             $derivator->visitCascadeProperty(ExceptionMappingCompilerNode::reference($this->cascadePropertyCompiler)),
         )));

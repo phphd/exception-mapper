@@ -43,7 +43,7 @@ final class CatchEagerExceptionMappingCompilerDerivator implements ExceptionMapp
         return $catchCompiler->accept(
             referenceVisitor: fn (): ExceptionMappingCompiler => $catchCompiler->cascade($this),
             decoratorVisitor: $catchCompiler->getCompiler(...),
-            coreVisitor: static fn (): ExceptionMappingCompiler => new CatchEagerExceptionMappingCompiler($catchCompiler->getCompiler()),
+            pivotVisitor: static fn (): ExceptionMappingCompiler => new CatchEagerExceptionMappingCompiler($catchCompiler->getCompiler()),
         );
 //        if (!$catchCompiler->isCore()) {
 //            return $catchCompiler->getCompiler();

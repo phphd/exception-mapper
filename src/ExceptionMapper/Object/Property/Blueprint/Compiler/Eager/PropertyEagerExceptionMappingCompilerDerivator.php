@@ -55,7 +55,7 @@ final class PropertyEagerExceptionMappingCompilerDerivator implements ExceptionM
         return $propertyCompiler->accept(
             referenceVisitor: fn (): ExceptionMappingCompiler => $propertyCompiler->cascade($this),
             decoratorVisitor: $propertyCompiler->getCompiler(...),
-            coreVisitor: static fn (): ExceptionMappingCompiler => new PropertyEagerExceptionMappingCompiler($propertyCompiler->getCompiler()),
+            pivotVisitor: static fn (): ExceptionMappingCompiler => new PropertyEagerExceptionMappingCompiler($propertyCompiler->getCompiler()),
         );
     }
 

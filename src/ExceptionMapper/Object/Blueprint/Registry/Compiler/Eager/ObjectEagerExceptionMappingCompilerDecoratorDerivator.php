@@ -53,7 +53,7 @@ final class ObjectEagerExceptionMappingCompilerDecoratorDerivator implements Exc
         return $objectCompiler->accept(
             referenceVisitor: fn (): ExceptionMappingCompiler => $objectCompiler->cascade($this),
             decoratorVisitor: $objectCompiler->getCompiler(...),
-            coreVisitor: static fn (): ExceptionMappingCompiler => new ObjectEagerExceptionMappingCompiler($objectCompiler->getCompiler()),
+            pivotVisitor: static fn (): ExceptionMappingCompiler => new ObjectEagerExceptionMappingCompiler($objectCompiler->getCompiler()),
         );
     }
 

@@ -34,7 +34,7 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
 
     public function derivativeOf(ExceptionMappingCompilerDerivator $derivator): ExceptionMappingCompiler
     {
-        return $derivator->visitProperty(ExceptionMappingCompilerNode::core(new self(
+        return $derivator->visitProperty(ExceptionMappingCompilerNode::pivot(new self(
             $derivator->visitCatch(ExceptionMappingCompilerNode::reference($this->catchCompiler)),
         )));
     }

@@ -48,7 +48,7 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
 
     public function derivativeOf(ExceptionMappingCompilerDerivator $derivator): ExceptionMappingCompiler
     {
-        return $derivator->visitCatch(ExceptionMappingCompilerNode::core($this));
+        return $derivator->visitCatch(ExceptionMappingCompilerNode::pivot($this));
     }
 
     /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */

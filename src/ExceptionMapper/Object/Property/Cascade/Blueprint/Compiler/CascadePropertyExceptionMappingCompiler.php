@@ -34,7 +34,7 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
 
     public function derivativeOf(ExceptionMappingCompilerDerivator $derivator): ExceptionMappingCompiler
     {
-        return $derivator->visitCascadeProperty(ExceptionMappingCompilerNode::core($this));
+        return $derivator->visitCascadeProperty(ExceptionMappingCompilerNode::pivot($this));
     }
 
     /** @param ReflectionProperty $reflector */

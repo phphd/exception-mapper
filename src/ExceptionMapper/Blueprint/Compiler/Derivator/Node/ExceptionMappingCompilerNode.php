@@ -25,11 +25,11 @@ final class ExceptionMappingCompilerNode
 
     private function __construct(
         /** @var ?ExceptionMappingCompiler */
-        private readonly ?ExceptionMappingCompiler $outerCompiler,
+        public readonly ?ExceptionMappingCompiler $outerCompiler,
         /** @var ?ExceptionMappingCompiler */
-        private readonly ?ExceptionMappingCompiler $innerCompiler,
+        public readonly ?ExceptionMappingCompiler $pivotCompiler,
     ) {
-        $this->compiler = $outerCompiler ?? $innerCompiler ?? throw new LogicException('Compiler must be provided.');
+        $this->compiler = $outerCompiler ?? $pivotCompiler ?? throw new LogicException('Compiler must be provided.');
     }
 
     /**
@@ -52,7 +52,7 @@ final class ExceptionMappingCompilerNode
      *
      * @return self<TCoreCompiler>
      */
-    public static function core(ExceptionMappingCompiler $compiler): self
+    public static function pivot(ExceptionMappingCompiler $compiler): self
     {
         return new self(null, $compiler);
     }
@@ -90,31 +90,31 @@ final class ExceptionMappingCompilerNode
     /**
      * @param Closure(self): TCompiler $referenceVisitor
      * @param Closure(self): TCompiler $decoratorVisitor
-     * @param Closure(self): TCompiler $coreVisitor
+     * @param Closure(self): TCompiler $pivotVisitor
      *
      * @return ExceptionMappingCompiler
      */
-    public function accept(Closure $referenceVisitor, Closure $decoratorVisitor, Closure $coreVisitor): ExceptionMappingCompiler
+    public function accept(Closure $referenceVisitor, Closure $decoratorVisitor, Closure $pivotVisitor): ExceptionMappingCompiler
     {
         return match (true) {
             $this->isReference() => $referenceVisitor($this),
             $this->isDecorator() => $decoratorVisitor($this),
-            $this->isCore() => $coreVisitor($this),
+            $this->isPivot() => $pivotVisitor($this),
         };
     }
 
     public function isDecorator(): bool
     {
-        return null !== $this->outerCompiler && null !== $this->innerCompiler;
+        return null !== $this->outerCompiler && null !== $this->pivotCompiler;
     }
 
-    public function isCore(): bool
+    public function isPivot(): bool
     {
-        return null === $this->outerCompiler && null !== $this->innerCompiler;
+        return null === $this->outerCompiler && null !== $this->pivotCompiler;
     }
 
     public function isReference(): bool
     {
-        return null !== $this->outerCompiler && null === $this->innerCompiler;
+        return null !== $this->outerCompiler && null === $this->pivotCompiler;
     }
 }
