@@ -38,21 +38,6 @@ final class PropertyEagerExceptionMappingCompilerDeriver implements ExceptionMap
         public readonly ExceptionMappingCompiler $catchEagerCompiler,
     ) {
     }
-    // Middleware:
-    // 1. wrap PropertyExceptionMappingCompiler with a PropertyEagerExceptionMappingCompiler
-    // 2. replace a $catchCompiler with a EagerExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>'
-
-    /** @deprecated  */
-    public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
-    {
-        if ($compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->deriveWith($this);
-        }
-
-        Assert::isInstanceOf($compiler, PropertyExceptionMappingCompiler::class);
-
-        return new PropertyEagerExceptionMappingCompiler(new PropertyExceptionMappingCompiler($this->catchEagerCompiler));
-    }
 
     public function deriveCompilerFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {

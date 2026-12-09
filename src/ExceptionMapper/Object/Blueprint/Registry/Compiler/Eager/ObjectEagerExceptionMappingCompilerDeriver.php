@@ -37,21 +37,6 @@ final class ObjectEagerExceptionMappingCompilerDeriver implements ExceptionMappi
     ) {
     }
 
-    /** @deprecated  */
-    public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
-    {
-        if ($compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->deriveWith($this);
-        }
-
-        Assert::isInstanceOf($compiler, ObjectExceptionMappingCompiler::class);
-
-        return new ObjectEagerExceptionMappingCompiler(new ObjectExceptionMappingCompiler(
-            $this->propertyEagerCompiler,
-            $compiler->cascadePropertyCompiler,
-        ));
-    }
-
     public function deriveCompilerFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         return $this->visitReference(reference($compiler));

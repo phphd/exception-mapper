@@ -12,13 +12,10 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompil
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingTargetCompilerNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\Visitor\ExceptionMappingCompilerNodeVisitor;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\CatchExceptionMappingCompiler;
 use ReflectionAttribute;
 use Throwable;
-use Webmozart\Assert\Assert;
 
 use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\reference;
 
@@ -30,18 +27,6 @@ use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\reference;
  */
 final class CatchEagerExceptionMappingCompilerDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerNodeVisitor
 {
-    /** @deprecated  */
-    public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
-    {
-        if ($compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->deriveWith($this);
-        }
-
-        Assert::isInstanceOf($compiler, CatchExceptionMappingCompiler::class);
-
-        return new CatchEagerExceptionMappingCompiler($compiler);
-    }
-
     public function deriveCompilerFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         return $this->visitReference(reference($compiler));

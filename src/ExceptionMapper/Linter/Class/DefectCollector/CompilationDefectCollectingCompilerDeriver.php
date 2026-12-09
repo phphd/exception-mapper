@@ -11,7 +11,6 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompil
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingTargetCompilerNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\Visitor\ExceptionMappingCompilerNodeVisitor;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
@@ -35,40 +34,7 @@ final class CompilationDefectCollectingCompilerDeriver implements ExceptionMappi
     /** @api */
     public function __construct(
         private readonly ?LoggerInterface $errorReporter,
-        private readonly bool $isRootCall = true,
     ) {
-    }
-
-    /** @deprecated  */
-    public function intermediaryMiddleware(): self
-    {
-        return new self($this->errorReporter, false);
-    }
-
-    /** @deprecated  */
-    public function rootMiddleware(): self
-    {
-        return new self($this->errorReporter, true);
-    }
-
-    /**
-     * @deprecated
-     *
-     * @param ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>|ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint> $compiler
-     *
-     * @return ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>|ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>
-     */
-    public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
-    {
-        if ($this->isRootCall) {
-            return $this->faultTolerant($compiler->deriveWith($this->intermediaryMiddleware()));
-        }
-
-        if ($compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->deriveWith($this);
-        }
-
-        return $compiler->deriveWith($this->rootMiddleware());
     }
 
     public function deriveCompilerFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
