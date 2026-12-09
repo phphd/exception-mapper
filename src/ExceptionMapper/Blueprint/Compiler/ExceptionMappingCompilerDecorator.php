@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerDecoratorNode;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
 
@@ -38,7 +38,7 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
             $derivator = new ExceptionMappingCompilerDecoratorDerivator($derivator);
         }
 
-        return $derivator->visitDecorator(ExceptionMappingCompilerNode::decorator($this->cloneWith([
+        return $derivator->visitDecorator(new ExceptionMappingCompilerDecoratorNode($this->cloneWith([
             'compiler' => $innerCompiler = $this->compiler->derivativeOf($derivator),
         ]), $innerCompiler));
     }

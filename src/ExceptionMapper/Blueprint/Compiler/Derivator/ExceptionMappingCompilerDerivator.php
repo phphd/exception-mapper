@@ -30,7 +30,7 @@ interface ExceptionMappingCompilerDerivator
      *
      * @return ExceptionMappingCompiler
      */
-    public function derive(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler;
+    public function deriveFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler;
 
     /**
      * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>> $objectCompiler

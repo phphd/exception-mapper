@@ -6,6 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerReferenceNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
@@ -29,6 +30,7 @@ final class ObjectEagerExceptionMappingCompilerDecoratorDerivator implements Exc
     ) {
     }
 
+    /** @deprecated  */
     public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         if ($compiler instanceof ExceptionMappingCompilerDecorator) {
@@ -43,32 +45,28 @@ final class ObjectEagerExceptionMappingCompilerDecoratorDerivator implements Exc
         ));
     }
 
-    public function derive(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
+    public function deriveFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
-        return $this->visitObject(ExceptionMappingCompilerNode::reference($compiler));
+        return $this->visitObject(new ExceptionMappingCompilerReferenceNode($compiler));
     }
 
     public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler
     {
-        return $objectCompiler->accept(
-            referenceVisitor: fn (): ExceptionMappingCompiler => $objectCompiler->cascade($this),
-            decoratorVisitor: $objectCompiler->getCompiler(...),
-            pivotVisitor: static fn (): ExceptionMappingCompiler => new ObjectEagerExceptionMappingCompiler($objectCompiler->getCompiler()),
-        );
+        return $objectCompiler->accept(new ObjectEagerExceptionMappingCompilerNodeVisitor($this));
     }
 
     public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler
     {
-        Assert::true($propertyCompiler->isReference());
+        Assert::isInstanceOf($propertyCompiler, ExceptionMappingCompilerReferenceNode::class);
 
         return $this->propertyEagerCompiler;
     }
 
     public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyCompiler): ExceptionMappingCompiler
     {
-        Assert::true($cascadePropertyCompiler->isReference());
+        Assert::isInstanceOf($cascadePropertyCompiler, ExceptionMappingCompilerReferenceNode::class);
 
-        return $cascadePropertyCompiler->getCompiler();
+        return $cascadePropertyCompiler->compiler;
     }
 
     public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler

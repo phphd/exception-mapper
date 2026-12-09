@@ -8,7 +8,7 @@ use Closure;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerNode;
-use Webmozart\Assert\Assert;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerDecoratorNode;
 
 final class ExceptionMappingCompilerDecoratorDerivator implements ExceptionMappingCompilerDerivator
 {
@@ -20,10 +20,8 @@ final class ExceptionMappingCompilerDecoratorDerivator implements ExceptionMappi
     ) {
     }
 
-    public function visitDecorator(ExceptionMappingCompilerNode $decoratorNode): ExceptionMappingCompiler
+    public function visitDecorator(ExceptionMappingCompilerDecoratorNode $decoratorNode): ExceptionMappingCompiler
     {
-        Assert::true($decoratorNode->isDecorator());
-
         if (null === $this->decorationCall) {
             throw new LogicException('No visit*() method was called before dispatchDecorated().');
         }

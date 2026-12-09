@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerDecoratorNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerPivotNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerReferenceNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\Visitor\ExceptionMappingCompilerNodeVisitor;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler;
@@ -22,7 +26,7 @@ use Webmozart\Assert\Assert;
  *
  * @implements ExceptionMappingCompilerDerivator<ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>>
  */
-final class PropertyEagerExceptionMappingCompilerDerivator implements ExceptionMappingCompilerDerivator
+final class PropertyEagerExceptionMappingCompilerDerivator implements ExceptionMappingCompilerDerivator, ExceptionMappingCompilerNodeVisitor
 {
     /** @api */
     public function __construct(
@@ -34,6 +38,7 @@ final class PropertyEagerExceptionMappingCompilerDerivator implements ExceptionM
     // 1. wrap PropertyExceptionMappingCompiler with a PropertyEagerExceptionMappingCompiler
     // 2. replace a $catchCompiler with a EagerExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>'
 
+    /** @deprecated  */
     public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         if ($compiler instanceof ExceptionMappingCompilerDecorator) {
@@ -45,23 +50,19 @@ final class PropertyEagerExceptionMappingCompilerDerivator implements ExceptionM
         return new PropertyEagerExceptionMappingCompiler(new PropertyExceptionMappingCompiler($this->catchEagerCompiler));
     }
 
-    public function derive(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
+    public function deriveFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
-        return $this->visitProperty(ExceptionMappingCompilerNode::reference($compiler));
+        return $this->visitProperty(new ExceptionMappingCompilerReferenceNode($compiler));
     }
 
     public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler
     {
-        return $propertyCompiler->accept(
-            referenceVisitor: fn (): ExceptionMappingCompiler => $propertyCompiler->cascade($this),
-            decoratorVisitor: $propertyCompiler->getCompiler(...),
-            pivotVisitor: static fn (): ExceptionMappingCompiler => new PropertyEagerExceptionMappingCompiler($propertyCompiler->getCompiler()),
-        );
+        return $propertyCompiler->accept($this);
     }
 
     public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
     {
-        Assert::true($catchCompiler->isReference());
+        Assert::isInstanceOf($catchCompiler, ExceptionMappingCompilerReferenceNode::class);
 
         return $this->catchEagerCompiler;
     }
@@ -74,5 +75,20 @@ final class PropertyEagerExceptionMappingCompilerDerivator implements ExceptionM
     public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyCompiler): ExceptionMappingCompiler
     {
         throw new \BadMethodCallException('Not implemented visitCascadeProperty() method');
+    }
+
+    public function visitReference(ExceptionMappingCompilerReferenceNode $compilerReferenceNode): ExceptionMappingCompiler
+    {
+        return $compilerReferenceNode->derivativeOf($this);
+    }
+
+    public function visitDecorator(ExceptionMappingCompilerDecoratorNode $compilerDecoratorNode): ExceptionMappingCompiler
+    {
+        return $compilerDecoratorNode->compiler;
+    }
+
+    public function visitPivot(ExceptionMappingCompilerPivotNode $pivotCompilerNode): ExceptionMappingCompiler
+    {
+        return new PropertyEagerExceptionMappingCompiler($pivotCompilerNode->compiler);
     }
 }
