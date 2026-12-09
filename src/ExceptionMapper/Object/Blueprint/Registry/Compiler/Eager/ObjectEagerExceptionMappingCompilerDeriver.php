@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager;
 
-use BadMethodCallException;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerSubtreeDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerDecoratorNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerReferenceNode;
@@ -25,7 +24,7 @@ use Webmozart\Assert\Assert;
  *
  * @implements ExceptionMappingCompilerNodeDeriver<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>,ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>>
  */
-final class ObjectEagerExceptionMappingCompilerDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerNodeDeriver
+final class ObjectEagerExceptionMappingCompilerDeriver extends ExceptionMappingCompilerSubtreeDeriver implements ExceptionMappingCompilerNodeDeriver
 {
     /** @api */
     public function __construct(
@@ -51,11 +50,6 @@ final class ObjectEagerExceptionMappingCompilerDeriver implements ExceptionMappi
         Assert::isInstanceOf($cascadePropertyCompiler, ExceptionMappingCompilerReferenceNode::class);
 
         return $cascadePropertyCompiler->referencedCompiler;
-    }
-
-    public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
-    {
-        throw new BadMethodCallException('Not implemented visitCatch() method');
     }
 
     public function visitReference(ExceptionMappingCompilerReferenceNode $compilerReference): ExceptionMappingCompiler

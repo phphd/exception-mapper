@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager;
 
-use BadMethodCallException;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerSubtreeDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerDecoratorNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerReferenceNode;
@@ -22,26 +21,11 @@ use Throwable;
  *
  * @implements ExceptionMappingCompilerNodeDeriver<ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>,ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>>
  */
-final class CatchEagerExceptionMappingCompilerDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerNodeDeriver
+final class CatchEagerExceptionMappingCompilerDeriver extends ExceptionMappingCompilerSubtreeDeriver implements ExceptionMappingCompilerNodeDeriver
 {
     public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
     {
         return $catchCompiler->deriveWith($this);
-    }
-
-    public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler
-    {
-        throw new BadMethodCallException('Not implemented visitObject() method');
-    }
-
-    public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler
-    {
-        throw new BadMethodCallException('Not implemented visitProperty() method');
-    }
-
-    public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyCompiler): ExceptionMappingCompiler
-    {
-        throw new BadMethodCallException('Not implemented visitCascadeProperty() method');
     }
 
     public function visitReference(ExceptionMappingCompilerReferenceNode $compilerReference): ExceptionMappingCompiler
