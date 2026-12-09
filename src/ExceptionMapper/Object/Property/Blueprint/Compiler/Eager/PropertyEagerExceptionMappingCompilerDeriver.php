@@ -10,7 +10,7 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompil
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerReferenceNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingTargetCompilerNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\Visitor\ExceptionMappingCompilerNodeVisitor;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\Visitor\ExceptionMappingCompilerNodeDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler;
@@ -28,9 +28,9 @@ use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\reference;
  * @internal
  *
  * @implements ExceptionMappingCompilerDeriver<ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>>
- * @implements ExceptionMappingCompilerNodeVisitor<ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>,ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>>
+ * @implements ExceptionMappingCompilerNodeDeriver<ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>,ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>>
  */
-final class PropertyEagerExceptionMappingCompilerDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerNodeVisitor
+final class PropertyEagerExceptionMappingCompilerDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerNodeDeriver
 {
     /** @api */
     public function __construct(
@@ -41,12 +41,12 @@ final class PropertyEagerExceptionMappingCompilerDeriver implements ExceptionMap
 
     public function deriveCompilerFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
-        return $this->visitReference(reference($compiler));
+        return reference($compiler)->deriveWith($this);
     }
 
     public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler
     {
-        return $propertyCompiler->accept($this);
+        return $propertyCompiler->deriveWith($this);
     }
 
     public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler

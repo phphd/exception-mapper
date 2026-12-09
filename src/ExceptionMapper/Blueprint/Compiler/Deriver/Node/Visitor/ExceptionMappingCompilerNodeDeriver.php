@@ -15,7 +15,7 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
  * @template-contravariant TCompiler of ExceptionMappingCompiler
  * @template-covariant TResultCompiler of ExceptionMappingCompiler
  */
-interface ExceptionMappingCompilerNodeVisitor
+interface ExceptionMappingCompilerNodeDeriver
 {
     /**
      * @param ExceptionMappingCompilerReferenceNode<TCompiler> $compilerReference

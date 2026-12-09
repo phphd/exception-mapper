@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\Visitor\ExceptionMappingCompilerNodeVisitor;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\Visitor\ExceptionMappingCompilerNodeDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 
 /**
@@ -24,7 +24,7 @@ final class ExceptionMappingCompilerDecoratorNode implements ExceptionMappingCom
     ) {
     }
 
-    public function accept(ExceptionMappingCompilerNodeVisitor $visitor): ExceptionMappingCompiler
+    public function deriveWith(ExceptionMappingCompilerNodeDeriver $visitor): ExceptionMappingCompiler
     {
         return $visitor->visitDecorator($this);
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler;
 
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerReferenceNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
@@ -25,7 +26,7 @@ return static function (ContainerConfigurator $configurator): void {
 
     $services
         ->stack(
-            ExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>',
+            $compilerId = ExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>',
             [
                 inline_service()
                     ->parent(ExceptionMappingCompilerDecorator::class.'<*>'),
@@ -39,5 +40,10 @@ return static function (ContainerConfigurator $configurator): void {
                     ->configurator(service(ConstantsClassLoader::class)),
             ],
         )
+    ;
+
+    $services
+        ->set(ExceptionMappingCompilerReferenceNode::class.'<'.$compilerId.'>', ExceptionMappingCompilerReferenceNode::class)
+        ->args([service($compilerId)])
     ;
 };

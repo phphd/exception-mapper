@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\Visitor\ExceptionMappingCompilerNodeVisitor;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\Visitor\ExceptionMappingCompilerNodeDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 
 /**
@@ -17,16 +17,14 @@ interface ExceptionMappingCompilerNode
     /**
      * @template TResultCompiler of ExceptionMappingCompiler
      *
-     * @param ExceptionMappingCompilerNodeVisitor<TCompiler,TResultCompiler> $visitor
+     * @param ExceptionMappingCompilerNodeDeriver<TCompiler,TResultCompiler> $visitor
      *
      * @return TResultCompiler
      */
-    public function accept(ExceptionMappingCompilerNodeVisitor $visitor): ExceptionMappingCompiler;
+    public function deriveWith(ExceptionMappingCompilerNodeDeriver $visitor): ExceptionMappingCompiler;
 }
 
 /**
- * @internal
- *
  * @template TCompiler of ExceptionMappingCompiler
  *
  * @param TCompiler $referencedCompiler
@@ -39,8 +37,6 @@ function reference(ExceptionMappingCompiler $referencedCompiler): ExceptionMappi
 }
 
 /**
- * @internal
- *
  * @template TCompiler of ExceptionMappingCompiler
  *
  * @param TCompiler $compilerDecorator
@@ -57,7 +53,6 @@ function decorator(ExceptionMappingCompiler $compilerDecorator, ExceptionMapping
  * @param TCompiler $compiler
  *
  * @return ExceptionMappingTargetCompilerNode<TCompiler>
- *@internal
  *
  * @template TCompiler of ExceptionMappingCompiler
  *

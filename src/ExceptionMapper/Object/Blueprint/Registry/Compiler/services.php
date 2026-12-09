@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler;
 
 use Closure;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerReferenceNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
@@ -27,7 +28,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
 
     $services
         ->stack(
-            ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>',
+            $compilerId = ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>',
             [
                 inline_service()
                     ->parent(ExceptionMappingCompilerDecorator::class.'<*>'),
@@ -54,4 +55,9 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ->lazy($hintLazy(ExceptionMappingCompiler::class))
     ;
     alias(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMatcherBlueprint::class.'>')($cascadePropertyCompiler);
+
+    $services
+        ->set(ExceptionMappingCompilerReferenceNode::class.'<'.$compilerId.'>', ExceptionMappingCompilerReferenceNode::class)
+        ->args([service($compilerId)])
+    ;
 };
