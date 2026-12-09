@@ -46,7 +46,7 @@ final class CatchEagerExceptionMappingCompilerDecoratorInjector implements Excep
     // 3. CatchExceptionMappingCompiler: visitCatch()
     public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
     {
-        if ($catchCompiler->isDecorator()) {
+        if (!$catchCompiler->isCore()) {
             return $catchCompiler->getCompiler();
         }
 

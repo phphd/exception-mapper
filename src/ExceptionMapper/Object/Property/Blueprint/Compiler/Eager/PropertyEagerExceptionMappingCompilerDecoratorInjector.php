@@ -46,35 +46,19 @@ final class PropertyEagerExceptionMappingCompilerDecoratorInjector implements Ex
         return new PropertyEagerExceptionMappingCompiler(new PropertyExceptionMappingCompiler($this->catchEagerCompiler));
     }
 
-    // Innermost-first order (post-order): Last-in -> first-out:
-    // 1. PropertyExceptionMappingCompiler: visitProperty()
-    // 2. ExceptionWrappingExceptionMappingCompiler: visitProperty()
-    // 3. FaultTolerantExceptionMappingCompiler: visitProperty()
-
-    // Outermost-fist order (pre-order): First-in -> last-out: // better
-    // 1. FaultTolerantExceptionMappingCompiler: visitProperty()
-    // 2. ExceptionWrappingExceptionMappingCompiler: visitProperty()
-    // 3. PropertyExceptionMappingCompiler: visitProperty()
     public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler
     {
-        if ($propertyCompiler->isDecorator()) {
+        if (!$propertyCompiler->isCore()) {
             return $propertyCompiler->getCompiler();
         }
 
         return new PropertyEagerExceptionMappingCompiler($propertyCompiler->getCompiler());
     }
 
-    // Innermost-first order (post-order): Last-in -> first-out:  // travels through all decorators
-    // 1. CatchExceptionMappingCompiler: visitCatch()
-    // 2. ExceptionWrappingExceptionMappingCompiler: visitCatch()
-    // 3. FaultTolerantExceptionMappingCompiler: visitCatch()
-
-    // Outermost-fist order (pre-order): First-in -> last-out: // better
-    // 1. FaultTolerantExceptionMappingCompiler: visitCatch()
-    // 2. ExceptionWrappingExceptionMappingCompiler: visitCatch()
-    // 3. CatchExceptionMappingCompiler: visitCatch()
     public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
     {
+        Assert::true($catchCompiler->isReference());
+
         return $this->catchEagerCompiler;
     }
 

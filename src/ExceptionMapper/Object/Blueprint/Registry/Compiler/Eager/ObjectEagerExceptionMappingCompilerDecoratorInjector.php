@@ -45,49 +45,26 @@ final class ObjectEagerExceptionMappingCompilerDecoratorInjector implements Exce
         ));
     }
 
-    // Innermost-first order (post-order): Last-in -> first-out:
-    // 1. ObjectExceptionMappingCompiler: visitObject()
-    // 2. ExceptionWrappingExceptionMappingCompiler: visitObject()
-    // 3. FaultTolerantExceptionMappingCompiler: visitObject()
-
-    // Outermost-fist order (pre-order): First-in -> last-out: // OK, with a $innerObjectCompiler check
-    // 1. FaultTolerantExceptionMappingCompiler: visitObject()
-    // 2. ExceptionWrappingExceptionMappingCompiler: visitObject()
-    // 3. ObjectExceptionMappingCompiler: visitObject()
     public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler
     {
-        if ($objectCompiler->isDecorator()) {
+        if (!$objectCompiler->isCore()) {
             return $objectCompiler->getCompiler();
         }
 
         return new ObjectEagerExceptionMappingCompiler($objectCompiler->getCompiler());
     }
 
-    // Innermost-first order (post-order): Last-in -> first-out: // travels through all decorators
-    // 1. PropertyExceptionMappingCompiler: visitProperty()
-    // 2. ExceptionWrappingExceptionMappingCompiler: visitProperty()
-    // 3. FaultTolerantExceptionMappingCompiler: visitProperty()
-
-    // Outermost-fist order (pre-order): First-in -> last-out: // better
-    // 1. FaultTolerantExceptionMappingCompiler: visitProperty()
-    // 2. ExceptionWrappingExceptionMappingCompiler: visitProperty()
-    // 3. PropertyExceptionMappingCompiler: visitProperty()
     public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler
     {
+        Assert::true($propertyCompiler->isReference());
+
         return $this->propertyEagerCompiler;
     }
 
-    // Innermost-first order (post-order): Last-in -> first-out: // travels through all decorators
-    // 1. CascadePropertyExceptionMappingCompiler: visitCascadeProperty()
-    // 2. ExceptionWrappingExceptionMappingCompiler: visitCascadeProperty()
-    // 3. FaultTolerantExceptionMappingCompiler: visitCascadeProperty()
-
-    // Outermost-fist order (pre-order): First-in -> last-out: // better
-    // 1. FaultTolerantExceptionMappingCompiler: visitCascadeProperty()
-    // 2. ExceptionWrappingExceptionMappingCompiler: visitCascadeProperty()
-    // 3. CascadePropertyExceptionMappingCompiler: visitCascadeProperty()
     public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyCompiler): ExceptionMappingCompiler
     {
+        Assert::true($cascadePropertyCompiler->isReference());
+
         return $cascadePropertyCompiler->getCompiler();
     }
 

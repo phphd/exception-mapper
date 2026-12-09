@@ -31,12 +31,32 @@ interface ExceptionMappingCompilerTransformer
      */
     public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler;
 
+    // Innermost-first order (post-order): Last-in -> first-out:
+    // 1. ObjectExceptionMappingCompiler: visitObject()
+    // 2. ExceptionWrappingExceptionMappingCompiler: visitObject()
+    // 3. FaultTolerantExceptionMappingCompiler: visitObject()
+
+    // Outermost-fist order (pre-order): First-in -> last-out: // OK, with a $innerObjectCompiler check
+    // 1. FaultTolerantExceptionMappingCompiler: visitObject()
+    // 2. ExceptionWrappingExceptionMappingCompiler: visitObject()
+    // 3. ObjectExceptionMappingCompiler: visitObject()
+
     /**
      * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>> $propertyCompiler
      *
      * @return ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>
      */
     public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler;
+
+    // Innermost-first order (post-order): Last-in -> first-out:
+    // 1. PropertyExceptionMappingCompiler: visitProperty()
+    // 2. ExceptionWrappingExceptionMappingCompiler: visitProperty()
+    // 3. FaultTolerantExceptionMappingCompiler: visitProperty()
+
+    // Outermost-fist order (pre-order): First-in -> last-out:
+    // 1. FaultTolerantExceptionMappingCompiler: visitProperty()
+    // 2. ExceptionWrappingExceptionMappingCompiler: visitProperty()
+    // 3. PropertyExceptionMappingCompiler: visitProperty()
 
     /**
      * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint>> $cascadePropertyCompiler
@@ -45,10 +65,30 @@ interface ExceptionMappingCompilerTransformer
      */
     public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyCompiler): ExceptionMappingCompiler;
 
+    // Innermost-first order (post-order): Last-in -> first-out: // travels through all decorators
+    // 1. CascadePropertyExceptionMappingCompiler: visitCascadeProperty()
+    // 2. ExceptionWrappingExceptionMappingCompiler: visitCascadeProperty()
+    // 3. FaultTolerantExceptionMappingCompiler: visitCascadeProperty()
+
+    // Outermost-fist order (pre-order): First-in -> last-out:
+    // 1. FaultTolerantExceptionMappingCompiler: visitCascadeProperty()
+    // 2. ExceptionWrappingExceptionMappingCompiler: visitCascadeProperty()
+    // 3. CascadePropertyExceptionMappingCompiler: visitCascadeProperty()
+
     /**
      * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>> $catchCompiler
      *
      * @return ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>
      */
     public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler;
+
+    // Innermost-first order (post-order): Last-in -> first-out:  // travels through all decorators
+    // 1. CatchExceptionMappingCompiler: visitCatch()
+    // 2. ExceptionWrappingExceptionMappingCompiler: visitCatch()
+    // 3. FaultTolerantExceptionMappingCompiler: visitCatch()
+
+    // Outermost-fist order (pre-order): First-in -> last-out:
+    // 1. FaultTolerantExceptionMappingCompiler: visitCatch()
+    // 2. ExceptionWrappingExceptionMappingCompiler: visitCatch()
+    // 3. CatchExceptionMappingCompiler: visitCatch()
 }
