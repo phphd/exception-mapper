@@ -7,7 +7,7 @@ namespace PhPhD\ExceptionMapper\Linter\Class\DefectCollector;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerTransformer;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDerivator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
 use Psr\Log\LoggerInterface;
 use Webmozart\Assert\Assert;
@@ -17,9 +17,9 @@ use Webmozart\Assert\Assert;
  *
  * @template TCompiler of ExceptionMappingCompiler
  *
- * @implements ExceptionMappingCompilerTransformer<TCompiler>
+ * @implements ExceptionMappingCompilerDerivator<TCompiler>
  */
-final class CompilationDefectCollectingDecoratorInjector implements ExceptionMappingCompilerTransformer
+final class CompilationDefectCollectingDecoratorInjector implements ExceptionMappingCompilerDerivator
 {
     /** @api */
     public function __construct(
@@ -41,14 +41,19 @@ final class CompilationDefectCollectingDecoratorInjector implements ExceptionMap
     public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         if ($this->isRootCall) {
-            return new FaultTolerantExceptionMappingCompiler($compiler->transformedWith($this->intermediaryMiddleware()), $this->errorReporter);
+            return new FaultTolerantExceptionMappingCompiler($compiler->derivativeOf($this->intermediaryMiddleware()), $this->errorReporter);
         }
 
         if ($compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->transformedWith($this);
+            return $compiler->derivativeOf($this);
         }
 
-        return $compiler->transformedWith($this->rootMiddleware());
+        return $compiler->derivativeOf($this->rootMiddleware());
+    }
+
+    public function derive(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
+    {
+        return $this->visitObject(ExceptionMappingCompilerNode::reference($compiler));
     }
 
     public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler
@@ -58,8 +63,8 @@ final class CompilationDefectCollectingDecoratorInjector implements ExceptionMap
         }
 
         return new FaultTolerantExceptionMappingCompiler(
-            // Transforming down: wrapping property compiler
-            $objectCompiler->getCompiler()->transformedWith($this),
+            // Deriving down: wrapping property compiler
+            $objectCompiler->getCompiler()->derivativeOf($this),
             $this->errorReporter,
         );
     }
@@ -71,8 +76,8 @@ final class CompilationDefectCollectingDecoratorInjector implements ExceptionMap
         }
 
         return new FaultTolerantExceptionMappingCompiler(
-            // Transforming down: wrapping catch compiler
-            $propertyCompiler->getCompiler()->transformedWith($this),
+            // Deriving down: wrapping catch compiler
+            $propertyCompiler->getCompiler()->derivativeOf($this),
             $this->errorReporter,
         );
     }

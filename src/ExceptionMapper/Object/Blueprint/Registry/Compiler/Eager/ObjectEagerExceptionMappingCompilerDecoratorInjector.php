@@ -9,7 +9,7 @@ use Closure;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerTransformer;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDerivator;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -20,9 +20,9 @@ use Webmozart\Assert\Assert;
 /**
  * @internal
  *
- * @implements ExceptionMappingCompilerTransformer<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>>
+ * @implements ExceptionMappingCompilerDerivator<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>>
  */
-final class ObjectEagerExceptionMappingCompilerDecoratorInjector implements ExceptionMappingCompilerTransformer
+final class ObjectEagerExceptionMappingCompilerDecoratorInjector implements ExceptionMappingCompilerDerivator
 {
     /** @api */
     public function __construct(
@@ -34,7 +34,7 @@ final class ObjectEagerExceptionMappingCompilerDecoratorInjector implements Exce
     public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         if ($compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->transformedWith($this);
+            return $compiler->derivativeOf($this);
         }
 
         Assert::isInstanceOf($compiler, ObjectExceptionMappingCompiler::class);
@@ -45,13 +45,28 @@ final class ObjectEagerExceptionMappingCompilerDecoratorInjector implements Exce
         ));
     }
 
+    public function derive(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
+    {
+        return $this->visitObject(ExceptionMappingCompilerNode::reference($compiler));
+    }
+
     public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler
     {
-        if (!$objectCompiler->isCore()) {
-            return $objectCompiler->getCompiler();
-        }
+        return match (true) {
+            $objectCompiler->isReference() => $objectCompiler->getCompiler()->derivativeOf($this),
+            $objectCompiler->isDecorator() => $objectCompiler->getCompiler(),
+            $objectCompiler->isCore() => new ObjectEagerExceptionMappingCompiler($objectCompiler->getCompiler()),
+        };
 
-        return new ObjectEagerExceptionMappingCompiler($objectCompiler->getCompiler());
+//        if ($objectCompiler->isReference()) {
+//            return $objectCompiler->getCompiler()->derive($this);
+//        }
+//
+//        if (!$objectCompiler->isCore()) {
+//            return $objectCompiler->getCompiler();
+//        }
+//
+//        return new ObjectEagerExceptionMappingCompiler($objectCompiler->getCompiler());
     }
 
     public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler

@@ -6,7 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerTransformer;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDerivator;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
@@ -32,9 +32,9 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
     ) {
     }
 
-    public function transformedWith(ExceptionMappingCompilerTransformer $visitor): ExceptionMappingCompiler
+    public function derivativeOf(ExceptionMappingCompilerDerivator $derivator): ExceptionMappingCompiler
     {
-        return $visitor->visitCascadeProperty(ExceptionMappingCompilerNode::core($this));
+        return $derivator->visitCascadeProperty(ExceptionMappingCompilerNode::core($this));
     }
 
     /** @param ReflectionProperty $reflector */

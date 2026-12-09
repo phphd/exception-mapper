@@ -7,7 +7,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerTransformer;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDerivator;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Exception\CatchAttributeInstantiationFailedException;
@@ -46,9 +46,9 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function transformedWith(ExceptionMappingCompilerTransformer $visitor): ExceptionMappingCompiler
+    public function derivativeOf(ExceptionMappingCompilerDerivator $derivator): ExceptionMappingCompiler
     {
-        return $visitor->visitCatch(ExceptionMappingCompilerNode::core($this));
+        return $derivator->visitCatch(ExceptionMappingCompilerNode::core($this));
     }
 
     /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */

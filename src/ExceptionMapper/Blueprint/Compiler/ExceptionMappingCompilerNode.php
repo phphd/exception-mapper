@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
+use Closure;
 use LogicException;
+use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager\ObjectEagerExceptionMappingCompiler;
 
 /**
- * A compiler that {@see ExceptionMappingCompilerTransformer} visits,
+ * A compiler that {@see ExceptionMappingCompilerDerivator} visits,
  * together with the compiler it decorates (if any).
  *
  * @internal
@@ -69,6 +71,22 @@ final class ExceptionMappingCompilerNode
     public function getCompiler(): ExceptionMappingCompiler
     {
         return $this->compiler;
+    }
+
+    /**
+     * @param Closure(self): TCompiler $referenceVisitor
+     * @param Closure(self): TCompiler $decoratorVisitor
+     * @param Closure(self): TCompiler $coreVisitor
+     *
+     * @return TCompiler
+     */
+    public function accept(Closure $referenceVisitor, Closure $decoratorVisitor, Closure $coreVisitor): ExceptionMappingCompiler
+    {
+        return match (true) {
+            $this->isReference() => $referenceVisitor($this),
+            $this->isDecorator() => $decoratorVisitor($this),
+            $this->isCore() => $coreVisitor($this),
+        };
     }
 
     public function isDecorator(): bool

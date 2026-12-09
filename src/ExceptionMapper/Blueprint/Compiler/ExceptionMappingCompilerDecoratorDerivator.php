@@ -8,13 +8,13 @@ use Closure;
 use LogicException;
 use Webmozart\Assert\Assert;
 
-final class ExceptionMappingCompilerDecoratorTransformer implements ExceptionMappingCompilerTransformer
+final class ExceptionMappingCompilerDecoratorDerivator implements ExceptionMappingCompilerDerivator
 {
     /** @var ?Closure(ExceptionMappingCompilerNode):ExceptionMappingCompiler */
     private ?Closure $decorationCall = null;
 
     public function __construct(
-        private readonly ExceptionMappingCompilerTransformer $transformer,
+        private readonly ExceptionMappingCompilerDerivator $transformer,
     ) {
     }
 

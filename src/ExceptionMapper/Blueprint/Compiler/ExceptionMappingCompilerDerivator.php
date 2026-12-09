@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
 use Closure;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
@@ -13,17 +14,25 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcher
 use ReflectionAttribute;
 use ReflectionClass;
 use ReflectionProperty;
+use Reflector;
 use Throwable;
 
 /**
- * Wraps every compiler of a graph that {@see ExceptionMappingCompiler::transformedWith()} rebuilds.
+ * Wraps every compiler of a graph that {@see ExceptionMappingCompiler::derivativeOf()} rebuilds.
  *
  * @internal
  *
  * @template TCompiler of ExceptionMappingCompiler
  */
-interface ExceptionMappingCompilerTransformer
+interface ExceptionMappingCompilerDerivator
 {
+    /**
+     * @param TCompiler $compiler
+     *
+     * @return TCompiler
+     */
+    public function derive(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler;
+
     /**
      * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>> $objectCompiler
      *

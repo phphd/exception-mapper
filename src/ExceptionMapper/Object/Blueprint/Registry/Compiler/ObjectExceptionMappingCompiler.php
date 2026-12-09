@@ -8,7 +8,7 @@ use Generator;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerTransformer;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDerivator;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -36,11 +36,11 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function transformedWith(ExceptionMappingCompilerTransformer $visitor): ExceptionMappingCompiler
+    public function derivativeOf(ExceptionMappingCompilerDerivator $derivator): ExceptionMappingCompiler
     {
-        return $visitor->visitObject(ExceptionMappingCompilerNode::core(new self(
-            $visitor->visitProperty(ExceptionMappingCompilerNode::reference($this->propertyCompiler)),
-            $visitor->visitCascadeProperty(ExceptionMappingCompilerNode::reference($this->cascadePropertyCompiler)),
+        return $derivator->visitObject(ExceptionMappingCompilerNode::core(new self(
+            $derivator->visitProperty(ExceptionMappingCompilerNode::reference($this->propertyCompiler)),
+            $derivator->visitCascadeProperty(ExceptionMappingCompilerNode::reference($this->cascadePropertyCompiler)),
         )));
     }
 

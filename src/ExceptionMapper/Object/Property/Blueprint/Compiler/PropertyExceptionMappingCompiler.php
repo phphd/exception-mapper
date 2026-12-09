@@ -7,7 +7,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler;
 use Generator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerTransformer;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDerivator;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
@@ -32,10 +32,10 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function transformedWith(ExceptionMappingCompilerTransformer $visitor): ExceptionMappingCompiler
+    public function derivativeOf(ExceptionMappingCompilerDerivator $derivator): ExceptionMappingCompiler
     {
-        return $visitor->visitProperty(ExceptionMappingCompilerNode::core(new self(
-            $visitor->visitCatch(ExceptionMappingCompilerNode::reference($this->catchCompiler)),
+        return $derivator->visitProperty(ExceptionMappingCompilerNode::core(new self(
+            $derivator->visitCatch(ExceptionMappingCompilerNode::reference($this->catchCompiler)),
         )));
     }
 
