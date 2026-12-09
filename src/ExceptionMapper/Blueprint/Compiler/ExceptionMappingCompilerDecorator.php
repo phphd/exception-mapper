@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Node\ExceptionMappingCompilerNode;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
 

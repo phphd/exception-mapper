@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
+namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Node;
 
 use Closure;
 use LogicException;
-use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager\ObjectEagerExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 
 /**
  * A compiler that {@see ExceptionMappingCompilerDerivator} visits,
@@ -18,13 +19,13 @@ use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager\ObjectEagerEx
  */
 final class ExceptionMappingCompilerNode
 {
-    /** @var TCompiler */
+    /** @var ExceptionMappingCompiler */
     private readonly ExceptionMappingCompiler $compiler;
 
     private function __construct(
-        /** @var ?TCompiler */
+        /** @var ?ExceptionMappingCompiler */
         private readonly ?ExceptionMappingCompiler $outerCompiler,
-        /** @var ?TCompiler */
+        /** @var ?ExceptionMappingCompiler */
         private readonly ?ExceptionMappingCompiler $innerCompiler,
     ) {
         $this->compiler = $outerCompiler ?? $innerCompiler ?? throw new LogicException('Compiler must be provided.');
@@ -33,8 +34,8 @@ final class ExceptionMappingCompilerNode
     /**
      * @template TDecoratorCompiler of ExceptionMappingCompiler
      *
-     * @param TDecoratorCompiler $decorator
-     * @param TDecoratorCompiler $innerCompiler
+     * @param ExceptionMappingCompiler $decorator
+     * @param ExceptionMappingCompiler $innerCompiler
      *
      * @return self<TDecoratorCompiler>
      */
@@ -46,7 +47,7 @@ final class ExceptionMappingCompilerNode
     /**
      * @template TCoreCompiler of ExceptionMappingCompiler
      *
-     * @param TCoreCompiler $compiler
+     * @param ExceptionMappingCompiler $compiler
      *
      * @return self<TCoreCompiler>
      */
@@ -58,7 +59,7 @@ final class ExceptionMappingCompilerNode
     /**
      * @template TReferenceCompiler of ExceptionMappingCompiler
      *
-     * @param TReferenceCompiler $compiler
+     * @param ExceptionMappingCompiler $compiler
      *
      * @return self<TReferenceCompiler>
      */
@@ -67,7 +68,7 @@ final class ExceptionMappingCompilerNode
         return new self($compiler, null);
     }
 
-    /** @return TCompiler */
+    /** @return ExceptionMappingCompiler */
     public function getCompiler(): ExceptionMappingCompiler
     {
         return $this->compiler;
@@ -78,7 +79,7 @@ final class ExceptionMappingCompilerNode
      * @param Closure(self): TCompiler $decoratorVisitor
      * @param Closure(self): TCompiler $coreVisitor
      *
-     * @return TCompiler
+     * @return ExceptionMappingCompiler
      */
     public function accept(Closure $referenceVisitor, Closure $decoratorVisitor, Closure $coreVisitor): ExceptionMappingCompiler
     {

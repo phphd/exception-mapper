@@ -4,19 +4,14 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager;
 
-use Closure;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDerivator;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager\PropertyEagerExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Node\ExceptionMappingCompilerNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\CatchExceptionMappingCompiler;
 use ReflectionAttribute;
-use Reflector;
 use Throwable;
 use Webmozart\Assert\Assert;
 
@@ -45,11 +40,11 @@ final class CatchEagerExceptionMappingCompilerDerivator implements ExceptionMapp
 
     public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
     {
-        return match (true) {
-            $catchCompiler->isReference() => $catchCompiler->getCompiler()->derivativeOf($this),
-            $catchCompiler->isDecorator() => $catchCompiler->getCompiler(),
-            $catchCompiler->isCore() => new CatchEagerExceptionMappingCompiler($catchCompiler->getCompiler()),
-        };
+        return $catchCompiler->accept(
+            fn (ExceptionMappingCompilerNode $reference): ExceptionMappingCompiler => $reference->getCompiler()->derivativeOf($this),
+            static fn (ExceptionMappingCompilerNode $decorator): ExceptionMappingCompiler => $decorator->getCompiler(),
+            static fn (ExceptionMappingCompilerNode $core): ExceptionMappingCompiler => new CatchEagerExceptionMappingCompiler($core->getCompiler()),
+        );
 //        if (!$catchCompiler->isCore()) {
 //            return $catchCompiler->getCompiler();
 //        }

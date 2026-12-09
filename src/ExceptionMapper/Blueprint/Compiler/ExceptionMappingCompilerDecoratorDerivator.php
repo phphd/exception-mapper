@@ -6,6 +6,8 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
 use Closure;
 use LogicException;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Node\ExceptionMappingCompilerNode;
 use Webmozart\Assert\Assert;
 
 final class ExceptionMappingCompilerDecoratorDerivator implements ExceptionMappingCompilerDerivator

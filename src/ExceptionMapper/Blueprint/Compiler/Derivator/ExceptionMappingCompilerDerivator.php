@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
+namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator;
 
-use Closure;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Node\ExceptionMappingCompilerNode;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
@@ -14,7 +14,6 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcher
 use ReflectionAttribute;
 use ReflectionClass;
 use ReflectionProperty;
-use Reflector;
 use Throwable;
 
 /**
@@ -27,9 +26,9 @@ use Throwable;
 interface ExceptionMappingCompilerDerivator
 {
     /**
-     * @param TCompiler $compiler
+     * @param ExceptionMappingCompiler $compiler
      *
-     * @return TCompiler
+     * @return ExceptionMappingCompiler
      */
     public function derive(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler;
 

@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager;
 
-use Closure;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDerivator;
-use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager\ObjectEagerExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Node\ExceptionMappingCompilerNode;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
@@ -54,11 +52,11 @@ final class PropertyEagerExceptionMappingCompilerDerivator implements ExceptionM
 
     public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler
     {
-        return match (true) {
-            $propertyCompiler->isReference() => $propertyCompiler->getCompiler()->derivativeOf($this),
-            $propertyCompiler->isDecorator() => $propertyCompiler->getCompiler(),
-            $propertyCompiler->isCore() => new PropertyEagerExceptionMappingCompiler($propertyCompiler->getCompiler()),
-        };
+        return $propertyCompiler->accept(
+            $propertyCompiler->getCompiler()->derivativeOf(...),
+            $propertyCompiler->getCompiler(...),
+            static fn (): ExceptionMappingCompiler => new PropertyEagerExceptionMappingCompiler($propertyCompiler->getCompiler()),
+        );
     }
 
     public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
