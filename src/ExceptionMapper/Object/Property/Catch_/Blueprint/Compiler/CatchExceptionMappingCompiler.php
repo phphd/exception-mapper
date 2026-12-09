@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler;
 
 use LogicException;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDeriver;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerPivotNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
@@ -28,6 +27,8 @@ use Reflector;
 use Throwable;
 use Webmozart\Assert\Assert;
 
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\target;
+
 /**
  * @internal
  *
@@ -48,7 +49,7 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
 
     public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
-        return $deriver->visitCatch(new ExceptionMappingCompilerPivotNode($this));
+        return $deriver->visitCatch(target($this));
     }
 
     /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */

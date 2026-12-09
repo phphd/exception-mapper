@@ -2,14 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node;
+namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDeriver;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\Visitor\ExceptionMappingCompilerNodeVisitor;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\Visitor\ExceptionMappingCompilerNodeVisitor;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 
 /**
- * Compiler of another hierarchy that pivot refers to.
+ * Compiler of another hierarchy that target refers to.
  *
  * @internal
  *

@@ -6,9 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler;
 
 use Generator;
 use LogicException;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDeriver;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerPivotNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerReferenceNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException;
@@ -21,6 +19,9 @@ use ReflectionClass;
 use ReflectionProperty;
 use Reflector;
 use Throwable;
+
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\reference;
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\target;
 
 /**
  * @internal
@@ -39,9 +40,9 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
 
     public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
-        return $deriver->visitObject(new ExceptionMappingCompilerPivotNode(new self(
-            $deriver->visitProperty(new ExceptionMappingCompilerReferenceNode($this->propertyCompiler)),
-            $deriver->visitCascadeProperty(new ExceptionMappingCompilerReferenceNode($this->cascadePropertyCompiler)),
+        return $deriver->visitObject(target(new self(
+            $deriver->visitProperty(reference($this->propertyCompiler)),
+            $deriver->visitCascadeProperty(reference($this->cascadePropertyCompiler)),
         )));
     }
 

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDeriver;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerDecoratorNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
 
 use function get_object_vars;
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\decorator;
 
 /**
  * @internal
@@ -38,7 +38,7 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
             $deriver = new ExceptionMappingCompilerDecoratorDeriver($deriver);
         }
 
-        return $deriver->visitDecorator(new ExceptionMappingCompilerDecoratorNode($this->cloneWith([
+        return $deriver->visitDecorator(decorator($this->cloneWith([
             'compiler' => $innerCompiler = $this->compiler->deriveWith($deriver),
         ]), $innerCompiler));
     }

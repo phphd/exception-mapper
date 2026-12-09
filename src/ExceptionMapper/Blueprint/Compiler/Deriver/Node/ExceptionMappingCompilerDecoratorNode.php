@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node;
+namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\Visitor\ExceptionMappingCompilerNodeVisitor;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\Visitor\ExceptionMappingCompilerNodeVisitor;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 
 /**
@@ -18,7 +18,7 @@ final class ExceptionMappingCompilerDecoratorNode implements ExceptionMappingCom
 {
     public function __construct(
         /** @var TCompiler */
-        public readonly ExceptionMappingCompiler $compilerDecorator,
+        public readonly ExceptionMappingCompiler $decorator,
         /** @var TCompiler */
         public readonly ExceptionMappingCompiler $innerCompiler,
     ) {

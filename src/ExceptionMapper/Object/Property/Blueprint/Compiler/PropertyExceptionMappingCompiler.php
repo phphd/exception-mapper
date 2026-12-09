@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler;
 
 use Generator;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDeriver;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerPivotNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerReferenceNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -19,6 +17,9 @@ use ReflectionAttribute;
 use ReflectionProperty;
 use Reflector;
 use Throwable;
+
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\reference;
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\target;
 
 /**
  * @internal
@@ -35,8 +36,8 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
 
     public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
-        return $deriver->visitProperty(new ExceptionMappingCompilerPivotNode(new self(
-            $deriver->visitCatch(new ExceptionMappingCompilerReferenceNode($this->catchCompiler)),
+        return $deriver->visitProperty(target(new self(
+            $deriver->visitCatch(reference($this->catchCompiler)),
         )));
     }
 

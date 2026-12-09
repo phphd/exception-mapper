@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDeriver;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerPivotNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
@@ -17,6 +16,8 @@ use PhPhD\ExceptionMapper\Object\Property\Type\PropertyType;
 use ReflectionProperty;
 use Reflector;
 use Throwable;
+
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\target;
 
 /**
  * @internal
@@ -34,7 +35,7 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
 
     public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
-        return $deriver->visitCascadeProperty(new ExceptionMappingCompilerPivotNode($this));
+        return $deriver->visitCascadeProperty(target($this));
     }
 
     /** @param ReflectionProperty $reflector */

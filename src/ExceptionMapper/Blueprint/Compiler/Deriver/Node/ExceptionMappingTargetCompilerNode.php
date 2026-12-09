@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node;
+namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\Visitor\ExceptionMappingCompilerNodeVisitor;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\Visitor\ExceptionMappingCompilerNodeVisitor;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 
 /**
@@ -14,7 +14,7 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
  *
  * @implements ExceptionMappingCompilerNode<TCompiler>
  */
-final class ExceptionMappingCompilerPivotNode implements ExceptionMappingCompilerNode
+final class ExceptionMappingTargetCompilerNode implements ExceptionMappingCompilerNode
 {
     public function __construct(
         /** @var TCompiler */
@@ -24,6 +24,6 @@ final class ExceptionMappingCompilerPivotNode implements ExceptionMappingCompile
 
     public function accept(ExceptionMappingCompilerNodeVisitor $visitor): ExceptionMappingCompiler
     {
-        return $visitor->visitPivot($this);
+        return $visitor->visitTarget($this);
     }
 }

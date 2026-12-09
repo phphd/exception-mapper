@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDeriver;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerDecoratorNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerPivotNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerReferenceNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\Visitor\ExceptionMappingCompilerNodeVisitor;
+use BadMethodCallException;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerDecoratorNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerReferenceNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingTargetCompilerNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\Visitor\ExceptionMappingCompilerNodeVisitor;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
@@ -19,13 +20,15 @@ use ReflectionClass;
 use ReflectionProperty;
 use Webmozart\Assert\Assert;
 
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\reference;
+
 /**
  * @internal
  *
  * @implements ExceptionMappingCompilerDeriver<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>>
  * @implements ExceptionMappingCompilerNodeVisitor<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>,ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>>
  */
-final class ObjectEagerExceptionMappingCompilerDecoratorDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerNodeVisitor
+final class ObjectEagerExceptionMappingCompilerDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerNodeVisitor
 {
     /** @api */
     public function __construct(
@@ -49,9 +52,9 @@ final class ObjectEagerExceptionMappingCompilerDecoratorDeriver implements Excep
         ));
     }
 
-    public function deriveFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
+    public function deriveCompilerFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
-        return $this->visitObject(new ExceptionMappingCompilerReferenceNode($compiler));
+        return $this->visitReference(reference($compiler));
     }
 
     public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler
@@ -75,7 +78,7 @@ final class ObjectEagerExceptionMappingCompilerDecoratorDeriver implements Excep
 
     public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
     {
-        throw new \BadMethodCallException('Not implemented visitCatch() method');
+        throw new BadMethodCallException('Not implemented visitCatch() method');
     }
 
     public function visitReference(ExceptionMappingCompilerReferenceNode $compilerReference): ExceptionMappingCompiler
@@ -85,11 +88,11 @@ final class ObjectEagerExceptionMappingCompilerDecoratorDeriver implements Excep
 
     public function visitDecorator(ExceptionMappingCompilerDecoratorNode $compilerDecorator): ExceptionMappingCompiler
     {
-        return $compilerDecorator->compilerDecorator;
+        return $compilerDecorator->decorator;
     }
 
-    public function visitPivot(ExceptionMappingCompilerPivotNode $pivotCompiler): ExceptionMappingCompiler
+    public function visitTarget(ExceptionMappingTargetCompilerNode $targetCompiler): ExceptionMappingCompiler
     {
-        return new ObjectEagerExceptionMappingCompiler($pivotCompiler->compiler);
+        return new ObjectEagerExceptionMappingCompiler($targetCompiler->compiler);
     }
 }

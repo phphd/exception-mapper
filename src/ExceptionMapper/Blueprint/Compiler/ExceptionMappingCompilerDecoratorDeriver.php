@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
+use BadMethodCallException;
 use Closure;
 use LogicException;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDeriver;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerDecoratorNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerDecoratorNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerNode;
 
+/** @internal */
 final class ExceptionMappingCompilerDecoratorDeriver implements ExceptionMappingCompilerDeriver
 {
     /** @var ?Closure(ExceptionMappingCompilerNode):ExceptionMappingCompiler */
-    private ?Closure $decorationCall = null;
+    private ?Closure $decoratedCall = null;
 
     public function __construct(
         private readonly ExceptionMappingCompilerDeriver $transformer,
@@ -22,38 +24,35 @@ final class ExceptionMappingCompilerDecoratorDeriver implements ExceptionMapping
 
     public function visitDecorator(ExceptionMappingCompilerDecoratorNode $decoratorNode): ExceptionMappingCompiler
     {
-        if (null === $this->decorationCall) {
+        if (null === $this->decoratedCall) {
             throw new LogicException('No visit*() method was called before dispatchDecorated().');
         }
 
-//        return ($this->decorationCall)($decoratorNode); // fixme: prepare it for async usage
+//        return ($this->decoratedCall)($decoratorNode); // fixme: prepare it for async usage
+    }
+
+    public function deriveCompilerFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
+    {
+        throw new BadMethodCallException(sprintf('%s() must not be called on the %s class.', __FUNCTION__, __CLASS__));
     }
 
     public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler
     {
-        $this->decorationCall = $this->transformer->visitObject(...);
-
-        return $this->transformer->visitObject($objectCompiler);
+        return ($this->decoratedCall = $this->transformer->visitObject(...))($objectCompiler);
     }
 
     public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler
     {
-        $this->decorationCall = $this->transformer->visitProperty(...);
-
-        return $this->transformer->visitProperty($propertyCompiler);
+        return ($this->decoratedCall = $this->transformer->visitProperty(...))($propertyCompiler);
     }
 
     public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyCompiler): ExceptionMappingCompiler
     {
-        $this->decorationCall = $this->transformer->visitCascadeProperty(...);
-
-        return $this->transformer->visitCascadeProperty($cascadePropertyCompiler);
+        return ($this->decoratedCall = $this->transformer->visitCascadeProperty(...))($cascadePropertyCompiler);
     }
 
     public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
     {
-        $this->decorationCall = $this->transformer->visitCatch(...);
-
-        return $this->transformer->visitCatch($catchCompiler);
+        return ($this->decoratedCall = $this->transformer->visitCatch(...))($catchCompiler);
     }
 }
