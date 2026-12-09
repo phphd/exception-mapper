@@ -6,17 +6,17 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
 use Closure;
 use LogicException;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerDecoratorNode;
 
-final class ExceptionMappingCompilerDecoratorDerivator implements ExceptionMappingCompilerDerivator
+final class ExceptionMappingCompilerDecoratorDeriver implements ExceptionMappingCompilerDeriver
 {
     /** @var ?Closure(ExceptionMappingCompilerNode):ExceptionMappingCompiler */
     private ?Closure $decorationCall = null;
 
     public function __construct(
-        private readonly ExceptionMappingCompilerDerivator $transformer,
+        private readonly ExceptionMappingCompilerDeriver $transformer,
     ) {
     }
 

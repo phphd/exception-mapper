@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerDecoratorNode;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
@@ -26,7 +26,7 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
     /** @var TCompiler */
     public readonly ExceptionMappingCompiler $compiler;
 
-    final public function derivativeOf(ExceptionMappingCompilerDerivator $derivator): static
+    final public function deriveWith(ExceptionMappingCompilerDeriver $deriver): static
     {
         // [
         //    FaultTolerance *
@@ -34,12 +34,12 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
         //    Object: visitObject($this)
         // ]
 
-        if (!$derivator instanceof ExceptionMappingCompilerDecoratorDerivator) {
-            $derivator = new ExceptionMappingCompilerDecoratorDerivator($derivator);
+        if (!$deriver instanceof ExceptionMappingCompilerDecoratorDeriver) {
+            $deriver = new ExceptionMappingCompilerDecoratorDeriver($deriver);
         }
 
-        return $derivator->visitDecorator(new ExceptionMappingCompilerDecoratorNode($this->cloneWith([
-            'compiler' => $innerCompiler = $this->compiler->derivativeOf($derivator),
+        return $deriver->visitDecorator(new ExceptionMappingCompilerDecoratorNode($this->cloneWith([
+            'compiler' => $innerCompiler = $this->compiler->deriveWith($deriver),
         ]), $innerCompiler));
     }
 

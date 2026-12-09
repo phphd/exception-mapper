@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
@@ -24,13 +24,13 @@ use Throwable;
 interface ExceptionMappingCompiler
 {
     /**
-     * @internal
-     *
-     * @param ExceptionMappingCompilerDerivator<contravariant ExceptionMappingCompiler<TReflector,TPrint>> $derivator
+     * @param ExceptionMappingCompilerDeriver<contravariant ExceptionMappingCompiler<TReflector,TPrint>> $deriver
      *
      * @return self<TReflector,TPrint>
+     *
+     * @internal
      */
-    public function derivativeOf(ExceptionMappingCompilerDerivator $derivator): self;
+    public function deriveWith(ExceptionMappingCompilerDeriver $deriver): self;
 
     /**
      * @param TReflector $reflector

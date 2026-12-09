@@ -8,8 +8,6 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\Visitor\ExceptionMap
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 
 /**
- * A derived decorator, together with the derived compiler it decorates.
- *
  * @internal
  *
  * @template-covariant TCompiler of ExceptionMappingCompiler
@@ -20,13 +18,12 @@ final class ExceptionMappingCompilerDecoratorNode implements ExceptionMappingCom
 {
     public function __construct(
         /** @var TCompiler */
-        public readonly ExceptionMappingCompiler $compiler,
+        public readonly ExceptionMappingCompiler $compilerDecorator,
         /** @var TCompiler */
         public readonly ExceptionMappingCompiler $innerCompiler,
     ) {
     }
 
-    /** @inheritDoc */
     public function accept(ExceptionMappingCompilerNodeVisitor $visitor): ExceptionMappingCompiler
     {
         return $visitor->visitDecorator($this);

@@ -8,8 +8,6 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\Visitor\ExceptionMap
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 
 /**
- * The underlying compiler
- *
  * @internal
  *
  * @template-covariant TCompiler of ExceptionMappingCompiler
@@ -24,7 +22,6 @@ final class ExceptionMappingCompilerPivotNode implements ExceptionMappingCompile
     ) {
     }
 
-    /** @inheritDoc */
     public function accept(ExceptionMappingCompilerNodeVisitor $visitor): ExceptionMappingCompiler
     {
         return $visitor->visitPivot($this);

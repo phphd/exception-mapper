@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDeriver;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerDecoratorNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerPivotNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerReferenceNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\Visitor\ExceptionMappingCompilerNodeVisitor;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
@@ -19,9 +22,10 @@ use Webmozart\Assert\Assert;
 /**
  * @internal
  *
- * @implements ExceptionMappingCompilerDerivator<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>>
+ * @implements ExceptionMappingCompilerDeriver<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>>
+ * @implements ExceptionMappingCompilerNodeVisitor<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>,ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>>
  */
-final class ObjectEagerExceptionMappingCompilerDecoratorDerivator implements ExceptionMappingCompilerDerivator
+final class ObjectEagerExceptionMappingCompilerDecoratorDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerNodeVisitor
 {
     /** @api */
     public function __construct(
@@ -34,7 +38,7 @@ final class ObjectEagerExceptionMappingCompilerDecoratorDerivator implements Exc
     public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         if ($compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->derivativeOf($this);
+            return $compiler->deriveWith($this);
         }
 
         Assert::isInstanceOf($compiler, ObjectExceptionMappingCompiler::class);
@@ -52,7 +56,7 @@ final class ObjectEagerExceptionMappingCompilerDecoratorDerivator implements Exc
 
     public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler
     {
-        return $objectCompiler->accept(new ObjectEagerExceptionMappingCompilerNodeVisitor($this));
+        return $objectCompiler->accept($this);
     }
 
     public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler
@@ -66,11 +70,26 @@ final class ObjectEagerExceptionMappingCompilerDecoratorDerivator implements Exc
     {
         Assert::isInstanceOf($cascadePropertyCompiler, ExceptionMappingCompilerReferenceNode::class);
 
-        return $cascadePropertyCompiler->compiler;
+        return $cascadePropertyCompiler->referencedCompiler;
     }
 
     public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
     {
         throw new \BadMethodCallException('Not implemented visitCatch() method');
+    }
+
+    public function visitReference(ExceptionMappingCompilerReferenceNode $compilerReference): ExceptionMappingCompiler
+    {
+        return $compilerReference->referencedCompiler->deriveWith($this);
+    }
+
+    public function visitDecorator(ExceptionMappingCompilerDecoratorNode $compilerDecorator): ExceptionMappingCompiler
+    {
+        return $compilerDecorator->compilerDecorator;
+    }
+
+    public function visitPivot(ExceptionMappingCompilerPivotNode $pivotCompiler): ExceptionMappingCompiler
+    {
+        return new ObjectEagerExceptionMappingCompiler($pivotCompiler->compiler);
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Linter\Class\DefectCollector;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerDecoratorNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerPivotNode;
@@ -14,18 +14,19 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use Psr\Log\LoggerInterface;
+use ReflectionClass;
 use Reflector;
 use Webmozart\Assert\Assert;
 
 /**
  * @internal
  *
- * @template TCompiler of ExceptionMappingCompiler
- *
- * @implements ExceptionMappingCompilerDerivator<TCompiler>
+ * @implements ExceptionMappingCompilerDeriver<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>>
+ * @implements ExceptionMappingCompilerNodeVisitor<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>,ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>>
  */
-final class CompilationDefectCollectingDecoratorDerivator implements ExceptionMappingCompilerDerivator, ExceptionMappingCompilerNodeVisitor
+final class CompilationDefectCollectingDecoratorDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerNodeVisitor
 {
     /** @api */
     public function __construct(
@@ -50,14 +51,14 @@ final class CompilationDefectCollectingDecoratorDerivator implements ExceptionMa
     public function __invoke(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         if ($this->isRootCall) {
-            return $this->faultTolerant($compiler->derivativeOf($this->intermediaryMiddleware()));
+            return $this->faultTolerant($compiler->deriveWith($this->intermediaryMiddleware()));
         }
 
         if ($compiler instanceof ExceptionMappingCompilerDecorator) {
-            return $compiler->derivativeOf($this);
+            return $compiler->deriveWith($this);
         }
 
-        return $compiler->derivativeOf($this->rootMiddleware());
+        return $compiler->deriveWith($this->rootMiddleware());
     }
 
     public function deriveFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
@@ -79,33 +80,33 @@ final class CompilationDefectCollectingDecoratorDerivator implements ExceptionMa
     {
         Assert::isInstanceOf($cascadePropertyCompiler, ExceptionMappingCompilerReferenceNode::class);
 
-        return $this->faultTolerant($cascadePropertyCompiler->compiler); // not deriving the referenced compiler
+        return $this->faultTolerant($cascadePropertyCompiler->referencedCompiler); // not deriving the referenced compiler
     }
 
     public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
     {
         Assert::isInstanceOf($catchCompiler, ExceptionMappingCompilerReferenceNode::class);
 
-        return $this->faultTolerant($catchCompiler->compiler); // not deriving the referenced compiler
+        return $this->faultTolerant($catchCompiler->referencedCompiler); // not deriving the referenced compiler
     }
 
-    public function visitReference(ExceptionMappingCompilerReferenceNode $compilerReferenceNode): ExceptionMappingCompiler
+    public function visitReference(ExceptionMappingCompilerReferenceNode $compilerReference): ExceptionMappingCompiler
     {
         // Deriving the referenced compiler:
         // Adding fault-tolerance to the inner (property and catch) compilers.
-        $derivedNode = $compilerReferenceNode->derivativeOf($this);
+        $derivedNode = $compilerReference->referencedCompiler->deriveWith($this);
 
         return $this->faultTolerant($derivedNode);
     }
 
-    public function visitDecorator(ExceptionMappingCompilerDecoratorNode $compilerDecoratorNode): ExceptionMappingCompiler
+    public function visitDecorator(ExceptionMappingCompilerDecoratorNode $compilerDecorator): ExceptionMappingCompiler
     {
-        return $compilerDecoratorNode->compiler;
+        return $compilerDecorator->compilerDecorator;
     }
 
-    public function visitPivot(ExceptionMappingCompilerPivotNode $pivotCompilerNode): ExceptionMappingCompiler
+    public function visitPivot(ExceptionMappingCompilerPivotNode $pivotCompiler): ExceptionMappingCompiler
     {
-        return $pivotCompilerNode->compiler;
+        return $pivotCompiler->compiler;
     }
 
     /**

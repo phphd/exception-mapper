@@ -6,7 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler;
 
 use Generator;
 use LogicException;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerPivotNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerReferenceNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
@@ -37,11 +37,11 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function derivativeOf(ExceptionMappingCompilerDerivator $derivator): ExceptionMappingCompiler
+    public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
-        return $derivator->visitObject(new ExceptionMappingCompilerPivotNode(new self(
-            $derivator->visitProperty(new ExceptionMappingCompilerReferenceNode($this->propertyCompiler)),
-            $derivator->visitCascadeProperty(new ExceptionMappingCompilerReferenceNode($this->cascadePropertyCompiler)),
+        return $deriver->visitObject(new ExceptionMappingCompilerPivotNode(new self(
+            $deriver->visitProperty(new ExceptionMappingCompilerReferenceNode($this->propertyCompiler)),
+            $deriver->visitCascadeProperty(new ExceptionMappingCompilerReferenceNode($this->cascadePropertyCompiler)),
         )));
     }
 

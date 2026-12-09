@@ -13,28 +13,28 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
  * @internal
  *
  * @template-contravariant TCompiler of ExceptionMappingCompiler
- * @template-covariant TResult of ExceptionMappingCompiler
+ * @template-covariant TResultCompiler of ExceptionMappingCompiler
  */
 interface ExceptionMappingCompilerNodeVisitor
 {
     /**
-     * @param ExceptionMappingCompilerReferenceNode<TCompiler> $compilerReferenceNode
+     * @param ExceptionMappingCompilerReferenceNode<TCompiler> $compilerReference
      *
-     * @return TResult
+     * @return TResultCompiler
      */
-    public function visitReference(ExceptionMappingCompilerReferenceNode $compilerReferenceNode): ExceptionMappingCompiler;
+    public function visitReference(ExceptionMappingCompilerReferenceNode $compilerReference): ExceptionMappingCompiler;
 
     /**
-     * @param ExceptionMappingCompilerDecoratorNode<TCompiler> $compilerDecoratorNode
+     * @param ExceptionMappingCompilerDecoratorNode<TCompiler> $compilerDecorator
      *
-     * @return TResult
+     * @return TResultCompiler
      */
-    public function visitDecorator(ExceptionMappingCompilerDecoratorNode $compilerDecoratorNode): ExceptionMappingCompiler;
+    public function visitDecorator(ExceptionMappingCompilerDecoratorNode $compilerDecorator): ExceptionMappingCompiler;
 
     /**
-     * @param ExceptionMappingCompilerPivotNode<TCompiler> $pivotCompilerNode
+     * @param ExceptionMappingCompilerPivotNode<TCompiler> $pivotCompiler
      *
-     * @return TResult
+     * @return TResultCompiler
      */
-    public function visitPivot(ExceptionMappingCompilerPivotNode $pivotCompilerNode): ExceptionMappingCompiler;
+    public function visitPivot(ExceptionMappingCompilerPivotNode $pivotCompiler): ExceptionMappingCompiler;
 }

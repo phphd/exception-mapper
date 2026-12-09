@@ -17,18 +17,18 @@ use ReflectionProperty;
 use Throwable;
 
 /**
- * Wraps every compiler of a graph that {@see ExceptionMappingCompiler::derivativeOf()} rebuilds.
+ * Wraps every compiler of a graph that {@see ExceptionMappingCompiler::deriveWith()} rebuilds.
  *
  * @internal
  *
  * @template TCompiler of ExceptionMappingCompiler
  */
-interface ExceptionMappingCompilerDerivator
+interface ExceptionMappingCompilerDeriver
 {
     /**
-     * @param ExceptionMappingCompiler $compiler
+     * @param TCompiler $compiler
      *
-     * @return ExceptionMappingCompiler
+     * @return TCompiler
      */
     public function deriveFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler;
 
