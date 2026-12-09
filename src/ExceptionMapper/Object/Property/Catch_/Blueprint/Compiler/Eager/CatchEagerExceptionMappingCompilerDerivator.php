@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Node\ExceptionMappingCompilerNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\CatchExceptionMappingCompiler;
@@ -41,9 +41,9 @@ final class CatchEagerExceptionMappingCompilerDerivator implements ExceptionMapp
     public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
     {
         return $catchCompiler->accept(
-            fn (ExceptionMappingCompilerNode $reference): ExceptionMappingCompiler => $reference->getCompiler()->derivativeOf($this),
-            static fn (ExceptionMappingCompilerNode $decorator): ExceptionMappingCompiler => $decorator->getCompiler(),
-            static fn (ExceptionMappingCompilerNode $core): ExceptionMappingCompiler => new CatchEagerExceptionMappingCompiler($core->getCompiler()),
+            referenceVisitor: fn (): ExceptionMappingCompiler => $catchCompiler->cascade($this),
+            decoratorVisitor: $catchCompiler->getCompiler(...),
+            coreVisitor: static fn (): ExceptionMappingCompiler => new CatchEagerExceptionMappingCompiler($catchCompiler->getCompiler()),
         );
 //        if (!$catchCompiler->isCore()) {
 //            return $catchCompiler->getCompiler();

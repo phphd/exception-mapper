@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Node\ExceptionMappingCompilerNode;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -51,7 +51,7 @@ final class ObjectEagerExceptionMappingCompilerDecoratorDerivator implements Exc
     public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler
     {
         return $objectCompiler->accept(
-            referenceVisitor: $objectCompiler->getCompiler()->derivativeOf(...),
+            referenceVisitor: fn (): ExceptionMappingCompiler => $objectCompiler->cascade($this),
             decoratorVisitor: $objectCompiler->getCompiler(...),
             coreVisitor: static fn (): ExceptionMappingCompiler => new ObjectEagerExceptionMappingCompiler($objectCompiler->getCompiler()),
         );

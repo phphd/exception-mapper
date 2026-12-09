@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Linter\Class\DefectCollector;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node\ExceptionMappingCompilerNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Node\ExceptionMappingCompilerNode;
 use Psr\Log\LoggerInterface;
 use Webmozart\Assert\Assert;
 
@@ -64,7 +64,7 @@ final class CompilationDefectCollectingDecoratorDerivator implements ExceptionMa
 
         return new FaultTolerantExceptionMappingCompiler(
             // Deriving down: wrapping property compiler
-            $objectCompiler->getCompiler()->derivativeOf($this),
+            $objectCompiler->cascade($this),
             $this->errorReporter,
         );
     }
@@ -77,7 +77,7 @@ final class CompilationDefectCollectingDecoratorDerivator implements ExceptionMa
 
         return new FaultTolerantExceptionMappingCompiler(
             // Deriving down: wrapping catch compiler
-            $propertyCompiler->getCompiler()->derivativeOf($this),
+            $propertyCompiler->cascade($this),
             $this->errorReporter,
         );
     }

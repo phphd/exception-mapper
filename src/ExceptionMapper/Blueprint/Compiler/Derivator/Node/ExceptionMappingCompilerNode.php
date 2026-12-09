@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Node;
+namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\Node;
 
 use Closure;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Derivator\ExceptionMappingCompilerDerivator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use Webmozart\Assert\Assert;
 
 /**
  * A compiler that {@see ExceptionMappingCompilerDerivator} visits,
@@ -72,6 +73,18 @@ final class ExceptionMappingCompilerNode
     public function getCompiler(): ExceptionMappingCompiler
     {
         return $this->compiler;
+    }
+
+    /**
+     * Follows the reference down: derives the referenced compiler with the given derivator.
+     *
+     * @return ExceptionMappingCompiler
+     */
+    public function cascade(ExceptionMappingCompilerDerivator $derivator): ExceptionMappingCompiler
+    {
+        Assert::true($this->isReference());
+
+        return $this->compiler->derivativeOf($derivator);
     }
 
     /**
