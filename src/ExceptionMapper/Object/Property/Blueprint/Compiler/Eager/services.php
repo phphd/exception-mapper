@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager;
 
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerReferenceNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -21,16 +22,21 @@ return static function (ContainerConfigurator $configurator): void {
 
     $services
         ->set(
-            EagerExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>',
+            $compilerId = EagerExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>',
             ExceptionMappingCompiler::class,
         )->factory([
+            service(ExceptionMappingCompilerReferenceNode::class.'<'.ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'.'>'),
+            'deriveWith',
+        ])->args([
             inline_service(PropertyEagerExceptionMappingCompilerDeriver::class)
                 ->args([
                     service(EagerExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>'),
                 ]),
-            'deriveCompilerFrom',
-        ])->args([
-            service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),
         ])
+    ;
+
+    $services
+        ->set(ExceptionMappingCompilerReferenceNode::class.'<'.$compilerId.'>', ExceptionMappingCompilerReferenceNode::class)
+        ->args([service($compilerId)])
     ;
 };

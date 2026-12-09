@@ -22,12 +22,9 @@ use ReflectionProperty;
 use Throwable;
 use Webmozart\Assert\Assert;
 
-use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\reference;
-
 /**
  * @internal
  *
- * @implements ExceptionMappingCompilerDeriver<ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>>
  * @implements ExceptionMappingCompilerNodeDeriver<ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>,ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>>
  */
 final class PropertyEagerExceptionMappingCompilerDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerNodeDeriver
@@ -37,11 +34,6 @@ final class PropertyEagerExceptionMappingCompilerDeriver implements ExceptionMap
         /** @var ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>> */
         public readonly ExceptionMappingCompiler $catchEagerCompiler,
     ) {
-    }
-
-    public function deriveCompilerFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
-    {
-        return reference($compiler)->deriveWith($this);
     }
 
     public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler

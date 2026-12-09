@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
 
-use BadMethodCallException;
 use Closure;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
@@ -29,11 +28,6 @@ final class ExceptionMappingCompilerDecoratorDeriver implements ExceptionMapping
         }
 
 //        return ($this->decoratedCall)($decoratorNode); // fixme: prepare it for async usage
-    }
-
-    public function deriveCompilerFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
-    {
-        throw new BadMethodCallException(sprintf('%s() must not be called on the %s class.', __FUNCTION__, __CLASS__));
     }
 
     public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler

@@ -17,21 +17,13 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcher
 use ReflectionAttribute;
 use Throwable;
 
-use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\reference;
-
 /**
  * @internal
  *
- * @implements ExceptionMappingCompilerDeriver<ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>>
  * @implements ExceptionMappingCompilerNodeDeriver<ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>,ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>>
  */
 final class CatchEagerExceptionMappingCompilerDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerNodeDeriver
 {
-    public function deriveCompilerFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
-    {
-        return reference($compiler)->deriveWith($this);
-    }
-
     public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
     {
         return $catchCompiler->deriveWith($this);

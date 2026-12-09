@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager;
 
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerReferenceNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
@@ -22,10 +23,10 @@ return static function (ContainerConfigurator $configurator): void {
             EagerExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>',
             ExceptionMappingCompiler::class,
         )->factory([
-            inline_service(CatchEagerExceptionMappingCompilerDeriver::class),
-            'deriveCompilerFrom',
+            service(ExceptionMappingCompilerReferenceNode::class.'<'.ExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>'.'>'),
+            'deriveWith',
         ])->args([
-            service(ExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>'),
+            inline_service(CatchEagerExceptionMappingCompilerDeriver::class),
         ])
     ;
 };

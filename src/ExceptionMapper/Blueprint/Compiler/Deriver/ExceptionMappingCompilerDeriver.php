@@ -21,20 +21,9 @@ use function interface_exists;
 // load the factory functions
 interface_exists(ExceptionMappingCompilerNode::class);
 
-/**
- * @internal
- *
- * @template TDerivendCompiler of ExceptionMappingCompiler
- */
+/** @internal */
 interface ExceptionMappingCompilerDeriver
 {
-    /**
-     * @param TDerivendCompiler $compiler
-     *
-     * @return TDerivendCompiler
-     */
-    public function deriveCompilerFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler;
-
     /**
      * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>> $objectCompiler
      *

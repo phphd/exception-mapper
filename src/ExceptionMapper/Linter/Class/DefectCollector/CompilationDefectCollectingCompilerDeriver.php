@@ -21,12 +21,9 @@ use ReflectionProperty;
 use Reflector;
 use Webmozart\Assert\Assert;
 
-use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\reference;
-
 /**
  * @internal
  *
- * @implements ExceptionMappingCompilerDeriver<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>|ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>>
  * @implements ExceptionMappingCompilerNodeDeriver<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>|ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>,ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>|ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>>
  */
 final class CompilationDefectCollectingCompilerDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerNodeDeriver
@@ -35,11 +32,6 @@ final class CompilationDefectCollectingCompilerDeriver implements ExceptionMappi
     public function __construct(
         private readonly ?LoggerInterface $errorReporter,
     ) {
-    }
-
-    public function deriveCompilerFrom(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
-    {
-        return reference($compiler)->deriveWith($this);
     }
 
     public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler

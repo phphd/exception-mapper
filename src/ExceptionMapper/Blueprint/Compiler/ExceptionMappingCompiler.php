@@ -24,8 +24,6 @@ use Throwable;
 interface ExceptionMappingCompiler
 {
     /**
-     * @param ExceptionMappingCompilerDeriver<contravariant ExceptionMappingCompiler<TReflector,TPrint>> $deriver
-     *
      * @return self<TReflector,TPrint>
      *
      * @internal
