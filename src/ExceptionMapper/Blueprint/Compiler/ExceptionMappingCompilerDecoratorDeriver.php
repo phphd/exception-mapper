@@ -27,7 +27,7 @@ final class ExceptionMappingCompilerDecoratorDeriver implements ExceptionMapping
             throw new LogicException('No visit*() method was called before dispatchDecorated().');
         }
 
-//        return ($this->decoratedCall)($decoratorNode); // fixme: prepare it for async usage
+        //        return ($this->decoratedCall)($decoratorNode); // fixme: prepare it for async usage
     }
 
     public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler

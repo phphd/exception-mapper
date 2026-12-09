@@ -55,7 +55,6 @@ function decorator(ExceptionMappingCompiler $compilerDecorator, ExceptionMapping
  * @return ExceptionMappingTargetCompilerNode<TCompiler>
  *
  * @template TCompiler of ExceptionMappingCompiler
- *
  */
 function target(ExceptionMappingCompiler $compiler): ExceptionMappingTargetCompilerNode
 {

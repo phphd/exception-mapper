@@ -27,8 +27,16 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     $hintLazy = $container->get('phd_exception_mapper.hint_lazy_proxy');
 
     $services
+        ->set(
+            ExceptionMappingCompilerReferenceNode::class.'<'.ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'.'>',
+            ExceptionMappingCompilerReferenceNode::class,
+        )->args([service(ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>')])
+        ->share(false)
+    ;
+
+    $services
         ->stack(
-            $compilerId = ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>',
+            ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>',
             [
                 inline_service()
                     ->parent(ExceptionMappingCompilerDecorator::class.'<*>'),
@@ -43,7 +51,6 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
             ],
         )
     ;
-
     $propertyCompiler = $services
         ->set(ObjectExceptionMappingCompiler::class.'::$propertyCompiler', ExceptionMappingCompiler::class)
         ->lazy($hintLazy(ExceptionMappingCompiler::class))
@@ -55,9 +62,4 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ->lazy($hintLazy(ExceptionMappingCompiler::class))
     ;
     alias(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMatcherBlueprint::class.'>')($cascadePropertyCompiler);
-
-    $services
-        ->set(ExceptionMappingCompilerReferenceNode::class.'<'.$compilerId.'>', ExceptionMappingCompilerReferenceNode::class)
-        ->args([service($compilerId)])
-    ;
 };

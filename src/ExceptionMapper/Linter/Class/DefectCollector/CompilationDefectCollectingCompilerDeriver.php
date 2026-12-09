@@ -87,6 +87,12 @@ final class CompilationDefectCollectingCompilerDeriver implements ExceptionMappi
      */
     private function faultTolerant(ExceptionMappingCompiler $compiler): FaultTolerantExceptionMappingCompiler
     {
+        Assert::notInstanceOf(
+            $compiler,
+            FaultTolerantExceptionMappingCompiler::class,
+            'Linter\'s compiler is not expected to have fault-tolerance wrapper: debug mode never adds fault tolerance.',
+        );
+
         return new FaultTolerantExceptionMappingCompiler($compiler, $this->errorReporter);
     }
 }

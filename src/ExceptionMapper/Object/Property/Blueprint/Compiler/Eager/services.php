@@ -22,7 +22,15 @@ return static function (ContainerConfigurator $configurator): void {
 
     $services
         ->set(
-            $compilerId = EagerExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>',
+            ExceptionMappingCompilerReferenceNode::class.'<'.EagerExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'.'>',
+            ExceptionMappingCompilerReferenceNode::class,
+        )->args([service(EagerExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>')])
+        ->share(false)
+    ;
+
+    $services
+        ->set(
+            EagerExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>',
             ExceptionMappingCompiler::class,
         )->factory([
             service(ExceptionMappingCompilerReferenceNode::class.'<'.ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'.'>'),
@@ -33,10 +41,5 @@ return static function (ContainerConfigurator $configurator): void {
                     service(EagerExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>'),
                 ]),
         ])
-    ;
-
-    $services
-        ->set(ExceptionMappingCompilerReferenceNode::class.'<'.$compilerId.'>', ExceptionMappingCompilerReferenceNode::class)
-        ->args([service($compilerId)])
     ;
 };

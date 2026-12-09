@@ -20,6 +20,14 @@ return static function (ContainerConfigurator $configurator): void {
 
     $services
         ->set(
+            ExceptionMappingCompilerReferenceNode::class.'<'.EagerExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>'.'>',
+            ExceptionMappingCompilerReferenceNode::class,
+        )->args([service(EagerExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>')])
+        ->share(false)
+    ;
+
+    $services
+        ->set(
             EagerExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>',
             ExceptionMappingCompiler::class,
         )->factory([

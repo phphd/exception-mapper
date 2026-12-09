@@ -16,4 +16,8 @@ return ECSConfig::configure()
             __DIR__.'/**/*ServiceDefinition.php',
         ],
         Symplify\CodingStandard\Fixer\ArrayNotation\ArrayOpenerAndCloserNewlineFixer::class => $shortArrayFiles,
+        // Wrapper '>' stays apart: '<'.$innerId.'>'.'>'
+        PhpCsFixer\Fixer\Operator\NoUselessConcatOperatorFixer::class => [
+            __DIR__.'/**/services.php',
+        ],
     ]);

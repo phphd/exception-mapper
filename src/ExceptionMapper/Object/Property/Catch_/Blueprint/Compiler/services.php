@@ -25,8 +25,16 @@ return static function (ContainerConfigurator $configurator): void {
     $services = $configurator->services();
 
     $services
+        ->set(
+            ExceptionMappingCompilerReferenceNode::class.'<'.ExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>'.'>',
+            ExceptionMappingCompilerReferenceNode::class,
+        )->args([service(ExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>')])
+        ->share(false)
+    ;
+
+    $services
         ->stack(
-            $compilerId = ExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>',
+            ExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>',
             [
                 inline_service()
                     ->parent(ExceptionMappingCompilerDecorator::class.'<*>'),
@@ -40,10 +48,5 @@ return static function (ContainerConfigurator $configurator): void {
                     ->configurator(service(ConstantsClassLoader::class)),
             ],
         )
-    ;
-
-    $services
-        ->set(ExceptionMappingCompilerReferenceNode::class.'<'.$compilerId.'>', ExceptionMappingCompilerReferenceNode::class)
-        ->args([service($compilerId)])
     ;
 };
