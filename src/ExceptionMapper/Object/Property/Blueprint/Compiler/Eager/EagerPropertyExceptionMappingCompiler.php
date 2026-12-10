@@ -7,13 +7,9 @@ namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use ReflectionProperty;
 use Reflector;
-
-use function is_array;
-use function iterator_to_array;
 
 /**
  * @internal
@@ -37,19 +33,6 @@ final class EagerPropertyExceptionMappingCompiler extends ExceptionMappingCompil
             return null;
         }
 
-        return $this->inline($propertyPrint);
-    }
-
-    /** @param PropertyExceptionMatcherBlueprint $print */
-    public function inline(ExceptionMatcherBlueprint $print): PropertyExceptionMatcherBlueprint
-    {
-        if (is_array($print->catchPrints)) {
-            return $print;
-        }
-
-        return new PropertyExceptionMatcherBlueprint(
-            $print->property,
-            iterator_to_array($print->catchPrints, preserve_keys: false),
-        );
+        return $this->compiler->materialize($propertyPrint);
     }
 }

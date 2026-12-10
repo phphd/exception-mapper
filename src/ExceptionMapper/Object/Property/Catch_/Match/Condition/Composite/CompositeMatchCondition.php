@@ -10,12 +10,14 @@ use Throwable;
 /**
  * @internal
  *
- * @implements MatchCondition<Throwable>
+ * @template T of Throwable
+ *
+ * @implements MatchCondition<T>
  */
 final class CompositeMatchCondition implements MatchCondition
 {
     public function __construct(
-        /** @var iterable<MatchCondition<Throwable>> */
+        /** @var iterable<MatchCondition<T>> */
         private readonly iterable $conditions,
     ) {
     }

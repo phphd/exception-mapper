@@ -7,6 +7,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Exception\CatchAttributeInstantiationFailedException;
@@ -15,6 +16,8 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\Match
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\PreCompiledMatchConditionBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Bool\FalseCondition;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\ExceptionMatchQualifiedFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericNameUnion;
@@ -70,6 +73,40 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
             $this->compileExceptionMatchFormatter($catch),
             $catch->getMessage(),
         );
+    }
+
+    /**
+     * @param CatchExceptionMatcherBlueprint<Throwable> $print
+     *
+     * @return CatchExceptionMatcherBlueprint<Throwable>
+     */
+    public function materialize(ExceptionMatcherBlueprint $print): CatchExceptionMatcherBlueprint
+    {
+        if (null !== $isNotCompositeConditionPrint = self::isConditionPrintNotComposite($print)) {
+            throw $isNotCompositeConditionPrint;
+        }
+
+        return new CatchExceptionMatcherBlueprint(
+            CompositeMatchConditionCompiler::materialize($print->conditionPrint),
+            $print->formatterId,
+            $print->messageTemplate,
+        );
+    }
+
+    /**
+     * @param CatchExceptionMatcherBlueprint<Throwable> $print
+     *
+     * @phpstan-assert-if-false CompositeMatchConditionBlueprint<Throwable> $print->conditionPrint
+     *
+     * @psalm-assert CompositeMatchConditionBlueprint<Throwable> $print->conditionPrint
+     */
+    private static function isConditionPrintNotComposite(CatchExceptionMatcherBlueprint $print): ?LogicException
+    {
+        if ($print->conditionPrint instanceof CompositeMatchConditionBlueprint) {
+            return null;
+        }
+
+        return new LogicException('#[Catch_] condition print is not composite, so it cannot be materialized');
     }
 
     /**

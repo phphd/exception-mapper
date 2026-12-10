@@ -19,12 +19,4 @@ use Reflector;
  */
 interface EagerExceptionMappingCompiler extends ExceptionMappingCompiler
 {
-    /**
-     * @internal
-     *
-     * @param TPrint $print
-     *
-     * @return TPrint
-     */
-    public function inline(ExceptionMatcherBlueprint $print): ExceptionMatcherBlueprint;
 }

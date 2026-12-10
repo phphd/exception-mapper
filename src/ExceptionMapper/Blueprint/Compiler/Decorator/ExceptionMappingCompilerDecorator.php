@@ -42,6 +42,16 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
      */
     abstract public function compile(Reflector $reflector, mixed ...$context): ?ExceptionMatcherBlueprint;
 
+    /**
+     * @param TPrint $print
+     *
+     * @return TPrint
+     */
+    final public function materialize(ExceptionMatcherBlueprint $print): ExceptionMatcherBlueprint
+    {
+        return $this->compiler->materialize($print);
+    }
+
     /** @param list<mixed> $arguments */
     final public function __call(string $name, array $arguments): mixed
     {

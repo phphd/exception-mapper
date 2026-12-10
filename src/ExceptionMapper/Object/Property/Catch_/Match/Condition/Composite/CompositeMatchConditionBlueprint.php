@@ -14,34 +14,25 @@ use Throwable;
 /**
  * @internal
  *
- * @implements MatchConditionBlueprint<Throwable>
+ * @template TException of Throwable
+ *
+ * @implements MatchConditionBlueprint<TException>
  */
 final class CompositeMatchConditionBlueprint implements MatchConditionBlueprint
 {
     public function __construct(
-        /** @var iterable<MatchConditionBlueprint<Throwable>> */
+        /** @var iterable<MatchConditionBlueprint<TException>> */
         public readonly iterable $prints,
     ) {
     }
 
+    /** @return CompositeMatchCondition<TException> */
     public function instantiateFor(ExceptionMatcherNode $node): CompositeMatchCondition
     {
         return new CompositeMatchCondition(new MemoizingIteratorAggregate($this->conditions($node)));
     }
 
-    /** @return Iterator<MatchConditionBlueprint<Throwable>> */
-    public function getLeafPrints(): Iterator
-    {
-        foreach ($this->prints as $print) {
-            if ($print instanceof self) {
-                yield from $print->getLeafPrints();
-            } else {
-                yield $print;
-            }
-        }
-    }
-
-    /** @return Iterator<MatchCondition<Throwable>> */
+    /** @return Iterator<MatchCondition<TException>> */
     private function conditions(ExceptionMatcherNode $node): Iterator
     {
         foreach ($this->prints as $print) {

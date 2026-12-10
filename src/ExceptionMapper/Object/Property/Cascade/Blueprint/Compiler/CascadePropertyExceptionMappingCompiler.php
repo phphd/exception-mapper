@@ -54,6 +54,12 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
         return new CascadePropertyExceptionMatcherBlueprint($reflector, $this->cascadeMatcherPrint);
     }
 
+    /** @param CascadePropertyExceptionMatcherBlueprint $print */
+    public function materialize(ExceptionMatcherBlueprint $print): CascadePropertyExceptionMatcherBlueprint
+    {
+        return $print;
+    }
+
     private function propertyType(ReflectionProperty $property): PropertyType
     {
         return new PropertyType($property->getType());

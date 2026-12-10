@@ -8,6 +8,7 @@ use Generator;
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -21,6 +22,8 @@ use Reflector;
 use Throwable;
 
 use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\reference;
+use function is_array;
+use function iterator_to_array;
 use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target;
 
 /**
@@ -85,6 +88,32 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
         }
 
         return $objectPrint;
+    }
+
+    /**
+     * @param ObjectExceptionMatcherBlueprint<object> $print
+     *
+     * @return ObjectExceptionMatcherBlueprint<object>
+     */
+    public function materialize(ExceptionMatcherBlueprint $print): ObjectExceptionMatcherBlueprint
+    {
+        if (!is_array($print->catchPropertyPrints)) {
+            $catchPropertyPrints = iterator_to_array($print->catchPropertyPrints, preserve_keys: false);
+        }
+
+        if (!is_array($print->cascadePropertyPrints)) {
+            $cascadePropertyPrints = iterator_to_array($print->cascadePropertyPrints, preserve_keys: false);
+        }
+
+        if (!isset($catchPropertyPrints) && !isset($cascadePropertyPrints)) {
+            return $print;
+        }
+
+        return new ObjectExceptionMatcherBlueprint(
+            $print->className,
+            $catchPropertyPrints ?? $print->catchPropertyPrints,
+            $cascadePropertyPrints ?? $print->cascadePropertyPrints,
+        );
     }
 
     /**

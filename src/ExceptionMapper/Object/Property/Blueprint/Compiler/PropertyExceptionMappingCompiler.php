@@ -7,6 +7,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler;
 use Generator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
@@ -18,6 +19,8 @@ use ReflectionProperty;
 use Reflector;
 use Throwable;
 
+use function is_array;
+use function iterator_to_array;
 use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\reference;
 use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target;
 
@@ -59,6 +62,23 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
         }
 
         return $propertyPrint;
+    }
+
+    /**
+     * @param PropertyExceptionMatcherBlueprint $print
+     *
+     * @noinspection PhpParamsInspection
+     */
+    public function materialize(ExceptionMatcherBlueprint $print): PropertyExceptionMatcherBlueprint
+    {
+        if (is_array($print->catchPrints)) {
+            return $print;
+        }
+
+        return new PropertyExceptionMatcherBlueprint(
+            $print->property,
+            iterator_to_array($print->catchPrints, preserve_keys: false),
+        );
     }
 
     /**

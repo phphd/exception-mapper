@@ -4,19 +4,14 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager;
 
-use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionBlueprint;
 use ReflectionAttribute;
 use Reflector;
 use Throwable;
-
-use function iterator_to_array;
 
 /**
  * @internal
@@ -40,32 +35,6 @@ final class EagerCatchExceptionMappingCompiler extends ExceptionMappingCompilerD
             return null;
         }
 
-        return $this->inline($catchPrint);
-    }
-
-    /**
-     * @param CatchExceptionMatcherBlueprint<Throwable> $print
-     *
-     * @return CatchExceptionMatcherBlueprint<Throwable>
-     */
-    public function inline(ExceptionMatcherBlueprint $print): CatchExceptionMatcherBlueprint
-    {
-        $conditionPrint = $print->conditionPrint;
-
-        if (!$conditionPrint instanceof CompositeMatchConditionBlueprint) {
-            throw new LogicException('#[Catch_] condition print is not composite, so it cannot be pre-compiled');
-        }
-
-        $leafPrints = iterator_to_array($conditionPrint->getLeafPrints(), preserve_keys: false);
-
-        if ([] === $leafPrints) {
-            throw new LogicException('#[Catch_] condition is compiled to an empty condition, so it matches any exception');
-        }
-
-        return new CatchExceptionMatcherBlueprint(
-            new CompositeMatchConditionBlueprint($leafPrints),
-            $print->formatterId,
-            $print->messageTemplate,
-        );
+        return $this->compiler->materialize($catchPrint);
     }
 }
