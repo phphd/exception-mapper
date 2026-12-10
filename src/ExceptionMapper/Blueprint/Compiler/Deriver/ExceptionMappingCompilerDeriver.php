@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerHandle;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -19,36 +19,36 @@ use Throwable;
 use function interface_exists;
 
 // load the factory functions
-interface_exists(ExceptionMappingCompilerNode::class);
+interface_exists(ExceptionMappingCompilerHandle::class);
 
 /** @internal */
 interface ExceptionMappingCompilerDeriver
 {
     /**
-     * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>> $objectCompiler
+     * @param ExceptionMappingCompilerHandle<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>> $objectHandle
      *
      * @return ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>
      */
-    public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler;
+    public function object(ExceptionMappingCompilerHandle $objectHandle): ExceptionMappingCompiler;
 
     /**
-     * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>> $propertyCompiler
+     * @param ExceptionMappingCompilerHandle<ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>> $propertyHandle
      *
      * @return ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>
      */
-    public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler;
+    public function property(ExceptionMappingCompilerHandle $propertyHandle): ExceptionMappingCompiler;
 
     /**
-     * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint>> $cascadePropertyCompiler
+     * @param ExceptionMappingCompilerHandle<ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint>> $cascadePropertyHandle
      *
      * @return ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint>
      */
-    public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyCompiler): ExceptionMappingCompiler;
+    public function cascadeProperty(ExceptionMappingCompilerHandle $cascadePropertyHandle): ExceptionMappingCompiler;
 
     /**
-     * @param ExceptionMappingCompilerNode<ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>> $catchCompiler
+     * @param ExceptionMappingCompilerHandle<ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>> $catchHandle
      *
      * @return ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>
      */
-    public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler;
+    public function catch(ExceptionMappingCompilerHandle $catchHandle): ExceptionMappingCompiler;
 }

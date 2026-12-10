@@ -6,7 +6,6 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler;
 
 use Closure;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\ExceptionMappingCompilerDecorator;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerReferenceNode;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -25,14 +24,6 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
 
     /** @var Closure(class-string):((bool|class-string)) $hintLazy */
     $hintLazy = $container->get('phd_exception_mapper.hint_lazy_proxy');
-
-    $services
-        ->set(
-            ExceptionMappingCompilerReferenceNode::class.'<'.ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'.'>',
-            ExceptionMappingCompilerReferenceNode::class,
-        )->args([service(ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>')])
-        ->share(false)
-    ;
 
     $services
         ->stack(

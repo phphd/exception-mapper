@@ -27,7 +27,7 @@ use Reflector;
 use Throwable;
 use Webmozart\Assert\Assert;
 
-use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\target;
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target;
 
 /**
  * @internal
@@ -49,7 +49,7 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
 
     public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
-        return $deriver->visitCatch(target($this));
+        return $deriver->catch(target($this));
     }
 
     /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */

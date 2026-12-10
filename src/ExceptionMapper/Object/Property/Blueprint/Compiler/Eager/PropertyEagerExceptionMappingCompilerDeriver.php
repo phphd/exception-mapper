@@ -6,11 +6,11 @@ namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerSubtreeDeriver;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerDecoratorNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerReferenceNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingTargetCompilerNode;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\Visitor\ExceptionMappingCompilerNodeDeriver;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\Deriver\ExceptionMappingCompilerHandleDeriver;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerDecoratorHandle;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerHandle;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerReferenceHandle;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingTargetCompilerHandle;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
@@ -23,9 +23,9 @@ use Webmozart\Assert\Assert;
 /**
  * @internal
  *
- * @implements ExceptionMappingCompilerNodeDeriver<ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>,ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>>
+ * @implements ExceptionMappingCompilerHandleDeriver<ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>,ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>>
  */
-final class PropertyEagerExceptionMappingCompilerDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerNodeDeriver
+final class PropertyEagerExceptionMappingCompilerDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerHandleDeriver
 {
     use ExceptionMappingCompilerSubtreeDeriver;
 
@@ -36,30 +36,30 @@ final class PropertyEagerExceptionMappingCompilerDeriver implements ExceptionMap
     ) {
     }
 
-    public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler
+    public function property(ExceptionMappingCompilerHandle $propertyHandle): ExceptionMappingCompiler
     {
-        return $propertyCompiler->deriveWith($this);
+        return $propertyHandle->deriveCompilerWith($this);
     }
 
-    public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
+    public function catch(ExceptionMappingCompilerHandle $catchHandle): ExceptionMappingCompiler
     {
-        Assert::isInstanceOf($catchCompiler, ExceptionMappingCompilerReferenceNode::class);
+        Assert::isInstanceOf($catchHandle, ExceptionMappingCompilerReferenceHandle::class);
 
         return $this->catchEagerCompiler;
     }
 
-    public function visitReference(ExceptionMappingCompilerReferenceNode $compilerReference): ExceptionMappingCompiler
+    public function reference(ExceptionMappingCompilerReferenceHandle $reference): ExceptionMappingCompiler
     {
-        return $compilerReference->referencedCompiler->deriveWith($this);
+        return $reference->referencedCompiler->deriveWith($this);
     }
 
-    public function visitDecorator(ExceptionMappingCompilerDecoratorNode $compilerDecorator): ExceptionMappingCompiler
+    public function decorator(ExceptionMappingCompilerDecoratorHandle $decorator): ExceptionMappingCompiler
     {
-        return $compilerDecorator->decorate();
+        return $decorator->decorate();
     }
 
-    public function visitTarget(ExceptionMappingTargetCompilerNode $targetCompiler): ExceptionMappingCompiler
+    public function target(ExceptionMappingTargetCompilerHandle $target): ExceptionMappingCompiler
     {
-        return new PropertyEagerExceptionMappingCompiler($targetCompiler->compiler);
+        return new PropertyEagerExceptionMappingCompiler($target->compiler);
     }
 }

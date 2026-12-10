@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver;
 
 use BadMethodCallException;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerHandle;
 
 use function sprintf;
 
@@ -18,22 +18,22 @@ use function sprintf;
  */
 trait ExceptionMappingCompilerSubtreeDeriver
 {
-    public function visitObject(ExceptionMappingCompilerNode $objectCompiler): never
+    public function object(ExceptionMappingCompilerHandle $objectHandle): never
     {
         throw $this->badMethodCallException(__FUNCTION__);
     }
 
-    public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): never
+    public function property(ExceptionMappingCompilerHandle $propertyHandle): never
     {
         throw $this->badMethodCallException(__FUNCTION__);
     }
 
-    public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyCompiler): never
+    public function cascadeProperty(ExceptionMappingCompilerHandle $cascadePropertyHandle): never
     {
         throw $this->badMethodCallException(__FUNCTION__);
     }
 
-    public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): never
+    public function catch(ExceptionMappingCompilerHandle $catchHandle): never
     {
         throw $this->badMethodCallException(__FUNCTION__);
     }

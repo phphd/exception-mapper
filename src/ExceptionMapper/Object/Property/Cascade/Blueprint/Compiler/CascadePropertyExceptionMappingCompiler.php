@@ -17,7 +17,7 @@ use ReflectionProperty;
 use Reflector;
 use Throwable;
 
-use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\target;
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target;
 
 /**
  * @internal
@@ -35,7 +35,7 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
 
     public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
-        return $deriver->visitCascadeProperty(target($this));
+        return $deriver->cascadeProperty(target($this));
     }
 
     /** @param ReflectionProperty $reflector */

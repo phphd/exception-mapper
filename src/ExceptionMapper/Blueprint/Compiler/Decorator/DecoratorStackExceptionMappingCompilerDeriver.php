@@ -6,7 +6,7 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator;
 
 use Closure;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\ExceptionMappingCompilerNode;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerHandle;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
@@ -34,36 +34,36 @@ final class DecoratorStackExceptionMappingCompilerDeriver implements ExceptionMa
         $this->decoratorStack->push($decorator);
     }
 
-    public function visitObject(ExceptionMappingCompilerNode $objectCompiler): ExceptionMappingCompiler
+    public function object(ExceptionMappingCompilerHandle $objectHandle): ExceptionMappingCompiler
     {
-        return $objectCompiler->deriveWith($this->decorated($this->deriver->visitObject(...)));
+        return $objectHandle->deriveCompilerWith($this->decoratorStack($this->deriver->object(...)));
     }
 
-    public function visitProperty(ExceptionMappingCompilerNode $propertyCompiler): ExceptionMappingCompiler
+    public function property(ExceptionMappingCompilerHandle $propertyHandle): ExceptionMappingCompiler
     {
-        return $propertyCompiler->deriveWith($this->decorated($this->deriver->visitProperty(...)));
+        return $propertyHandle->deriveCompilerWith($this->decoratorStack($this->deriver->property(...)));
     }
 
-    public function visitCascadeProperty(ExceptionMappingCompilerNode $cascadePropertyCompiler): ExceptionMappingCompiler
+    public function cascadeProperty(ExceptionMappingCompilerHandle $cascadePropertyHandle): ExceptionMappingCompiler
     {
-        return $cascadePropertyCompiler->deriveWith($this->decorated($this->deriver->visitCascadeProperty(...)));
+        return $cascadePropertyHandle->deriveCompilerWith($this->decoratorStack($this->deriver->cascadeProperty(...)));
     }
 
-    public function visitCatch(ExceptionMappingCompilerNode $catchCompiler): ExceptionMappingCompiler
+    public function catch(ExceptionMappingCompilerHandle $catchHandle): ExceptionMappingCompiler
     {
-        return $catchCompiler->deriveWith($this->decorated($this->deriver->visitCatch(...)));
+        return $catchHandle->deriveCompilerWith($this->decoratorStack($this->deriver->catch(...)));
     }
 
     /**
      * @template TReflector of Reflector
      * @template TPrint of ExceptionMatcherBlueprint
      *
-     * @param Closure(ExceptionMappingCompilerNode<ExceptionMappingCompiler<TReflector,TPrint>>):ExceptionMappingCompiler<TReflector,TPrint> $visit
+     * @param Closure(ExceptionMappingCompilerHandle<ExceptionMappingCompiler<TReflector,TPrint>>):ExceptionMappingCompiler<TReflector,TPrint> $derive
      *
-     * @return DecoratedCompilerNodeDeriver<TReflector,TPrint>
+     * @return DecoratorStackCompilerHandleDeriver<TReflector,TPrint>
      */
-    private function decorated(Closure $visit): DecoratedCompilerNodeDeriver
+    private function decoratorStack(Closure $derive): DecoratorStackCompilerHandleDeriver
     {
-        return new DecoratedCompilerNodeDeriver($visit, $this->decoratorStack);
+        return new DecoratorStackCompilerHandleDeriver($derive, $this->decoratorStack);
     }
 }

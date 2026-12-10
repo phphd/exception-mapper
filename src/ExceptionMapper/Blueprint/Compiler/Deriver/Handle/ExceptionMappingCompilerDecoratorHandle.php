@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node;
+namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\ExceptionMappingCompilerDecoratorPrototype;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\Visitor\ExceptionMappingCompilerNodeDeriver;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\Deriver\ExceptionMappingCompilerHandleDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use SplStack;
 
@@ -14,13 +14,13 @@ use SplStack;
  *
  * @template-covariant TCompiler of ExceptionMappingCompiler
  *
- * @implements ExceptionMappingCompilerNode<TCompiler>
+ * @implements ExceptionMappingCompilerHandle<TCompiler>
  */
-final class ExceptionMappingCompilerDecoratorNode implements ExceptionMappingCompilerNode
+final class ExceptionMappingCompilerDecoratorHandle implements ExceptionMappingCompilerHandle
 {
     public function __construct(
         /** @var SplStack<ExceptionMappingCompilerDecoratorPrototype> */
-        public readonly SplStack $decoratorStack,
+        public readonly SplStack $stack,
         /** @var TCompiler */
         public readonly ExceptionMappingCompiler $innerCompiler,
     ) {
@@ -29,11 +29,12 @@ final class ExceptionMappingCompilerDecoratorNode implements ExceptionMappingCom
     /** @return TCompiler */
     public function decorate(): ExceptionMappingCompiler
     {
-        return $this->decoratorStack->top()->decorate($this->innerCompiler);
+        return $this->stack->top()->decorate($this->innerCompiler);
     }
 
-    public function deriveWith(ExceptionMappingCompilerNodeDeriver $visitor): ExceptionMappingCompiler
+    /** @internal */
+    public function deriveCompilerWith(ExceptionMappingCompilerHandleDeriver $deriver): ExceptionMappingCompiler
     {
-        return $visitor->visitDecorator($this);
+        return $deriver->decorator($this);
     }
 }

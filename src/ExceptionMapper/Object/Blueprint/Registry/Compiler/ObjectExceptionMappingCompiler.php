@@ -20,8 +20,8 @@ use ReflectionProperty;
 use Reflector;
 use Throwable;
 
-use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\reference;
-use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\target;
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\reference;
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target;
 
 /**
  * @internal
@@ -40,9 +40,9 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
 
     public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
-        return $deriver->visitObject(target(new self(
-            $deriver->visitProperty(reference($this->propertyCompiler)),
-            $deriver->visitCascadeProperty(reference($this->cascadePropertyCompiler)),
+        return $deriver->object(target(new self(
+            $deriver->property(reference($this->propertyCompiler)),
+            $deriver->cascadeProperty(reference($this->cascadePropertyCompiler)),
         )));
     }
 
