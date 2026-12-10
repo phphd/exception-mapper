@@ -30,9 +30,8 @@ favorable circumstances to facilitate the development of this library.
 
 ### Adel Faizrakhmanov
 
-Back when I was writing in Laravel, it was his reasoning about domain validation expressed in a
-beautiful [book](https://github.com/adelf/acwa_book_ru)
-([English](https://github.com/adelf/acwa_book_en)) that gave birth to the idea of going all in on domain-driven validation and mapping the exceptions after the fact.
+Back when I was writing in Laravel, his [book](https://github.com/adelf/acwa_book_ru)
+([English](https://github.com/adelf/acwa_book_en)) played a crucial role in my development.  It expressed reasoning about domain validation that gave birth to the idea of going all in on domain-driven validation and mapping for the view after the fact.
 
 ## Quick Start ⚡
 
