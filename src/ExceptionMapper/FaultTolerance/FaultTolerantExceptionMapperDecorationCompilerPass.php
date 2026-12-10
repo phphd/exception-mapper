@@ -42,9 +42,7 @@ final class FaultTolerantExceptionMapperDecorationCompilerPass implements Compil
                 new Reference($decoratorId.'.inner'),
                 new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ])
-            ->addTag('monolog.logger', [
-                'channel' => PhdExceptionMapperExtension::LOGGER_CHANNEL,
-            ])
+            ->addTag('monolog.logger', PhdExceptionMapperExtension::LOGGER_CHANNEL_TAG)
         ;
     }
 }

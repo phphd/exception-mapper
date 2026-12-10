@@ -38,7 +38,7 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
 {
     public const ALIAS = 'phd_exception_mapper';
 
-    public const LOGGER_CHANNEL = 'phd_exception_mapper';
+    public const LOGGER_CHANNEL_TAG = ['channel' => 'phd_exception_mapper'];
 
     private readonly bool $nativeProxiesAllowed;
 
