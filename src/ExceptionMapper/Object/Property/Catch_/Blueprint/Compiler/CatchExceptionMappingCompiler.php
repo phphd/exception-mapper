@@ -47,7 +47,7 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
+    public function derivedWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
         return $deriver->catch(target($this));
     }

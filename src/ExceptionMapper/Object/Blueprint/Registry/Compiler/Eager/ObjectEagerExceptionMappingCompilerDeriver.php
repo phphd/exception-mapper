@@ -55,7 +55,7 @@ final class ObjectEagerExceptionMappingCompilerDeriver implements ExceptionMappi
 
     public function reference(ExceptionMappingCompilerReferenceHandle $reference): ExceptionMappingCompiler
     {
-        return $reference->referencedCompiler->deriveWith($this);
+        return $reference->referencedCompiler->derivedWith($this);
     }
 
     public function decorator(ExceptionMappingCompilerDecoratorHandle $decorator): ExceptionMappingCompiler

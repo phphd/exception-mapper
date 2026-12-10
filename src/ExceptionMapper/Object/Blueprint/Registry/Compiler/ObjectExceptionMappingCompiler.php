@@ -38,7 +38,7 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
+    public function derivedWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
         return $deriver->object(target(new self(
             $deriver->property(reference($this->propertyCompiler)),

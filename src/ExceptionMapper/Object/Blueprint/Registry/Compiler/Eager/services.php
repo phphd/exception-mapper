@@ -24,7 +24,7 @@ return static function (ContainerConfigurator $configurator): void {
             ExceptionMappingCompiler::class,
         )->factory([
             service(ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'),
-            'deriveWith',
+            'derivedWith',
         ])->args([
             inline_service(ObjectEagerExceptionMappingCompilerDeriver::class)
                 ->args([

@@ -33,7 +33,7 @@ final class CatchEagerExceptionMappingCompilerDeriver implements ExceptionMappin
 
     public function reference(ExceptionMappingCompilerReferenceHandle $reference): ExceptionMappingCompiler
     {
-        return $reference->referencedCompiler->deriveWith($this);
+        return $reference->referencedCompiler->derivedWith($this);
     }
 
     public function decorator(ExceptionMappingCompilerDecoratorHandle $decorator): ExceptionMappingCompiler
