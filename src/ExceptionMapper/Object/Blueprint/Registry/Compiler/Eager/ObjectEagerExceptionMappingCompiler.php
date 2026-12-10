@@ -37,7 +37,7 @@ final class ObjectEagerExceptionMappingCompiler extends ExceptionMappingCompiler
             return null;
         }
 
-        return $this->precompile($objectPrint);
+        return $this->inline($objectPrint);
     }
 
     /**
@@ -45,7 +45,7 @@ final class ObjectEagerExceptionMappingCompiler extends ExceptionMappingCompiler
      *
      * @return ObjectExceptionMatcherBlueprint<object>
      */
-    public function precompile(ExceptionMatcherBlueprint $print): ObjectExceptionMatcherBlueprint
+    public function inline(ExceptionMatcherBlueprint $print): ObjectExceptionMatcherBlueprint
     {
         if (!is_array($print->catchPropertyPrints)) {
             $catchPropertyPrints = iterator_to_array($print->catchPropertyPrints, preserve_keys: false);

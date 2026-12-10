@@ -40,7 +40,7 @@ final class CatchEagerExceptionMappingCompiler extends ExceptionMappingCompilerD
             return null;
         }
 
-        return $this->precompile($catchPrint);
+        return $this->inline($catchPrint);
     }
 
     /**
@@ -48,7 +48,7 @@ final class CatchEagerExceptionMappingCompiler extends ExceptionMappingCompilerD
      *
      * @return CatchExceptionMatcherBlueprint<Throwable>
      */
-    public function precompile(ExceptionMatcherBlueprint $print): CatchExceptionMatcherBlueprint
+    public function inline(ExceptionMatcherBlueprint $print): CatchExceptionMatcherBlueprint
     {
         $conditionPrint = $print->conditionPrint;
 

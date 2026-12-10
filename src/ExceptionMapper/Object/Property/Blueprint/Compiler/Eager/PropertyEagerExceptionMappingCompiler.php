@@ -37,11 +37,11 @@ final class PropertyEagerExceptionMappingCompiler extends ExceptionMappingCompil
             return null;
         }
 
-        return $this->precompile($propertyPrint);
+        return $this->inline($propertyPrint);
     }
 
     /** @param PropertyExceptionMatcherBlueprint $print */
-    public function precompile(ExceptionMatcherBlueprint $print): PropertyExceptionMatcherBlueprint
+    public function inline(ExceptionMatcherBlueprint $print): PropertyExceptionMatcherBlueprint
     {
         if (is_array($print->catchPrints)) {
             return $print;

@@ -26,5 +26,5 @@ interface EagerExceptionMappingCompiler extends ExceptionMappingCompiler
      *
      * @return TPrint
      */
-    public function precompile(ExceptionMatcherBlueprint $print): ExceptionMatcherBlueprint;
+    public function inline(ExceptionMatcherBlueprint $print): ExceptionMatcherBlueprint;
 }
