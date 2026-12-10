@@ -243,7 +243,7 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
  *
  * @return Closure(ServiceConfigurator): ServiceConfigurator
  */
-function alias(string $referenceId): Closure
+function aliasTo(string $referenceId): Closure
 {
     return static function (ServiceConfigurator $alias) use ($referenceId): ServiceConfigurator {
         return $alias

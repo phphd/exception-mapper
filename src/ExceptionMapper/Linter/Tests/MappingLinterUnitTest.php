@@ -34,26 +34,37 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
 
 /**
  * @internal
- *
- * @covers \PhPhD\ExceptionMapper\Linter\Class\ClassMappingLinter
- * @covers \PhPhD\ExceptionMapper\Linter\Class\DefectCollector\CompilationDefectCollector
+ * @covers \PhPhD\ExceptionMapper\Util\Iterator\MemoizingIteratorAggregate
  * @covers \PhPhD\ExceptionMapper\Util\Log\SpyLogger
- * @covers \PhPhD\ExceptionMapper\Linter\Report\LintReport
- * @covers \PhPhD\ExceptionMapper\Linter\Report\Class\ClassReport
- * @covers \PhPhD\ExceptionMapper\Linter\Report\Defect\MappingDefect
- * @covers \PhPhD\ExceptionMapper\Linter\Report\Defect\Location\DefectLocation
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerDecoratorHandle
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerReferenceHandle
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingTargetCompilerHandle
+ * @covers ::PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\decorator
+ * @covers ::PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\reference
+ * @covers ::PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\DecoratorStackExceptionMappingCompilerDeriver
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\DecoratorStackCompilerHandleDeriver
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\ExceptionMappingCompilerDecorator
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionWrappingExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint
  * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException
+ * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager\ObjectEagerExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager\ObjectEagerExceptionMappingCompilerDeriver
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\CascadePropertyExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager\PropertyEagerExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager\PropertyEagerExceptionMappingCompilerDeriver
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\CascadePropertyExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\CatchExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Exception\CatchAttributeInstantiationFailedException
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Exception\CatchExceptionMappingPrintCompilationFailedException
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager\CatchEagerExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager\CatchEagerExceptionMappingCompilerDeriver
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\ExceptionMatchQualifiedFormatter
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\UnregisteredExceptionMatchFormatterException
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterDoesNotTakeExceptionTypeException
@@ -61,10 +72,13 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericNameUnion
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\GenericParameterDoesNotTakeTypeException
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionBlueprint
- * @covers \PhPhD\ExceptionMapper\Util\Iterator\MemoizingIteratorAggregate
- * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager\ObjectEagerExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager\PropertyEagerExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager\CatchEagerExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Linter\Class\ClassMappingLinter
+ * @covers \PhPhD\ExceptionMapper\Linter\Report\LintReport
+ * @covers \PhPhD\ExceptionMapper\Linter\Report\Class\ClassReport
+ * @covers \PhPhD\ExceptionMapper\Linter\Report\Defect\MappingDefect
+ * @covers \PhPhD\ExceptionMapper\Linter\Report\Defect\Location\DefectLocation
+ * @covers \PhPhD\ExceptionMapper\Linter\Class\DefectCollector\CompilationDefectCollector
+ * @covers \PhPhD\ExceptionMapper\Linter\Class\DefectCollector\CompilationDefectCollectingCompilerDeriver
  */
 final class MappingLinterUnitTest extends TestCase
 {

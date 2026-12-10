@@ -25,15 +25,27 @@ use function sprintf;
 use function var_export;
 
 /**
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\PHP\Enum\EnumValueMatchConditionCompiler
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerDecoratorHandle
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerReferenceHandle
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingTargetCompilerHandle
+ * @covers ::PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\decorator
+ * @covers ::PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\reference
+ * @covers ::PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\DecoratorStackExceptionMappingCompilerDeriver
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\DecoratorStackCompilerHandleDeriver
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\ExceptionMappingCompilerDecorator
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException::getRootException
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionWrappingExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Type\PropertyType
  * @covers \PhPhD\ExceptionMapper\Object\Property\Type\Specification\IntType
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException::getRootException
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager\PropertyEagerExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager\PropertyEagerExceptionMappingCompilerDeriver
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager\CatchEagerExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager\CatchEagerExceptionMappingCompilerDeriver
+ * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\PHP\Enum\EnumValueMatchConditionCompiler
  *
  * @internal
  */

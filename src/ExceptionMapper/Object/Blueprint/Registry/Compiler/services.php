@@ -15,7 +15,7 @@ use ReflectionProperty;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
-use function PhPhD\ExceptionMapper\Connector\Symfony\alias;
+use function PhPhD\ExceptionMapper\Connector\Symfony\aliasTo;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
@@ -46,11 +46,11 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ->set(ObjectExceptionMappingCompiler::class.'::$propertyCompiler', ExceptionMappingCompiler::class)
         ->lazy($hintLazy(ExceptionMappingCompiler::class))
     ;
-    alias(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>')($propertyCompiler);
+    aliasTo(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>')($propertyCompiler);
 
     $cascadePropertyCompiler = $services
         ->set(ObjectExceptionMappingCompiler::class.'::$cascadePropertyCompiler', ExceptionMappingCompiler::class)
         ->lazy($hintLazy(ExceptionMappingCompiler::class))
     ;
-    alias(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMatcherBlueprint::class.'>')($cascadePropertyCompiler);
+    aliasTo(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMatcherBlueprint::class.'>')($cascadePropertyCompiler);
 };

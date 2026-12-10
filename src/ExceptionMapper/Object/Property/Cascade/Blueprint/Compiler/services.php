@@ -12,7 +12,7 @@ use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeExcepti
 use ReflectionProperty;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
-use function PhPhD\ExceptionMapper\Connector\Symfony\alias;
+use function PhPhD\ExceptionMapper\Connector\Symfony\aliasTo;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
@@ -42,5 +42,5 @@ return static function (ContainerConfigurator $configurator): void {
         ->set(CascadeExceptionMatcherBlueprint::class.'::$printRegistry', ObjectExceptionMatcherBlueprintRegistry::class)
         ->lazy()
     ;
-    alias(ObjectExceptionMatcherBlueprintRegistry::class)($printRegistry);
+    aliasTo(ObjectExceptionMatcherBlueprintRegistry::class)($printRegistry);
 };
