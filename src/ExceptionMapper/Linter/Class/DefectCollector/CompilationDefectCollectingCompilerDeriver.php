@@ -13,18 +13,16 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingTarg
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\ExceptionMatcherNode;
+use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
-use ReflectionProperty;
 use Reflector;
 use Webmozart\Assert\Assert;
 
 /**
  * @internal
  *
- * @implements ExceptionMappingCompilerHandleDeriver<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>|ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>,ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>|ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>>
+ * @implements ExceptionMappingCompilerHandleDeriver<ExceptionMappingCompiler<Reflector,ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher>>,ExceptionMappingCompiler<Reflector,ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher>>>
  */
 final class CompilationDefectCollectingCompilerDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerHandleDeriver
 {
