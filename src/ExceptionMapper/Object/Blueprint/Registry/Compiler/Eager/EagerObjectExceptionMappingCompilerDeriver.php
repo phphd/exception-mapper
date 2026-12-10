@@ -23,7 +23,7 @@ use Webmozart\Assert\Assert;
  *
  * @implements ExceptionMappingCompilerHandleDeriver<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>>
  */
-final class ObjectEagerExceptionMappingCompilerDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerHandleDeriver
+final class EagerObjectExceptionMappingCompilerDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerHandleDeriver
 {
     use ExceptionMappingCompilerSubtreeDeriver;
 
@@ -65,6 +65,6 @@ final class ObjectEagerExceptionMappingCompilerDeriver implements ExceptionMappi
 
     public function target(ExceptionMappingTargetCompilerHandle $target): ExceptionMappingCompiler
     {
-        return new ObjectEagerExceptionMappingCompiler($target->compiler);
+        return new EagerObjectExceptionMappingCompiler($target->compiler);
     }
 }
