@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node;
 
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\ExceptionMappingCompilerDecoratorPrototype;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Node\Visitor\ExceptionMappingCompilerNodeDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use SplStack;
 
 /**
  * @internal
@@ -39,14 +41,14 @@ function reference(ExceptionMappingCompiler $referencedCompiler): ExceptionMappi
 /**
  * @template TCompiler of ExceptionMappingCompiler
  *
- * @param TCompiler $compilerDecorator
+ * @param SplStack<ExceptionMappingCompilerDecoratorPrototype> $decoratorStack
  * @param TCompiler $innerCompiler
  *
  * @return ExceptionMappingCompilerDecoratorNode<TCompiler>
  */
-function decorator(ExceptionMappingCompiler $compilerDecorator, ExceptionMappingCompiler $innerCompiler): ExceptionMappingCompilerDecoratorNode
+function decorator(SplStack $decoratorStack, ExceptionMappingCompiler $innerCompiler): ExceptionMappingCompilerDecoratorNode
 {
-    return new ExceptionMappingCompilerDecoratorNode($compilerDecorator, $innerCompiler);
+    return new ExceptionMappingCompilerDecoratorNode($decoratorStack, $innerCompiler);
 }
 
 /**

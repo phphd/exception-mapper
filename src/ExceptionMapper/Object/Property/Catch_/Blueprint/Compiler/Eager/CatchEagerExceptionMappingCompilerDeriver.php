@@ -38,7 +38,7 @@ final class CatchEagerExceptionMappingCompilerDeriver implements ExceptionMappin
 
     public function visitDecorator(ExceptionMappingCompilerDecoratorNode $compilerDecorator): ExceptionMappingCompiler
     {
-        return $compilerDecorator->decorator;
+        return $compilerDecorator->decorate();
     }
 
     public function visitTarget(ExceptionMappingTargetCompilerNode $targetCompiler): ExceptionMappingCompiler

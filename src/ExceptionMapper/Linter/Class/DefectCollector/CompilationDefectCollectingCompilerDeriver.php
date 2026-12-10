@@ -69,7 +69,7 @@ final class CompilationDefectCollectingCompilerDeriver implements ExceptionMappi
 
     public function visitDecorator(ExceptionMappingCompilerDecoratorNode $compilerDecorator): ExceptionMappingCompiler
     {
-        return $compilerDecorator->decorator;
+        return $compilerDecorator->decorate();
     }
 
     public function visitTarget(ExceptionMappingTargetCompilerNode $targetCompiler): ExceptionMappingCompiler
