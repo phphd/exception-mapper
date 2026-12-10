@@ -70,7 +70,7 @@ final class ExceptionMatchFormatterClassGenericName
 
     public function getResultTypeQualifiedClassName(): string
     {
-        return ExceptionMatchFormatter::class.'<?,'.$this->resultType.'>';
+        return ExceptionMatchFormatter::class.'<*,'.$this->resultType.'>';
     }
 
     /** @return array{TException:class-string<Throwable>,TResult:string} */
