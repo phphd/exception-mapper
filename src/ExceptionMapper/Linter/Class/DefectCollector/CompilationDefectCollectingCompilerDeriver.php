@@ -15,8 +15,18 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExcepti
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
+use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Catch_;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
 use Psr\Log\LoggerInterface;
+use ReflectionAttribute;
+use ReflectionClass;
+use ReflectionProperty;
 use Reflector;
+use Throwable;
 use Webmozart\Assert\Assert;
 
 /**
@@ -34,17 +44,19 @@ final class CompilationDefectCollectingCompilerDeriver implements ExceptionMappi
 
     public function object(ExceptionMappingCompilerHandle $objectHandle): ExceptionMappingCompiler
     {
-        return $objectHandle->deriveCompilerWith($this);
+        return $objectHandle->deriveCompilerWith(self::objectDeriver($this));
     }
 
     public function property(ExceptionMappingCompilerHandle $propertyHandle): ExceptionMappingCompiler
     {
-        return $propertyHandle->deriveCompilerWith($this);
+        return $propertyHandle->deriveCompilerWith(self::propertyDeriver($this));
     }
 
     public function cascadeProperty(ExceptionMappingCompilerHandle $cascadePropertyHandle): ExceptionMappingCompiler
     {
         Assert::isInstanceOf($cascadePropertyHandle, ExceptionMappingCompilerReferenceHandle::class);
+
+        /** @var ExceptionMappingCompilerReferenceHandle<ExceptionMappingCompiler<ReflectionProperty,CascadePropertyExceptionMatcherBlueprint>> $cascadePropertyHandle */
 
         return $this->defectCollecting($cascadePropertyHandle->referencedCompiler); // not deriving the referenced compiler
     }
@@ -52,6 +64,8 @@ final class CompilationDefectCollectingCompilerDeriver implements ExceptionMappi
     public function catch(ExceptionMappingCompilerHandle $catchHandle): ExceptionMappingCompiler
     {
         Assert::isInstanceOf($catchHandle, ExceptionMappingCompilerReferenceHandle::class);
+
+        /** @var ExceptionMappingCompilerReferenceHandle<ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>> $catchHandle */
 
         return $this->defectCollecting($catchHandle->referencedCompiler); // not deriving the referenced compiler
     }
@@ -70,7 +84,9 @@ final class CompilationDefectCollectingCompilerDeriver implements ExceptionMappi
             return $decorator->decorate();
         }
 
-        return $this->defectCollecting( // float the defect collecting decorator up
+        /** @var FaultTolerantExceptionMappingCompiler<Reflector,ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher>,ExceptionMappingCompiler<Reflector,ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher>>> $defectCollectingCompiler */
+
+        return $this->defectCollecting( // float the defect collecting compiler decorator up
             $decorator->stack
                 ->top()
                 ->decorate($defectCollectingCompiler->compiler)
@@ -99,5 +115,17 @@ final class CompilationDefectCollectingCompilerDeriver implements ExceptionMappi
         );
 
         return new FaultTolerantExceptionMappingCompiler($compiler, $this->errorReporter);
+    }
+
+    /** @return ExceptionMappingCompilerHandleDeriver<ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>> */
+    private static function objectDeriver(ExceptionMappingCompilerHandleDeriver $deriver): ExceptionMappingCompilerHandleDeriver // @phpstan-ignore missingType.generics
+    {
+        return $deriver;
+    }
+
+    /** @return ExceptionMappingCompilerHandleDeriver<ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>> */
+    private static function propertyDeriver(ExceptionMappingCompilerHandleDeriver $deriver): ExceptionMappingCompilerHandleDeriver // @phpstan-ignore missingType.generics
+    {
+        return $deriver;
     }
 }
