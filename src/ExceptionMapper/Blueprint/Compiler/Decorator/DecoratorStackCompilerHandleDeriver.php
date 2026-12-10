@@ -24,7 +24,7 @@ use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\decorator;
  * @template TReflector of Reflector
  * @template TPrint of ExceptionMatcherBlueprint
  *
- * @implements ExceptionMappingCompilerHandleDeriver<ExceptionMappingCompiler<TReflector,TPrint>,ExceptionMappingCompiler<TReflector,TPrint>>
+ * @implements ExceptionMappingCompilerHandleDeriver<ExceptionMappingCompiler<TReflector,TPrint>>
  */
 final class DecoratorStackCompilerHandleDeriver implements ExceptionMappingCompilerHandleDeriver
 {

@@ -13,7 +13,7 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
  * @internal
  *
  * @template-contravariant TCompiler of ExceptionMappingCompiler
- * @template-covariant TResultCompiler of ExceptionMappingCompiler
+ * @template-covariant TResultCompiler of TCompiler = TCompiler
  */
 interface ExceptionMappingCompilerHandleDeriver
 {
