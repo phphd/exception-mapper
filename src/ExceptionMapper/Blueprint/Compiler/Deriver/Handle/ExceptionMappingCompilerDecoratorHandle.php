@@ -32,6 +32,12 @@ final class ExceptionMappingCompilerDecoratorHandle implements ExceptionMappingC
         return $this->stack->top()->decorate($this->innerCompiler);
     }
 
+    /** @return TCompiler */
+    public function omit(): ExceptionMappingCompiler
+    {
+        return $this->innerCompiler;
+    }
+
     /** @internal */
     public function deriveCompilerWith(ExceptionMappingCompilerHandleDeriver $deriver): ExceptionMappingCompiler
     {

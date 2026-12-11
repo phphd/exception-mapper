@@ -16,7 +16,6 @@ use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
-use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
@@ -78,18 +77,18 @@ final class CompilationDefectCollectingCompilerDeriver implements ExceptionMappi
 
     public function decorator(ExceptionMappingCompilerDecoratorHandle $decorator): ExceptionMappingCompiler
     {
-        $defectCollectingCompiler = $decorator->innerCompiler;
+        $compiler = $decorator->omit();
 
-        if (!$defectCollectingCompiler instanceof FaultTolerantExceptionMappingCompiler) {
+        if (!$compiler instanceof FaultTolerantExceptionMappingCompiler) {
             return $decorator->apply();
         }
 
-        /** @var FaultTolerantExceptionMappingCompiler<Reflector,ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher>,ExceptionMappingCompiler<Reflector,ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher>>> $defectCollectingCompiler */
+        /** @var FaultTolerantExceptionMappingCompiler<Reflector,ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher>,ExceptionMappingCompiler<Reflector,ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher>>> $compiler */
 
         return $this->defectCollecting( // float the defect collecting compiler decorator up
             $decorator->stack
                 ->top()
-                ->decorate($defectCollectingCompiler->compiler)
+                ->decorate($compiler->compiler)
         );
     }
 
