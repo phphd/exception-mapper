@@ -20,23 +20,23 @@ use function iterator_to_array;
 /**
  * @internal
  *
- * @template T of Throwable
+ * @template TException of Throwable
  *
- * @implements MatchConditionCompiler<T>
+ * @implements MatchConditionCompiler<TException>
  */
 final class CompositeMatchConditionCompiler implements MatchConditionCompiler
 {
     /** @api */
     public function __construct(
-        /** @var iterable<MatchConditionCompiler<T>> */
+        /** @var iterable<MatchConditionCompiler<TException>> */
         public readonly iterable $compilers,
     ) {
     }
 
     /**
-     * @param Catch_<T,T> $catch
+     * @param Catch_<TException,TException> $catch
      *
-     * @return ?CompositeMatchConditionBlueprint<T>
+     * @return ?CompositeMatchConditionBlueprint<TException>
      */
     public function compile(ReflectionProperty $property, Catch_ $catch): ?CompositeMatchConditionBlueprint
     {
@@ -50,8 +50,6 @@ final class CompositeMatchConditionCompiler implements MatchConditionCompiler
     }
 
     /**
-     * @template TException of Throwable
-     *
      * @param CompositeMatchConditionBlueprint<TException> $print
      *
      * @return CompositeMatchConditionBlueprint<TException>
@@ -72,8 +70,6 @@ final class CompositeMatchConditionCompiler implements MatchConditionCompiler
     }
 
     /**
-     * @template TException of Throwable
-     *
      * @param CompositeMatchConditionBlueprint<TException> $print
      *
      * @return Iterator<MatchConditionBlueprint<TException>>
@@ -91,9 +87,9 @@ final class CompositeMatchConditionCompiler implements MatchConditionCompiler
     }
 
     /**
-     * @param Catch_<T,T> $catch
+     * @param Catch_<TException,TException> $catch
      *
-     * @return Iterator<MatchConditionBlueprint<T>>
+     * @return Iterator<MatchConditionBlueprint<TException>>
      */
     private function conditionPrints(ReflectionProperty $property, Catch_ $catch): Iterator
     {

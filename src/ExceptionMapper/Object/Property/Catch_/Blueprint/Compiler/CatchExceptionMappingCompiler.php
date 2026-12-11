@@ -35,27 +35,30 @@ use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target;
 /**
  * @internal
  *
- * @implements ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>
+ * @template TException of Throwable = Throwable
+ *
+ * @implements ExceptionMappingCompiler<ReflectionAttribute<Catch_<TException,TException>>,CatchExceptionMatcherBlueprint<TException>>
  */
 final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
 {
     /** @api */
     public function __construct(
-        /** @var MatchConditionCompiler<Throwable> */
+        /** @var MatchConditionCompiler<TException> */
         private readonly MatchConditionCompiler $matchConditionCompiler,
-        /** @var ContainerInterface<class-string<ExceptionMatchFormatter<Throwable,mixed>>,ExceptionMatchFormatter<Throwable,mixed>> */
+        /** @var ContainerInterface<class-string<ExceptionMatchFormatter<TException,mixed>>,ExceptionMatchFormatter<TException,mixed>> */
         private readonly ContainerInterface $exceptionFormatterRegistry,
-        /** @var ContainerInterface<class-string<ExceptionMatchFormatter<Throwable,mixed>>,ExceptionMatchFormatterClassGenericNameUnion> */
+        /** @var ContainerInterface<class-string<ExceptionMatchFormatter<TException,mixed>>,ExceptionMatchFormatterClassGenericNameUnion> */
         private readonly ContainerInterface $formatterClassGenericNameRegistry,
     ) {
     }
 
     public function derivedWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
+        /** @var ExceptionMappingCompiler<ReflectionAttribute<Catch_<TException,TException>>,CatchExceptionMatcherBlueprint<TException>> */
         return $deriver->catch(target($this));
     }
 
-    /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */
+    /** @param ReflectionAttribute<Catch_<TException,TException>> $reflector */
     public function wrapException(Throwable $exception, Reflector $reflector, ?ReflectionProperty $property = null): CatchExceptionMappingPrintCompilationFailedException
     {
         Assert::notNull($property);
@@ -63,7 +66,11 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
         return new CatchExceptionMappingPrintCompilationFailedException($property, $exception);
     }
 
-    /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */
+    /**
+     * @param ReflectionAttribute<Catch_<TException,TException>> $reflector
+     *
+     * @return CatchExceptionMatcherBlueprint<TException>
+     */
     public function compile(Reflector $reflector, ?ReflectionProperty $property = null): CatchExceptionMatcherBlueprint
     {
         Assert::notNull($property);
@@ -76,31 +83,33 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /**
-     * @param CatchExceptionMatcherBlueprint<Throwable> $print
+     * @param CatchExceptionMatcherBlueprint<TException> $print
      *
-     * @return CatchExceptionMatcherBlueprint<Throwable>
+     * @return CatchExceptionMatcherBlueprint<TException>
      */
     public function materialize(ExceptionMatcherBlueprint $print): CatchExceptionMatcherBlueprint
     {
-        if (null !== $isNotCompositeConditionPrint = self::isConditionPrintNotComposite($print)) {
+        if (null !== $isNotCompositeConditionPrint = $this->isConditionPrintNotComposite($print)) {
             throw $isNotCompositeConditionPrint;
         }
 
+        /** @var class-string<CompositeMatchConditionCompiler<TException>> $compositeConditionCompiler */
+        $compositeConditionCompiler = CompositeMatchConditionCompiler::class; // @phpstan-ignore varTag.nativeType
+
         return new CatchExceptionMatcherBlueprint(
-            CompositeMatchConditionCompiler::materialize($print->conditionPrint),
+            $compositeConditionCompiler::materialize($print->conditionPrint),
             $print->formatterId,
             $print->messageTemplate,
         );
     }
 
     /**
-     * @param CatchExceptionMatcherBlueprint<Throwable> $print
+     * @param CatchExceptionMatcherBlueprint<TException> $print
      *
-     * @phpstan-assert-if-false CompositeMatchConditionBlueprint<Throwable> $print->conditionPrint
-     *
-     * @psalm-assert CompositeMatchConditionBlueprint<Throwable> $print->conditionPrint
+     * @phpstan-assert-if-false CompositeMatchConditionBlueprint<TException> $print->conditionPrint
+     * @psalm-assert CompositeMatchConditionBlueprint<TException> $print->conditionPrint
      */
-    private static function isConditionPrintNotComposite(CatchExceptionMatcherBlueprint $print): ?LogicException
+    private function isConditionPrintNotComposite(CatchExceptionMatcherBlueprint $print): ?LogicException
     {
         if ($print->conditionPrint instanceof CompositeMatchConditionBlueprint) {
             return null;
@@ -110,9 +119,9 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /**
-     * @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector
+     * @param ReflectionAttribute<Catch_<TException,TException>> $reflector
      *
-     * @return Catch_<Throwable,Throwable>
+     * @return Catch_<TException,TException>
      */
     private function instantiateCatch(ReflectionAttribute $reflector): Catch_
     {
@@ -124,9 +133,9 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /**
-     * @param Catch_<Throwable,Throwable> $catch
+     * @param Catch_<TException,TException> $catch
      *
-     * @return MatchConditionBlueprint<Throwable>
+     * @return MatchConditionBlueprint<TException>
      */
     private function compileMatchConditionPrint(ReflectionProperty $property, Catch_ $catch): MatchConditionBlueprint
     {
@@ -142,9 +151,9 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /**
-     * @param Catch_<Throwable,Throwable> $catch
+     * @param Catch_<TException,TException> $catch
      *
-     * @phpstan-return ?class-string<ExceptionMatchFormatter<Throwable,mixed>>
+     * @phpstan-return ?class-string<ExceptionMatchFormatter<TException,mixed>>
      *
      * @psalm-return ?class-string<ExceptionMatchFormatter>
      */
@@ -167,7 +176,7 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
         return $formatterId;
     }
 
-    /** @param class-string<ExceptionMatchFormatter<Throwable,mixed>> $formatterId */
+    /** @param class-string<ExceptionMatchFormatter<TException,mixed>> $formatterId */
     private function formatterIsNotRegistered(string $formatterId): ?UnregisteredExceptionMatchFormatterException
     {
         $qualifiedFormatter = new ExceptionMatchQualifiedFormatter($this->exceptionFormatterRegistry);
@@ -176,8 +185,10 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /**
-     * @param class-string<ExceptionMatchFormatter<Throwable,mixed>> $formatterId
-     * @param class-string<Throwable> $exceptionClass
+     * @param class-string<ExceptionMatchFormatter<TException,mixed>> $formatterId
+     * @param class-string<TException> $exceptionClass
+     *
+     * @return ?ExceptionMatchFormatterDoesNotTakeExceptionTypeException<TException>
      */
     private function formatterDoesNotTakeExceptionType(string $formatterId, string $exceptionClass): ?ExceptionMatchFormatterDoesNotTakeExceptionTypeException
     {
@@ -190,7 +201,7 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
         return new ExceptionMatchFormatterDoesNotTakeExceptionTypeException($formatterId, $doesNotTakeException);
     }
 
-    /** @param class-string<ExceptionMatchFormatter<Throwable,mixed>> $formatterId */
+    /** @param class-string<ExceptionMatchFormatter<TException,mixed>> $formatterId */
     private function getFormatterClassGenericNameUnion(string $formatterId): ExceptionMatchFormatterClassGenericNameUnion
     {
         return $this->formatterClassGenericNameRegistry->get($formatterId);

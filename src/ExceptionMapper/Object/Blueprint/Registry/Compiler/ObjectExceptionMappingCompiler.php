@@ -21,15 +21,17 @@ use ReflectionProperty;
 use Reflector;
 use Throwable;
 
-use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\reference;
 use function is_array;
 use function iterator_to_array;
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\reference;
 use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target;
 
 /**
  * @internal
  *
- * @implements ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>
+ * @template T of object = object
+ *
+ * @implements ExceptionMappingCompiler<ReflectionClass<T>,ObjectExceptionMatcherBlueprint<T>>
  */
 final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
 {
@@ -43,6 +45,7 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
 
     public function derivedWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
+        /** @var ExceptionMappingCompiler<ReflectionClass<T>,ObjectExceptionMatcherBlueprint<T>> */
         return $deriver->object(target(new self(
             $deriver->property(reference($this->propertyCompiler)),
             $deriver->cascadeProperty(reference($this->cascadePropertyCompiler)),
@@ -55,16 +58,16 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
         return [] !== $reflectionClass->getAttributes(Try_::class);
     }
 
-    /** @param ReflectionClass<object> $reflector */
+    /** @param ReflectionClass<T> $reflector */
     public function wrapException(Throwable $exception, Reflector $reflector): ObjectExceptionMappingPrintCompilationFailedException
     {
         return new ObjectExceptionMappingPrintCompilationFailedException($reflector, $exception);
     }
 
     /**
-     * @param ReflectionClass<object> $reflector
+     * @param ReflectionClass<T> $reflector
      *
-     * @return ?ObjectExceptionMatcherBlueprint<object>
+     * @return ?ObjectExceptionMatcherBlueprint<T>
      */
     public function compile(Reflector $reflector): ?ObjectExceptionMatcherBlueprint
     {
@@ -91,9 +94,9 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /**
-     * @param ObjectExceptionMatcherBlueprint<object> $print
+     * @param ObjectExceptionMatcherBlueprint<T> $print
      *
-     * @return ObjectExceptionMatcherBlueprint<object>
+     * @return ObjectExceptionMatcherBlueprint<T>
      */
     public function materialize(ExceptionMatcherBlueprint $print): ObjectExceptionMatcherBlueprint
     {

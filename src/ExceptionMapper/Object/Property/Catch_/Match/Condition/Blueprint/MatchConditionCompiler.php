@@ -11,14 +11,14 @@ use Throwable;
 /**
  * @api
  *
- * @template T of Throwable
+ * @template TException of Throwable
  */
 interface MatchConditionCompiler
 {
     /**
-     * @param Catch_<T,T> $catch
+     * @param Catch_<TException,TException> $catch
      *
-     * @return ?MatchConditionBlueprint<T>
+     * @return ?MatchConditionBlueprint<TException>
      */
     public function compile(ReflectionProperty $property, Catch_ $catch): ?MatchConditionBlueprint;
 }
