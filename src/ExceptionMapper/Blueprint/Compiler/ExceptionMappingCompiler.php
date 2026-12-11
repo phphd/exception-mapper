@@ -11,15 +11,11 @@ use Reflector;
 use Throwable;
 
 /**
- * Compiles the mapping declared on a single reflection element into an exception-matching print.
- *
  * @internal
  *
  * @template TReflector of Reflector
  *
  * @template TPrint of ExceptionMatcherBlueprint
- *
- * @method ExceptionMappingPrintCompilationFailedException wrapException(Throwable $exception, TReflector $reflector)
  */
 interface ExceptionMappingCompiler
 {
@@ -29,6 +25,9 @@ interface ExceptionMappingCompiler
      * @internal
      */
     public function derivedWith(ExceptionMappingCompilerDeriver $deriver): self;
+
+    /** @param TReflector $reflector */
+    public function wrapException(Throwable $exception, Reflector $reflector): ExceptionMappingPrintCompilationFailedException;
 
     /**
      * @param TReflector $reflector

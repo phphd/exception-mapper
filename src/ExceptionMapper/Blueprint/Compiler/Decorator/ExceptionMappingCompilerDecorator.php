@@ -6,8 +6,10 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
+use Throwable;
 
 use function get_object_vars;
 
@@ -33,6 +35,12 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
         $decoratorStackDeriver->addToStack($this);
 
         return $this->compiler->derivedWith($decoratorStackDeriver);
+    }
+
+    /** @param TReflector $reflector */
+    final public function wrapException(Throwable $exception, Reflector $reflector, mixed ...$context): ExceptionMappingPrintCompilationFailedException
+    {
+        return $this->compiler->wrapException($exception, $reflector, ...$context);
     }
 
     /**
