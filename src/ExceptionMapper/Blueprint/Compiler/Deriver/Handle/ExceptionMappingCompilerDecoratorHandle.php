@@ -38,6 +38,18 @@ final class ExceptionMappingCompilerDecoratorHandle implements ExceptionMappingC
         return $this->innerCompiler;
     }
 
+    /**
+     * @template TInnerCompiler of ExceptionMappingCompiler
+     *
+     * @param TInnerCompiler $compiler
+     *
+     * @return self<TInnerCompiler>
+     */
+    public function __invoke(ExceptionMappingCompiler $compiler): self
+    {
+        return new self($this->stack, $compiler);
+    }
+
     /** @internal */
     public function deriveCompilerWith(ExceptionMappingCompilerHandleDeriver $deriver): ExceptionMappingCompiler
     {

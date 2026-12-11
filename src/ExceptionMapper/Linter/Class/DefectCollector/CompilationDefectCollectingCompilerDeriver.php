@@ -77,7 +77,7 @@ final class CompilationDefectCollectingCompilerDeriver implements ExceptionMappi
 
     public function decorator(ExceptionMappingCompilerDecoratorHandle $decorator): ExceptionMappingCompiler
     {
-        $compiler = $decorator->omit();
+        $compiler = $decorator->innerCompiler;
 
         if (!$compiler instanceof FaultTolerantExceptionMappingCompiler) {
             return $decorator->apply();
@@ -85,11 +85,8 @@ final class CompilationDefectCollectingCompilerDeriver implements ExceptionMappi
 
         /** @var FaultTolerantExceptionMappingCompiler<Reflector,ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher>,ExceptionMappingCompiler<Reflector,ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcher>>> $compiler */
 
-        return $this->defectCollecting( // float the defect collecting compiler decorator up
-            $decorator->stack
-                ->top()
-                ->decorate($compiler->compiler)
-        );
+        // Float the defect collecting compiler decorator up
+        return $this->defectCollecting($decorator($compiler->compiler)->apply());
     }
 
     public function target(ExceptionMappingTargetCompilerHandle $target): ExceptionMappingCompiler
