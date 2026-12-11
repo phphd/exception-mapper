@@ -183,15 +183,21 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
     }
 
     /** @internal */
-    public static function isDebugDisabled(ContainerBuilder $container): bool
-    {
-        return $container->hasParameter('kernel.debug') && false === $container->getParameter('kernel.debug');
-    }
-
-    /** @internal */
     public static function isFaultTolerantMode(ContainerBuilder $container): bool
     {
         return self::isDebugDisabled($container);
+    }
+
+    /** @internal */
+    public static function isDebugDisabled(ContainerBuilder $container): bool
+    {
+        return $container->hasParameter('kernel.debug') && !self::isDebugEnabled($container);
+    }
+
+    /** @internal */
+    public static function isDebugEnabled(ContainerBuilder $container): bool
+    {
+        return $container->hasParameter('kernel.debug') && true === $container->getParameter('kernel.debug');
     }
 
     /** @internal */
