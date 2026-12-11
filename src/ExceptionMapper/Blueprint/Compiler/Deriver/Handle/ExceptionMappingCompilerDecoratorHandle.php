@@ -27,7 +27,7 @@ final class ExceptionMappingCompilerDecoratorHandle implements ExceptionMappingC
     }
 
     /** @return TCompiler */
-    public function decorate(): ExceptionMappingCompiler
+    public function apply(): ExceptionMappingCompiler
     {
         return $this->stack->top()->decorate($this->innerCompiler);
     }

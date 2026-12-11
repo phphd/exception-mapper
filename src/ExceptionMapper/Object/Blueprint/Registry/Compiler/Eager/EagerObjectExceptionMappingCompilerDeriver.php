@@ -61,7 +61,7 @@ final class EagerObjectExceptionMappingCompilerDeriver implements ExceptionMappi
 
     public function decorator(ExceptionMappingCompilerDecoratorHandle $decorator): ExceptionMappingCompiler
     {
-        return $decorator->decorate();
+        return $decorator->apply();
     }
 
     public function target(ExceptionMappingTargetCompilerHandle $target): ExceptionMappingCompiler
