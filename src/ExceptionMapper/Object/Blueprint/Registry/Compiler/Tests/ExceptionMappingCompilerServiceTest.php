@@ -7,6 +7,7 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Tests;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionWrappingExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\BundleTestCase;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler;
@@ -15,6 +16,7 @@ use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\CascadeProp
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\CatchExceptionMappingCompiler;
 use ReflectionClass;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\VarExporter\LazyObjectInterface;
 
 /**
  * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperBundle
@@ -55,8 +57,8 @@ final class ExceptionMappingCompilerServiceTest extends BundleTestCase
         $objectCompiler = $exceptionWrapper->compiler;
         self::assertInstanceOf(ObjectExceptionMappingCompiler::class, $objectCompiler);
 
-        self::assertPropertyCompiler($objectCompiler->propertyCompiler);
-        self::assertCascadePropertyCompiler($objectCompiler->cascadePropertyCompiler);
+        self::assertPropertyCompiler(self::lazy($objectCompiler->propertyCompiler));
+        self::assertCascadePropertyCompiler(self::lazy($objectCompiler->cascadePropertyCompiler));
     }
 
     private static function assertPropertyCompiler(object $compiler): void
@@ -92,5 +94,17 @@ final class ExceptionMappingCompilerServiceTest extends BundleTestCase
 
         $cascadePropertyCompiler = $exceptionWrapper->compiler;
         self::assertInstanceOf(CascadePropertyExceptionMappingCompiler::class, $cascadePropertyCompiler);
+    }
+
+    private static function lazy(object $service): object
+    {
+        if (PhdExceptionMapperExtension::nativeProxiesAreSupported()) {
+            return $service;
+        }
+
+        self::assertInstanceOf(LazyObjectInterface::class, $service);
+        self::assertFalse($service->isLazyObjectInitialized());
+
+        return $service->initializeLazyObject();
     }
 }
