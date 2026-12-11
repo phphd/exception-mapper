@@ -42,7 +42,7 @@ final class FaultTolerantExceptionMapperDecorationCompilerPassUnitTest extends T
             ->register(FailingExceptionMapper::class, FailingExceptionMapper::class)
             ->setAutoconfigured(autoconfigured: true)
             ->setPublic(boolean: true)
-            ->setLazy(true)
+            ->setLazy(lazy: true)
         ;
 
         if (is_string($interface = $extension->hintLazy(ExceptionMapper::class))) {

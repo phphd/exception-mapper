@@ -63,7 +63,7 @@ final class CompositeMatchConditionCompiler implements MatchConditionCompiler
         $prints = iterator_to_array(self::unwrapPrints($print), preserve_keys: false);
 
         if ([] === $prints) {
-            throw new LogicException('#[Catch_] condition is compiled to an empty condition, so it would\'ve matched any exception');
+            throw new LogicException("#[Catch_] condition is compiled to an empty condition, so it would've matched any exception");
         }
 
         return new CompositeMatchConditionBlueprint($prints);

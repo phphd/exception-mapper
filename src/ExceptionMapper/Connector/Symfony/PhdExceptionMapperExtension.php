@@ -258,11 +258,8 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
  */
 function aliasTo(string $referenceId): Closure
 {
-    return static function (ServiceConfigurator $alias) use ($referenceId): ServiceConfigurator {
-        return $alias
-            ->share(false)
-            ->factory('current')
-            ->args([[service($referenceId)]])
-        ;
-    };
+    return static fn(ServiceConfigurator $alias): ServiceConfigurator => $alias
+        ->share(shared: false)
+        ->factory('current')
+        ->args([[service($referenceId)]]);
 }

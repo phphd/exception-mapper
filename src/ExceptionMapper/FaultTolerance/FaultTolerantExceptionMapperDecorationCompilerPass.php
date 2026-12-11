@@ -52,6 +52,6 @@ final class FaultTolerantExceptionMapperDecorationCompilerPass implements Compil
             ]))
         ;
 
-        $mapper->setLazy(false)->clearTag('proxy');
+        $mapper->setLazy(lazy: false)->clearTag('proxy');
     }
 }
