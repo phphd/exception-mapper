@@ -11,6 +11,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
+use function array_filter;
 use function array_keys;
 
 /** @internal */
@@ -35,14 +36,22 @@ final class FaultTolerantExceptionMapperDecorationCompilerPass implements Compil
 
     private static function decorateWithFaultTolerance(ContainerBuilder $container, string $mapperId): void
     {
+        $mapper = $container->getDefinition($mapperId);
+
         $container
             ->register($decoratorId = FaultTolerantExceptionMapper::class.'<'.$mapperId.'>', FaultTolerantExceptionMapper::class)
             ->setDecoratedService($mapperId)
+            ->setLazy($mapper->isLazy())
             ->setArguments([
                 new Reference($decoratorId.'.inner'),
                 new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ])
-            ->addTag('monolog.logger', PhdExceptionMapperExtension::LOGGER_CHANNEL_TAG)
+            ->setTags(array_filter([
+                'monolog.logger' => [PhdExceptionMapperExtension::LOGGER_CHANNEL_TAG],
+                'proxy' => $mapper->getTag('proxy'),
+            ]))
         ;
+
+        $mapper->setLazy(false)->clearTag('proxy');
     }
 }

@@ -22,7 +22,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 return static function (ContainerConfigurator $configurator, ContainerBuilder $container): void {
     $services = $configurator->services();
 
-    /** @var Closure(class-string):((bool|class-string)) $hintLazy */
+    /** @var Closure():((bool|class-string)) $hintLazy */
     $hintLazy = $container->get('phd_exception_mapper.hint_lazy_proxy');
 
     $services
@@ -44,13 +44,13 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     ;
     $propertyCompiler = $services
         ->set(ObjectExceptionMappingCompiler::class.'::$propertyCompiler', ExceptionMappingCompiler::class)
-        ->lazy($hintLazy(ExceptionMappingCompiler::class))
+        ->lazy($hintLazy())
     ;
     aliasTo(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>')($propertyCompiler);
 
     $cascadePropertyCompiler = $services
         ->set(ObjectExceptionMappingCompiler::class.'::$cascadePropertyCompiler', ExceptionMappingCompiler::class)
-        ->lazy($hintLazy(ExceptionMappingCompiler::class))
+        ->lazy($hintLazy())
     ;
     aliasTo(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMatcherBlueprint::class.'>')($cascadePropertyCompiler);
 };

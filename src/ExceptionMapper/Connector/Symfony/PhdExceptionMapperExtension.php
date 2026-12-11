@@ -154,9 +154,15 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
         $this->failOnUnresolvedBackwardCompatibilityBreaks($container);
     }
 
-    /** For those services, which are better to be lazy. */
-    public function hintLazy(string $interface): bool|string
+    /** For those services that are better to be lazy. */
+    public function hintLazy(?string $interface = null): bool|string
     {
+        if (null === $interface) {
+            // Service alias: the interface is specified in definition;
+            // only generated proxies allow it.
+            return $this->generatedProxiesAllowed;
+        }
+
         if (!$this->generatedProxiesAllowed && !$this->nativeProxiesAllowed) {
             return false;
         }
@@ -164,14 +170,15 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
         return $this->lazyProxy($interface);
     }
 
-    /** @codeCoverageIgnore - A pre-PHP8.4 path is covered by CI */
+    /** @codeCoverageIgnore - A pre-PHP8.4 path is covered by other CI runs */
     public function lazyProxy(string $interface): bool|string
     {
         if (!$this->nativeProxiesAllowed) {
-            return $interface; // Interface-Proxying the services requiring laziness.
+            return $interface; // Interface-Proxying by means of Symfony
         }
 
-        // Not returning interface so that Symfony uses native proxy
+        // Returning true so that Symfony decides proxy on the actual class name instead of interface:
+        // Interface proxying can't use native capabilities yet.
         return true;
     }
 

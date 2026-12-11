@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\FaultTolerance\Tests;
 
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
+use PhPhD\ExceptionMapper\Connector\Symfony\Tests\Trait\AssertLazyService;
+use PhPhD\ExceptionMapper\ExceptionMapper;
 use PhPhD\ExceptionMapper\FaultTolerance\FaultTolerantExceptionMapper;
 use PhPhD\ExceptionMapper\FaultTolerance\Tests\Stub\FailingExceptionMapper;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+
+use function is_string;
 
 /**
  * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension
@@ -18,23 +22,32 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  */
 final class FaultTolerantExceptionMapperDecorationCompilerPassUnitTest extends TestCase
 {
+    use AssertLazyService;
+
     private ContainerBuilder $container;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->container = (new PhdExceptionMapperExtension())->getContainer([
+        $extension = new PhdExceptionMapperExtension(generatedProxiesAllowed: true);
+
+        $this->container = $extension->getContainer([
             'kernel.environment' => 'test',
             'kernel.build_dir' => __DIR__.'/var',
             'kernel.debug' => false,
         ]);
 
-        $this->container
+        $mapper = $this->container
             ->register(FailingExceptionMapper::class, FailingExceptionMapper::class)
             ->setAutoconfigured(autoconfigured: true)
             ->setPublic(boolean: true)
+            ->setLazy(true)
         ;
+
+        if (is_string($interface = $extension->hintLazy(ExceptionMapper::class))) {
+            $mapper->addTag('proxy', ['interface' => $interface]);
+        }
     }
 
     /** Standalone-using clients that don't specify debug mode should encounter mapper's exception */
@@ -60,6 +73,8 @@ final class FaultTolerantExceptionMapperDecorationCompilerPassUnitTest extends T
     {
         $this->container->compile();
 
-        self::assertInstanceOf(FaultTolerantExceptionMapper::class, $this->container->get(FailingExceptionMapper::class));
+        $faultTolerantMapper = self::assertLazyService($this->container->get(FailingExceptionMapper::class));
+        self::assertInstanceOf(FaultTolerantExceptionMapper::class, $faultTolerantMapper);
+        self::assertInstanceOf(FailingExceptionMapper::class, $faultTolerantMapper->mapper);
     }
 }
