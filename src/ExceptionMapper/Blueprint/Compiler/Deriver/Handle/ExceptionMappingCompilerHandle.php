@@ -48,7 +48,7 @@ function reference(ExceptionMappingCompiler $referencedCompiler): ExceptionMappi
  */
 function decorator(SplStack $decoratorStack, ExceptionMappingCompiler $innerCompiler): ExceptionMappingCompilerDecoratorHandle
 {
-    return new ExceptionMappingCompilerDecoratorHandle($decoratorStack, $innerCompiler);
+    return new ExceptionMappingCompilerDecoratorHandle(clone $decoratorStack, $innerCompiler);
 }
 
 /**

@@ -47,7 +47,7 @@ final class ExceptionMappingCompilerDecoratorHandle implements ExceptionMappingC
      */
     public function __invoke(ExceptionMappingCompiler $compiler): self
     {
-        return new self($this->stack, $compiler);
+        return new self(clone $this->stack, $compiler);
     }
 
     /** @internal */
