@@ -64,11 +64,7 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
         return $propertyPrint;
     }
 
-    /**
-     * @param PropertyExceptionMatcherBlueprint $print
-     *
-     * @noinspection PhpParamsInspection
-     */
+    /** @param PropertyExceptionMatcherBlueprint $print */
     public function materialize(ExceptionMatcherBlueprint $print): PropertyExceptionMatcherBlueprint
     {
         if (is_array($print->catchPrints)) {
@@ -77,7 +73,7 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
 
         return new PropertyExceptionMatcherBlueprint(
             $print->property,
-            iterator_to_array($print->catchPrints, preserve_keys: false),
+            iterator_to_array($this->materializeCatchPrints($print->catchPrints), preserve_keys: false),
         );
     }
 
@@ -94,6 +90,18 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
             if (null !== $catchPrint = $this->catchCompiler->compile($catchAttribute, $property)) { // @phpstan-ignore arguments.count
                 yield $catchPrint;
             }
+        }
+    }
+
+    /**
+     * @param iterable<CatchExceptionMatcherBlueprint<Throwable>> $catchPrints
+     *
+     * @return Generator<int,CatchExceptionMatcherBlueprint<Throwable>>
+     */
+    private function materializeCatchPrints(iterable $catchPrints): Generator
+    {
+        foreach ($catchPrints as $catchPrint) {
+            yield $this->catchCompiler->materialize($catchPrint);
         }
     }
 }

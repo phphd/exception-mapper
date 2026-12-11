@@ -101,11 +101,17 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     public function materialize(ExceptionMatcherBlueprint $print): ObjectExceptionMatcherBlueprint
     {
         if (!is_array($print->catchPropertyPrints)) {
-            $catchPropertyPrints = iterator_to_array($print->catchPropertyPrints, preserve_keys: false);
+            $catchPropertyPrints = iterator_to_array(
+                $this->materializeCatchPropertyPrints($print->catchPropertyPrints),
+                preserve_keys: false,
+            );
         }
 
         if (!is_array($print->cascadePropertyPrints)) {
-            $cascadePropertyPrints = iterator_to_array($print->cascadePropertyPrints, preserve_keys: false);
+            $cascadePropertyPrints = iterator_to_array(
+                $this->materializeCascadePropertyPrints($print->cascadePropertyPrints),
+                preserve_keys: false,
+            );
         }
 
         if (!isset($catchPropertyPrints) && !isset($cascadePropertyPrints)) {
@@ -134,6 +140,18 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /**
+     * @param iterable<PropertyExceptionMatcherBlueprint> $catchPropertyPrints
+     *
+     * @return Generator<int,PropertyExceptionMatcherBlueprint>
+     */
+    private function materializeCatchPropertyPrints(iterable $catchPropertyPrints): Generator
+    {
+        foreach ($catchPropertyPrints as $catchPropertyPrint) {
+            yield $this->propertyCompiler->materialize($catchPropertyPrint);
+        }
+    }
+
+    /**
      * @param list<ReflectionProperty> $reflectionProperties
      *
      * @return Generator<int,CascadePropertyExceptionMatcherBlueprint>
@@ -144,6 +162,18 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
             if (null !== $cascadePropertyPrint = $this->cascadePropertyCompiler->compile($reflectionProperty)) {
                 yield $cascadePropertyPrint;
             }
+        }
+    }
+
+    /**
+     * @param iterable<CascadePropertyExceptionMatcherBlueprint> $cascadePropertyPrints
+     *
+     * @return Generator<int,CascadePropertyExceptionMatcherBlueprint>
+     */
+    private function materializeCascadePropertyPrints(iterable $cascadePropertyPrints): Generator
+    {
+        foreach ($cascadePropertyPrints as $cascadePropertyPrint) {
+            yield $this->cascadePropertyCompiler->materialize($cascadePropertyPrint);
         }
     }
 }

@@ -30,6 +30,7 @@ use Reflector;
 use Throwable;
 use Webmozart\Assert\Assert;
 
+use function is_array;
 use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target;
 
 /**
@@ -91,6 +92,11 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     {
         if (null !== $isNotCompositeConditionPrint = $this->isConditionPrintNotComposite($print)) {
             throw $isNotCompositeConditionPrint;
+        }
+
+        /* @noinspection PhpPossiblePolymorphicInvocationInspection*/
+        if (is_array($print->conditionPrint->prints)) {
+            return $print;
         }
 
         /** @var class-string<CompositeMatchConditionCompiler<TException>> $compositeConditionCompiler */
