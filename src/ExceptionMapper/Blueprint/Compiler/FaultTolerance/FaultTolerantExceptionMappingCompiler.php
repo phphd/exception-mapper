@@ -29,11 +29,6 @@ final class FaultTolerantExceptionMappingCompiler extends ExceptionMappingCompil
     ) {
     }
 
-    /**
-     * @param TReflector $reflector
-     *
-     * @return null|TPrint
-     */
     public function compile(Reflector $reflector, mixed ...$context): ?ExceptionMatcherBlueprint
     {
         try {

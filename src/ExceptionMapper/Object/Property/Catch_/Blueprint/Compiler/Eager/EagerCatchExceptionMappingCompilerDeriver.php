@@ -11,6 +11,7 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingComp
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerHandle;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerReferenceHandle;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingTargetCompilerHandle;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
@@ -43,6 +44,6 @@ final class EagerCatchExceptionMappingCompilerDeriver implements ExceptionMappin
 
     public function target(ExceptionMappingTargetCompilerHandle $target): ExceptionMappingCompiler
     {
-        return new EagerCatchExceptionMappingCompiler($target->compiler);
+        return new EagerExceptionMappingCompiler($target->compiler);
     }
 }
