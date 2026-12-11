@@ -33,7 +33,7 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
     ) {
     }
 
-    public function derivedWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
+    public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
         return $deriver->cascadeProperty(target($this));
     }

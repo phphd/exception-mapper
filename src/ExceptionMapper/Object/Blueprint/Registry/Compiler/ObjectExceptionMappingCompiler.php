@@ -43,7 +43,7 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function derivedWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
+    public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
         /** @var ExceptionMappingCompiler<ReflectionClass<T>,ObjectExceptionMatcherBlueprint<T>> */
         return $deriver->object(target(new self(

@@ -24,7 +24,7 @@ interface ExceptionMappingCompiler
      *
      * @internal
      */
-    public function derivedWith(ExceptionMappingCompilerDeriver $deriver): self;
+    public function deriveWith(ExceptionMappingCompilerDeriver $deriver): self;
 
     /** @param TReflector $reflector */
     public function wrapException(Throwable $exception, Reflector $reflector): ExceptionMappingPrintCompilationFailedException;

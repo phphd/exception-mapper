@@ -73,7 +73,7 @@ final class CompilationDefectCollectingCompilerDeriver implements ExceptionMappi
     public function reference(ExceptionMappingCompilerReferenceHandle $reference): ExceptionMappingCompiler
     {
         // Deriving inner (property and catch) defect collecting compilers.
-        return $reference->referencedCompiler->derivedWith($this);
+        return $reference->referencedCompiler->deriveWith($this);
     }
 
     public function decorator(ExceptionMappingCompilerDecoratorHandle $decorator): ExceptionMappingCompiler

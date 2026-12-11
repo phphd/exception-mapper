@@ -28,13 +28,13 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
     /** @var TCompiler */
     public readonly ExceptionMappingCompiler $compiler; // @phpstan-ignore property.uninitializedReadonly
 
-    final public function derivedWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
+    final public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
         $decoratorStackDeriver = DecoratorStackExceptionMappingCompilerDeriver::of($deriver);
 
         $decoratorStackDeriver->addToStack($this);
 
-        return $this->compiler->derivedWith($decoratorStackDeriver);
+        return $this->compiler->deriveWith($decoratorStackDeriver);
     }
 
     /** @param TReflector $reflector */

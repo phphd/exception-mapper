@@ -39,7 +39,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ->set(ClassMappingLinter::class.'::$objectPrintCompiler', ExceptionMappingCompiler::class)
         ->factory([
             service(EagerExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'),
-            'derivedWith',
+            'deriveWith',
         ])->args([
             service(CompilationDefectCollectingCompilerDeriver::class),
         ])
@@ -48,7 +48,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ->set(ClassMappingLinter::class.'::$propertyPrintCompiler', ExceptionMappingCompiler::class)
         ->factory([
             service(EagerExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),
-            'derivedWith',
+            'deriveWith',
         ])->args([
             service(CompilationDefectCollectingCompilerDeriver::class),
         ])

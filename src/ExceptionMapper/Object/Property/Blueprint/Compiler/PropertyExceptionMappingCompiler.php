@@ -37,7 +37,7 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function derivedWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
+    public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
         return $deriver->property(target(new self(
             $deriver->catch(reference($this->catchCompiler)),
