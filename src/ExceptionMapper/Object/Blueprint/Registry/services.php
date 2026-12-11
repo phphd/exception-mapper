@@ -29,9 +29,10 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     $services
         ->set(ObjectExceptionMatcherBlueprintRegistry::class, CompilingObjectExceptionMatcherBlueprintRegistry::class)
         ->args([
-            service(PhdExceptionMapperExtension::isDebugEnabled($container)
-                ? EagerExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'
-                : ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'
+            service(
+                PhdExceptionMapperExtension::isDebugEnabled($container)
+                    ? EagerExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'
+                    : ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>',
             ),
         ])
     ;

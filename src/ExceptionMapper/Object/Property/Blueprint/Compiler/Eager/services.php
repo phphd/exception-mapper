@@ -37,5 +37,6 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
                 ->args([
                     service(EagerExceptionMappingCompiler::class.'<'.ReflectionAttribute::class.'<'.Catch_::class.'>,'.CatchExceptionMatcherBlueprint::class.'>'),
                 ]),
-        ]);
+        ])
+    ;
 };

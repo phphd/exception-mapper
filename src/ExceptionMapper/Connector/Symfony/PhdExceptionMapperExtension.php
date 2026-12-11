@@ -38,7 +38,9 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
 {
     public const ALIAS = 'phd_exception_mapper';
 
-    public const LOGGER_CHANNEL_TAG = ['channel' => 'phd_exception_mapper'];
+    public const LOGGER_CHANNEL_TAG = [
+        'channel' => 'phd_exception_mapper',
+    ];
 
     private readonly bool $nativeProxiesAllowed;
 
@@ -261,5 +263,6 @@ function aliasTo(string $referenceId): Closure
     return static fn(ServiceConfigurator $alias): ServiceConfigurator => $alias
         ->share(shared: false)
         ->factory('current')
-        ->args([[service($referenceId)]]);
+        ->args([[service($referenceId)]])
+    ;
 }

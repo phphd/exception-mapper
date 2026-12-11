@@ -32,5 +32,6 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
             'deriveWith',
         ])->args([
             inline_service(EagerCatchExceptionMappingCompilerDeriver::class),
-        ]);
+        ])
+    ;
 };

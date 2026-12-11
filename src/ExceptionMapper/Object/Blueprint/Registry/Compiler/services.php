@@ -35,7 +35,6 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
                     ->args([
                         // #[Autowire(lazy: ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>')]
                         '$propertyCompiler' => service(ObjectExceptionMappingCompiler::class.'::$propertyCompiler'),
-
                         // #[Autowire(lazy: ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMatcherBlueprint::class.'>')]
                         '$cascadePropertyCompiler' => service(ObjectExceptionMappingCompiler::class.'::$cascadePropertyCompiler'),
                     ]),

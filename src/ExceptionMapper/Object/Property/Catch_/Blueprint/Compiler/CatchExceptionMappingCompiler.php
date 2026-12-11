@@ -94,7 +94,7 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
             throw $isNotCompositeConditionPrint;
         }
 
-        /* @noinspection PhpPossiblePolymorphicInvocationInspection*/
+        /* @noinspection PhpPossiblePolymorphicInvocationInspection */
         if (is_array($print->conditionPrint->prints)) {
             return $print;
         }
