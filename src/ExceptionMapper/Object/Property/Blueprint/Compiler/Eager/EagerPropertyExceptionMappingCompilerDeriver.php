@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerSubtreeDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\Deriver\ExceptionMappingCompilerHandleDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerDecoratorHandle;
@@ -26,10 +25,8 @@ use Webmozart\Assert\Assert;
  *
  * @implements ExceptionMappingCompilerHandleDeriver<ExceptionMappingCompiler<ReflectionProperty,PropertyExceptionMatcherBlueprint>>
  */
-final class EagerPropertyExceptionMappingCompilerDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerHandleDeriver
+final class EagerPropertyExceptionMappingCompilerDeriver extends ExceptionMappingCompilerSubtreeDeriver implements ExceptionMappingCompilerHandleDeriver
 {
-    use ExceptionMappingCompilerSubtreeDeriver;
-
     /** @api */
     public function __construct(
         /** @var ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>> */

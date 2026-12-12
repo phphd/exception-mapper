@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager;
 
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerSubtreeDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\Deriver\ExceptionMappingCompilerHandleDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerDecoratorHandle;
@@ -23,10 +22,8 @@ use Throwable;
  *
  * @implements ExceptionMappingCompilerHandleDeriver<ExceptionMappingCompiler<ReflectionAttribute<Catch_<Throwable,Throwable>>,CatchExceptionMatcherBlueprint<Throwable>>>
  */
-final class EagerCatchExceptionMappingCompilerDeriver implements ExceptionMappingCompilerDeriver, ExceptionMappingCompilerHandleDeriver
+final class EagerCatchExceptionMappingCompilerDeriver extends ExceptionMappingCompilerSubtreeDeriver implements ExceptionMappingCompilerHandleDeriver
 {
-    use ExceptionMappingCompilerSubtreeDeriver;
-
     public function catch(ExceptionMappingCompilerHandle $catchHandle): ExceptionMappingCompiler
     {
         return $catchHandle->deriveCompilerWith($this);

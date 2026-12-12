@@ -6,34 +6,29 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver;
 
 use BadMethodCallException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerHandle;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 
 use function sprintf;
 
-/**
- * @internal
- *
- * @phpstan-require-implements ExceptionMappingCompilerDeriver
- *
- * @psalm-require-implements ExceptionMappingCompilerDeriver
- */
-trait ExceptionMappingCompilerSubtreeDeriver
+/** @internal */
+abstract class ExceptionMappingCompilerSubtreeDeriver implements ExceptionMappingCompilerDeriver
 {
-    public function object(ExceptionMappingCompilerHandle $objectHandle): never
+    public function object(ExceptionMappingCompilerHandle $objectHandle): ExceptionMappingCompiler
     {
         throw $this->badMethodCallException(__FUNCTION__);
     }
 
-    public function property(ExceptionMappingCompilerHandle $propertyHandle): never
+    public function property(ExceptionMappingCompilerHandle $propertyHandle): ExceptionMappingCompiler
     {
         throw $this->badMethodCallException(__FUNCTION__);
     }
 
-    public function cascadeProperty(ExceptionMappingCompilerHandle $cascadePropertyHandle): never
+    public function cascadeProperty(ExceptionMappingCompilerHandle $cascadePropertyHandle): ExceptionMappingCompiler
     {
         throw $this->badMethodCallException(__FUNCTION__);
     }
 
-    public function catch(ExceptionMappingCompilerHandle $catchHandle): never
+    public function catch(ExceptionMappingCompilerHandle $catchHandle): ExceptionMappingCompiler
     {
         throw $this->badMethodCallException(__FUNCTION__);
     }
