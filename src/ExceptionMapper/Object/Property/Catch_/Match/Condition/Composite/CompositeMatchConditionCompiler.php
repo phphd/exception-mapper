@@ -64,9 +64,11 @@ final class CompositeMatchConditionCompiler implements MatchConditionCompiler
     }
 
     /**
-     * @param CompositeMatchConditionBlueprint<TException> $print
+     * @template TPrintException of Throwable
      *
-     * @return CompositeMatchConditionBlueprint<TException>
+     * @param CompositeMatchConditionBlueprint<TPrintException> $print
+     *
+     * @return CompositeMatchConditionBlueprint<TPrintException>
      */
     public static function materialize(CompositeMatchConditionBlueprint $print): CompositeMatchConditionBlueprint
     {
@@ -84,15 +86,17 @@ final class CompositeMatchConditionCompiler implements MatchConditionCompiler
     }
 
     /**
-     * @param CompositeMatchConditionBlueprint<TException> $print
+     * @template TPrintException of Throwable
      *
-     * @return Iterator<MatchConditionBlueprint<TException>>
+     * @param CompositeMatchConditionBlueprint<TPrintException> $print
+     *
+     * @return Iterator<MatchConditionBlueprint<TPrintException>>
      */
     private static function unwrapPrints(CompositeMatchConditionBlueprint $print): Iterator
     {
         foreach ($print->prints as $nestedPrint) {
             if ($nestedPrint instanceof CompositeMatchConditionBlueprint) {
-                /** @var CompositeMatchConditionBlueprint<TException> $nestedPrint */
+                /** @phpstan-var CompositeMatchConditionBlueprint<TPrintException> $nestedPrint */
                 yield from self::unwrapPrints($nestedPrint);
             } else {
                 yield $nestedPrint;
