@@ -84,47 +84,6 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /**
-     * @param CatchExceptionMatcherBlueprint<TException> $print
-     *
-     * @return CatchExceptionMatcherBlueprint<TException>
-     */
-    public function materialize(ExceptionMatcherBlueprint $print): CatchExceptionMatcherBlueprint
-    {
-        if (null !== $isNotCompositeConditionPrint = $this->isConditionPrintNotComposite($print)) {
-            throw $isNotCompositeConditionPrint;
-        }
-
-        /* @noinspection PhpPossiblePolymorphicInvocationInspection */
-        if (is_array($print->conditionPrint->prints)) {
-            return $print;
-        }
-
-        /** @var class-string<CompositeMatchConditionCompiler<TException>> $compositeConditionCompiler */
-        $compositeConditionCompiler = CompositeMatchConditionCompiler::class; // @phpstan-ignore varTag.nativeType
-
-        return new CatchExceptionMatcherBlueprint(
-            $compositeConditionCompiler::materialize($print->conditionPrint),
-            $print->formatterId,
-            $print->messageTemplate,
-        );
-    }
-
-    /**
-     * @param CatchExceptionMatcherBlueprint<TException> $print
-     *
-     * @phpstan-assert-if-false CompositeMatchConditionBlueprint<TException> $print->conditionPrint
-     * @psalm-assert CompositeMatchConditionBlueprint<TException> $print->conditionPrint
-     */
-    private function isConditionPrintNotComposite(CatchExceptionMatcherBlueprint $print): ?LogicException
-    {
-        if ($print->conditionPrint instanceof CompositeMatchConditionBlueprint) {
-            return null;
-        }
-
-        return new LogicException('#[Catch_] condition print is not composite, so it cannot be materialized');
-    }
-
-    /**
      * @param ReflectionAttribute<Catch_<TException,TException>> $reflector
      *
      * @return Catch_<TException,TException>
@@ -211,5 +170,46 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     private function getFormatterClassGenericNameUnion(string $formatterId): ExceptionMatchFormatterClassGenericNameUnion
     {
         return $this->formatterClassGenericNameRegistry->get($formatterId);
+    }
+
+    /**
+     * @param CatchExceptionMatcherBlueprint<TException> $print
+     *
+     * @return CatchExceptionMatcherBlueprint<TException>
+     */
+    public function materialize(ExceptionMatcherBlueprint $print): CatchExceptionMatcherBlueprint
+    {
+        if (null !== $isNotCompositeConditionPrint = $this->isConditionPrintNotComposite($print)) {
+            throw $isNotCompositeConditionPrint;
+        }
+
+        /* @noinspection PhpPossiblePolymorphicInvocationInspection */
+        if (is_array($print->conditionPrint->prints)) {
+            return $print;
+        }
+
+        /** @var class-string<CompositeMatchConditionCompiler<TException>> $compositeConditionCompiler */
+        $compositeConditionCompiler = CompositeMatchConditionCompiler::class; // @phpstan-ignore varTag.nativeType
+
+        return new CatchExceptionMatcherBlueprint(
+            $compositeConditionCompiler::materialize($print->conditionPrint),
+            $print->formatterId,
+            $print->messageTemplate,
+        );
+    }
+
+    /**
+     * @param CatchExceptionMatcherBlueprint<TException> $print
+     *
+     * @phpstan-assert-if-false CompositeMatchConditionBlueprint<TException> $print->conditionPrint
+     * @psalm-assert CompositeMatchConditionBlueprint<TException> $print->conditionPrint
+     */
+    private function isConditionPrintNotComposite(CatchExceptionMatcherBlueprint $print): ?LogicException
+    {
+        if ($print->conditionPrint instanceof CompositeMatchConditionBlueprint) {
+            return null;
+        }
+
+        return new LogicException('#[Catch_] condition print is not composite, so it cannot be materialized');
     }
 }

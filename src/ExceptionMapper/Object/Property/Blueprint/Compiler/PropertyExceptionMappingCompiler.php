@@ -64,19 +64,6 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
         return $propertyPrint;
     }
 
-    /** @param PropertyExceptionMatcherBlueprint $print */
-    public function materialize(ExceptionMatcherBlueprint $print): PropertyExceptionMatcherBlueprint
-    {
-        if (is_array($print->catchPrints)) {
-            return $print;
-        }
-
-        return new PropertyExceptionMatcherBlueprint(
-            $print->property,
-            iterator_to_array($this->materializeCatchPrints($print->catchPrints), preserve_keys: false),
-        );
-    }
-
     /**
      * @psalm-suppress UnnecessaryVarAnnotation
      *
@@ -91,6 +78,19 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
                 yield $catchPrint;
             }
         }
+    }
+
+    /** @param PropertyExceptionMatcherBlueprint $print */
+    public function materialize(ExceptionMatcherBlueprint $print): PropertyExceptionMatcherBlueprint
+    {
+        if (is_array($print->catchPrints)) {
+            return $print;
+        }
+
+        return new PropertyExceptionMatcherBlueprint(
+            $print->property,
+            iterator_to_array($this->materializeCatchPrints($print->catchPrints), preserve_keys: false),
+        );
     }
 
     /**

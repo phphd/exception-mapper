@@ -50,6 +50,20 @@ final class CompositeMatchConditionCompiler implements MatchConditionCompiler
     }
 
     /**
+     * @param Catch_<TException,TException> $catch
+     *
+     * @return Iterator<MatchConditionBlueprint<TException>>
+     */
+    private function conditionPrints(ReflectionProperty $property, Catch_ $catch): Iterator
+    {
+        foreach ($this->compilers as $compiler) {
+            if (null !== $print = $compiler->compile($property, $catch)) {
+                yield $print;
+            }
+        }
+    }
+
+    /**
      * @param CompositeMatchConditionBlueprint<TException> $print
      *
      * @return CompositeMatchConditionBlueprint<TException>
@@ -82,20 +96,6 @@ final class CompositeMatchConditionCompiler implements MatchConditionCompiler
                 yield from self::unwrapPrints($nestedPrint);
             } else {
                 yield $nestedPrint;
-            }
-        }
-    }
-
-    /**
-     * @param Catch_<TException,TException> $catch
-     *
-     * @return Iterator<MatchConditionBlueprint<TException>>
-     */
-    private function conditionPrints(ReflectionProperty $property, Catch_ $catch): Iterator
-    {
-        foreach ($this->compilers as $compiler) {
-            if (null !== $print = $compiler->compile($property, $catch)) {
-                yield $print;
             }
         }
     }

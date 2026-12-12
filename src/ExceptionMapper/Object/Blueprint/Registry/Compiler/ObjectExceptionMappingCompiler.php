@@ -94,6 +94,34 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /**
+     * @param list<ReflectionProperty> $reflectionProperties
+     *
+     * @return Generator<int,PropertyExceptionMatcherBlueprint>
+     */
+    private function compilePropertyPrints(array $reflectionProperties): Generator
+    {
+        foreach ($reflectionProperties as $reflectionProperty) {
+            if (null !== $propertyPrint = $this->propertyCompiler->compile($reflectionProperty)) {
+                yield $propertyPrint;
+            }
+        }
+    }
+
+    /**
+     * @param list<ReflectionProperty> $reflectionProperties
+     *
+     * @return Generator<int,CascadePropertyExceptionMatcherBlueprint>
+     */
+    private function compileCascadePropertyPrints(array $reflectionProperties): Generator
+    {
+        foreach ($reflectionProperties as $reflectionProperty) {
+            if (null !== $cascadePropertyPrint = $this->cascadePropertyCompiler->compile($reflectionProperty)) {
+                yield $cascadePropertyPrint;
+            }
+        }
+    }
+
+    /**
      * @param ObjectExceptionMatcherBlueprint<T> $print
      *
      * @return ObjectExceptionMatcherBlueprint<T>
@@ -126,20 +154,6 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /**
-     * @param list<ReflectionProperty> $reflectionProperties
-     *
-     * @return Generator<int,PropertyExceptionMatcherBlueprint>
-     */
-    private function compilePropertyPrints(array $reflectionProperties): Generator
-    {
-        foreach ($reflectionProperties as $reflectionProperty) {
-            if (null !== $propertyPrint = $this->propertyCompiler->compile($reflectionProperty)) {
-                yield $propertyPrint;
-            }
-        }
-    }
-
-    /**
      * @param iterable<PropertyExceptionMatcherBlueprint> $catchPropertyPrints
      *
      * @return Generator<int,PropertyExceptionMatcherBlueprint>
@@ -148,20 +162,6 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     {
         foreach ($catchPropertyPrints as $catchPropertyPrint) {
             yield $this->propertyCompiler->materialize($catchPropertyPrint);
-        }
-    }
-
-    /**
-     * @param list<ReflectionProperty> $reflectionProperties
-     *
-     * @return Generator<int,CascadePropertyExceptionMatcherBlueprint>
-     */
-    private function compileCascadePropertyPrints(array $reflectionProperties): Generator
-    {
-        foreach ($reflectionProperties as $reflectionProperty) {
-            if (null !== $cascadePropertyPrint = $this->cascadePropertyCompiler->compile($reflectionProperty)) {
-                yield $cascadePropertyPrint;
-            }
         }
     }
 
