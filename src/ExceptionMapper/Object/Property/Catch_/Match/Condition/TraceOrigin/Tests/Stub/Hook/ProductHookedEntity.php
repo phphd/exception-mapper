@@ -14,7 +14,7 @@ final class ProductHookedEntity
         set {
             $validate = Validation::createCallable(new NotBlank());
 
-            /** @var string $title */
+            /** @phpstan-var string $title */
             $title = $validate($value);
 
             $this->title = $title;
@@ -25,7 +25,7 @@ final class ProductHookedEntity
         get {
             $validate = Validation::createCallable(new Email());
 
-            /** @var string $emailTitle */
+            /** @phpstan-var string $emailTitle */
             $emailTitle = $validate($this->title);
 
             return $emailTitle;
