@@ -15,6 +15,6 @@ return static function (ContainerConfigurator $configurator): void {
     $services
         ->set($id = FaultTolerantExceptionMappingCompilerMiddleware::class, $id)
         ->args([service('logger')->nullOnInvalid()])
-        ->tag('monolog.logger', ['channel' => PhdExceptionMapperExtension::LOGGER_CHANNEL])
+        ->tag('monolog.logger', PhdExceptionMapperExtension::LOGGER_CHANNEL_TAG)
     ;
 };
