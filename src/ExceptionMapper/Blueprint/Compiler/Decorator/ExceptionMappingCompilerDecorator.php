@@ -78,7 +78,7 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
             return new static(...$properties + $this->getObjectProperties()); // @phpstan-ignore new.static, return.type
         }
 
-        // Quoted 'clone' preserves compatibility with 8.1-8.4 parsers
+        // Quoted 'clone' preserves compatibility for 8.1-8.4 parsers
         return 'clone'($this, $properties); // @phpstan-ignore callable.nonCallable, return.type
     }
 
