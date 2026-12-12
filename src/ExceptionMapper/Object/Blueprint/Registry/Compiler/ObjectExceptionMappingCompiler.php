@@ -53,13 +53,9 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /** @param ReflectionClass<object> $reflector */
-    public function compile(Reflector $reflector): ?ObjectExceptionMatcherBlueprint
+    public function wrapException(Throwable $exception, Reflector $reflector): ObjectExceptionMappingPrintCompilationFailedException
     {
-        try {
-            return $this->doCompile($reflector);
-        } catch (Throwable $e) {
-            throw new ObjectExceptionMappingPrintCompilationFailedException($reflector, $e);
-        }
+        return new ObjectExceptionMappingPrintCompilationFailedException($reflector, $exception);
     }
 
     /** @param ObjectExceptionMatcherBlueprint<object> $blueprint */
@@ -83,25 +79,25 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /**
-     * @param ReflectionClass<object> $reflectionClass
+     * @param ReflectionClass<object> $reflector
      *
      * @return ?ObjectExceptionMatcherBlueprint<object>
      */
-    private function doCompile(ReflectionClass $reflectionClass): ?ObjectExceptionMatcherBlueprint
+    public function compile(Reflector $reflector): ?ObjectExceptionMatcherBlueprint
     {
-        if (!self::isMappedClass($reflectionClass)) {
+        if (!self::isMappedClass($reflector)) {
             return null;
         }
 
-        if ($reflectionClass->isAbstract()) {
+        if ($reflector->isAbstract()) {
             throw new LogicException('#[Try_] on an abstract class has no effect: the attribute is not inherited by the subclasses.');
         }
 
-        $className = $reflectionClass->getName();
+        $className = $reflector->getName();
 
         $objectPrint = new ObjectExceptionMatcherBlueprint(
             $className,
-            new MemoizingIteratorAggregate($this->compilePropertyPrints($properties = $reflectionClass->getProperties())),
+            new MemoizingIteratorAggregate($this->compilePropertyPrints($properties = $reflector->getProperties())),
             new MemoizingIteratorAggregate($this->compileCascadePropertyPrints($properties)),
         );
 

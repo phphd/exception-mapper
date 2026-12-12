@@ -38,13 +38,23 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /** @param ReflectionProperty $reflector */
+    public function wrapException(Throwable $exception, Reflector $reflector): PropertyExceptionMappingPrintCompilationFailedException
+    {
+        return new PropertyExceptionMappingPrintCompilationFailedException($reflector, $exception);
+    }
+
+    /** @param ReflectionProperty $reflector */
     public function compile(Reflector $reflector): ?PropertyExceptionMatcherBlueprint
     {
-        try {
-            return $this->doCompile($reflector);
-        } catch (Throwable $e) {
-            throw new PropertyExceptionMappingPrintCompilationFailedException($reflector, $e);
+        $catchPrints = new MemoizingIteratorAggregate($this->compileCatchPrints($reflector));
+
+        $propertyPrint = new PropertyExceptionMatcherBlueprint($reflector, $catchPrints);
+
+        if ((new IsEmptyIterable($propertyPrint->catchPrints))()) {
+            return null;
         }
+
+        return $propertyPrint;
     }
 
     /** @param PropertyExceptionMatcherBlueprint $blueprint */
@@ -58,19 +68,6 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
         } catch (Throwable $e) {
             throw new PropertyExceptionMappingPrintCompilationFailedException($blueprint->property, $e);
         }
-    }
-
-    private function doCompile(ReflectionProperty $property): ?PropertyExceptionMatcherBlueprint
-    {
-        $catchPrints = new MemoizingIteratorAggregate($this->compileCatchPrints($property));
-
-        $propertyPrint = new PropertyExceptionMatcherBlueprint($property, $catchPrints);
-
-        if ((new IsEmptyIterable($propertyPrint->catchPrints))()) {
-            return null;
-        }
-
-        return $propertyPrint;
     }
 
     /**
