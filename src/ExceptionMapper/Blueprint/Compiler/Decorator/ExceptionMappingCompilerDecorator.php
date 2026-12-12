@@ -75,6 +75,7 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
     private function cloneWith(array $properties): static
     {
         if (\PHP_VERSION_ID < 80500) {
+            /** @psalm-suppress UnsafeInstantiation, TooManyArguments */
             return new static(...$properties + $this->getObjectProperties()); // @phpstan-ignore new.static, return.type
         }
 
