@@ -23,6 +23,18 @@ final class PreCompiledMatchConditionBlueprint implements MatchConditionBlueprin
     ) {
     }
 
+    /**
+     * @template TPrintException of Throwable
+     *
+     * @param MatchConditionBlueprint<TPrintException> $print
+     *
+     * @phpstan-assert-if-true self<TPrintException> $print
+     */
+    public static function isPreCompiled(MatchConditionBlueprint $print): bool
+    {
+        return $print instanceof self;
+    }
+
     /** @return MatchCondition<TException> */
     public function instantiateFor(?ExceptionMatcherNode $node = null): MatchCondition
     {

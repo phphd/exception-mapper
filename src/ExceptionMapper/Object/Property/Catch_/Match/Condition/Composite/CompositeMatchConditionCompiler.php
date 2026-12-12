@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite;
 
 use Iterator;
+use LogicException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionCompiler;
@@ -12,6 +13,9 @@ use PhPhD\ExceptionMapper\Util\Iterator\IsEmptyIterable;
 use PhPhD\ExceptionMapper\Util\Iterator\MemoizingIteratorAggregate;
 use ReflectionProperty;
 use Throwable;
+
+use function is_array;
+use function iterator_to_array;
 
 /**
  * @internal
@@ -55,6 +59,47 @@ final class CompositeMatchConditionCompiler implements MatchConditionCompiler
         foreach ($this->compilers as $compiler) {
             if (null !== $print = $compiler->compile($property, $catch)) {
                 yield $print;
+            }
+        }
+    }
+
+    /**
+     * @template TPrintException of Throwable
+     *
+     * @param CompositeMatchConditionBlueprint<TPrintException> $print
+     *
+     * @return CompositeMatchConditionBlueprint<TPrintException>
+     */
+    public static function materialize(CompositeMatchConditionBlueprint $print): CompositeMatchConditionBlueprint
+    {
+        if (is_array($print->prints)) {
+            return $print;
+        }
+
+        $prints = iterator_to_array(self::unwrapPrints($print), preserve_keys: false);
+
+        if ([] === $prints) {
+            throw new LogicException("#[Catch_] condition is compiled to an empty condition, so it would've matched any exception");
+        }
+
+        return new CompositeMatchConditionBlueprint($prints);
+    }
+
+    /**
+     * @template TPrintException of Throwable
+     *
+     * @param CompositeMatchConditionBlueprint<TPrintException> $print
+     *
+     * @return Iterator<MatchConditionBlueprint<TPrintException>>
+     */
+    private static function unwrapPrints(CompositeMatchConditionBlueprint $print): Iterator
+    {
+        foreach ($print->prints as $nestedPrint) {
+            if ($nestedPrint instanceof CompositeMatchConditionBlueprint) {
+                /** @phpstan-var CompositeMatchConditionBlueprint<TPrintException> $nestedPrint */
+                yield from self::unwrapPrints($nestedPrint);
+            } else {
+                yield $nestedPrint;
             }
         }
     }

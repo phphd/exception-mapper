@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance;
 
-use Closure;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
@@ -32,32 +31,12 @@ final class FaultTolerantExceptionMappingCompiler extends ExceptionMappingCompil
 
     public function compile(Reflector $reflector, mixed ...$context): ?ExceptionMatcherBlueprint
     {
-        return $this->except($this->compiler->compile(...), $reflector, ...$context);
-    }
-
-    /** @param TPrint $blueprint */
-    public function forceFullCompilation(ExceptionMatcherBlueprint $blueprint, mixed ...$context): void
-    {
-        $this->except($this->compiler->forceFullCompilation(...), $blueprint, ...$context);
-    }
-
-    /**
-     * @template TSubject of object
-     * @template TResult
-     *
-     * @param Closure(TSubject,mixed...):TResult $closure
-     * @param TSubject $subject
-     *
-     * @return ?TResult
-     */
-    private function except(Closure $closure, object $subject, mixed ...$context): mixed
-    {
         try {
-            return $closure($subject, ...$context);
+            return $this->compiler->compile($reflector, ...$context);
         } catch (Throwable $compilerFailure) {
             if (null !== $this->errorReporter) {
                 $this->errorReporter->error('Exception mapping compilation failed.', [
-                    'subject_class' => $subject::class,
+                    'subject_class' => $reflector::class,
                     'exception' => $compilerFailure,
                 ]);
 

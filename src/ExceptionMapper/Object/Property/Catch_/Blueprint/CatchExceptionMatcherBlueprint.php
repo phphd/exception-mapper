@@ -23,10 +23,10 @@ final class CatchExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
 {
     public function __construct(
         /** @var MatchConditionBlueprint<TException> */
-        private readonly MatchConditionBlueprint $conditionPrint,
+        public readonly MatchConditionBlueprint $conditionPrint,
         /** @var ?class-string<ExceptionMatchFormatter<TException,mixed>> */
-        private readonly ?string $formatterId,
-        private readonly ?string $messageTemplate,
+        public readonly ?string $formatterId,
+        public readonly ?string $messageTemplate,
     ) {
     }
 
@@ -43,11 +43,5 @@ final class CatchExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
             $this->formatterId,
             $this->messageTemplate,
         );
-    }
-
-    /** @return MatchConditionBlueprint<TException> */
-    public function getConditionPrint(): MatchConditionBlueprint
-    {
-        return $this->conditionPrint;
     }
 }
