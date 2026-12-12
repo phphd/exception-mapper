@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Tests;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionWrappingExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\BundleTestCase;
+use PhPhD\ExceptionMapper\Connector\Symfony\Tests\Trait\AssertLazyService;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler;
@@ -22,12 +24,13 @@ use Symfony\Component\HttpKernel\KernelInterface;
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\CascadePropertyExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\CatchExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerMiddleware
  *
  * @internal
  */
 final class ExceptionMappingCompilerServiceTest extends BundleTestCase
 {
+    use AssertLazyService;
+
     private const KERNEL_OPTIONS = [
         'debug' => false,
     ];
@@ -49,18 +52,24 @@ final class ExceptionMappingCompilerServiceTest extends BundleTestCase
     {
         self::assertInstanceOf(FaultTolerantExceptionMappingCompiler::class, $compiler);
 
-        $objectCompiler = $compiler->compiler;
+        $exceptionWrapper = $compiler->compiler;
+        self::assertInstanceOf(ExceptionWrappingExceptionMappingCompiler::class, $exceptionWrapper);
+
+        $objectCompiler = $exceptionWrapper->compiler;
         self::assertInstanceOf(ObjectExceptionMappingCompiler::class, $objectCompiler);
 
-        self::assertPropertyCompiler($objectCompiler->propertyCompiler);
-        self::assertCascadePropertyCompiler($objectCompiler->cascadePropertyCompiler);
+        self::assertPropertyCompiler(self::assertLegacyLazyService($objectCompiler->propertyCompiler));
+        self::assertCascadePropertyCompiler(self::assertLegacyLazyService($objectCompiler->cascadePropertyCompiler));
     }
 
     private static function assertPropertyCompiler(object $compiler): void
     {
         self::assertInstanceOf(FaultTolerantExceptionMappingCompiler::class, $compiler);
 
-        $propertyCompiler = $compiler->compiler;
+        $exceptionWrapper = $compiler->compiler;
+        self::assertInstanceOf(ExceptionWrappingExceptionMappingCompiler::class, $exceptionWrapper);
+
+        $propertyCompiler = $exceptionWrapper->compiler;
         self::assertInstanceOf(PropertyExceptionMappingCompiler::class, $propertyCompiler);
 
         self::assertCatchCompiler($propertyCompiler->catchCompiler);
@@ -69,12 +78,22 @@ final class ExceptionMappingCompilerServiceTest extends BundleTestCase
     private static function assertCatchCompiler(object $compiler): void
     {
         self::assertInstanceOf(FaultTolerantExceptionMappingCompiler::class, $compiler);
-        self::assertInstanceOf(CatchExceptionMappingCompiler::class, $compiler->compiler);
+
+        $exceptionWrapper = $compiler->compiler;
+        self::assertInstanceOf(ExceptionWrappingExceptionMappingCompiler::class, $exceptionWrapper);
+
+        $catchCompiler = $exceptionWrapper->compiler;
+        self::assertInstanceOf(CatchExceptionMappingCompiler::class, $catchCompiler);
     }
 
     private static function assertCascadePropertyCompiler(object $compiler): void
     {
         self::assertInstanceOf(FaultTolerantExceptionMappingCompiler::class, $compiler);
-        self::assertInstanceOf(CascadePropertyExceptionMappingCompiler::class, $compiler->compiler);
+
+        $exceptionWrapper = $compiler->compiler;
+        self::assertInstanceOf(ExceptionWrappingExceptionMappingCompiler::class, $exceptionWrapper);
+
+        $cascadePropertyCompiler = $exceptionWrapper->compiler;
+        self::assertInstanceOf(CascadePropertyExceptionMappingCompiler::class, $cascadePropertyCompiler);
     }
 }

@@ -16,10 +16,22 @@
             <directory name="stubs"/>
             <file name="rector.php"/>
             <!-- References an undefined constant on purpose (broken-mapping lint fixture) -->
-            <file name="src/ExceptionMapper/Linter/Tests/Stub/Invalid/UndefinedConstantConditionMessage.php"/>
+            <file name="src/ExceptionMapper/Linter/Tests/Stub/UndefinedConstantConditionMessage.php"/>
         </ignoreFiles>
     </projectFiles>
     <issueHandlers>
+        <UnusedFunctionCall>
+            <errorLevel type="suppress">
+                <!-- Autoloads the interface's file, so that its functions get declared -->
+                <referencedFunction name="interface_exists"/>
+            </errorLevel>
+        </UnusedFunctionCall>
+        <MissingOverrideAttribute>
+            <errorLevel type="suppress">
+                <directory name="src"/>
+                <directory name="tests"/>
+            </errorLevel>
+        </MissingOverrideAttribute>
         <PossiblyUndefinedArrayOffset>
             <errorLevel type="suppress">
                 <directory name="**/Tests"/>
@@ -37,18 +49,6 @@
                 <directory name="**/Tests/Stub"/>
             </errorLevel>
         </PropertyNotSetInConstructor>
-        <MismatchingDocblockPropertyType>
-            <errorLevel type="suppress">
-                <!-- Psalm resolves the trait's self and parent against the using class -->
-                <file name="src/ExceptionMapper/Object/Property/Cascade/Blueprint/Compiler/Tests/Stub/Category/CategoryHierarchy.php"/>
-            </errorLevel>
-        </MismatchingDocblockPropertyType>
-        <MissingOverrideAttribute>
-            <errorLevel type="suppress">
-                <directory name="src"/>
-                <directory name="tests"/>
-            </errorLevel>
-        </MissingOverrideAttribute>
     </issueHandlers>
     <plugins>
         <pluginClass class="Psalm\PhpUnitPlugin\Plugin"/>

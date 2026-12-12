@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Validator;
 
+use InvalidArgumentException;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionCompiler;
 use ReflectionProperty;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
-use Webmozart\Assert\Assert;
+
+use function is_a;
 
 /** @api */
 const validated_value = ValidationFailedExceptionMatchCondition::class;
@@ -28,8 +30,10 @@ final class ValidationFailedExceptionMatchConditionCompiler implements MatchCond
     /** @return MatchConditionBlueprint<ValidationFailedException> */
     public function compile(ReflectionProperty $property, Catch_ $catch): MatchConditionBlueprint
     {
-        /** @phpstan-ignore staticMethod.alreadyNarrowedType */
-        Assert::isAOf($catch->getExceptionClass(), ValidationFailedException::class, self::EXCEPTION_TYPE_GUARANTEE_MESSAGE);
+        /** @phpstan-ignore function.alreadyNarrowedType */
+        if (!is_a($catch->getExceptionClass(), ValidationFailedException::class, allow_string: true)) {
+            throw new InvalidArgumentException(self::EXCEPTION_TYPE_GUARANTEE_MESSAGE);
+        }
 
         return $this;
     }

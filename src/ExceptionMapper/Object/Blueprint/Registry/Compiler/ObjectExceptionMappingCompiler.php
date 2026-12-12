@@ -6,8 +6,8 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler;
 
 use Generator;
 use LogicException;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException;
@@ -21,10 +21,17 @@ use ReflectionProperty;
 use Reflector;
 use Throwable;
 
+use function is_array;
+use function iterator_to_array;
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\reference;
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target;
+
 /**
  * @internal
  *
- * @implements ExceptionMappingCompiler<ReflectionClass<object>,ObjectExceptionMatcherBlueprint<object>>
+ * @template T of object = object
+ *
+ * @implements ExceptionMappingCompiler<ReflectionClass<T>,ObjectExceptionMatcherBlueprint<T>>
  */
 final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
 {
@@ -36,68 +43,45 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
+    public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
+    {
+        /** @var ExceptionMappingCompiler<ReflectionClass<T>,ObjectExceptionMatcherBlueprint<T>> */
+        return $deriver->object(target(new self(
+            $deriver->property(reference($this->propertyCompiler)),
+            $deriver->cascadeProperty(reference($this->cascadePropertyCompiler)),
+        )));
+    }
+
     /** @param ReflectionClass<object> $reflectionClass */
     public static function isMappedClass(ReflectionClass $reflectionClass): bool
     {
         return [] !== $reflectionClass->getAttributes(Try_::class);
     }
 
-    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
+    /** @param ReflectionClass<T> $reflector */
+    public function wrapException(Throwable $exception, Reflector $reflector): ObjectExceptionMappingPrintCompilationFailedException
     {
-        return $middleware->wrap(new self(
-            $this->propertyCompiler->enwrap($middleware),
-            $this->cascadePropertyCompiler->enwrap($middleware),
-        ));
-    }
-
-    /** @param ReflectionClass<object> $reflector */
-    public function compile(Reflector $reflector): ?ObjectExceptionMatcherBlueprint
-    {
-        try {
-            return $this->doCompile($reflector);
-        } catch (Throwable $e) {
-            throw new ObjectExceptionMappingPrintCompilationFailedException($reflector, $e);
-        }
-    }
-
-    /** @param ObjectExceptionMatcherBlueprint<object> $blueprint */
-    public function forceFullCompilation(ExceptionMatcherBlueprint $blueprint): void
-    {
-        try {
-            foreach ($blueprint->catchPropertyPrints as $propertyPrint) {
-                $this->propertyCompiler->forceFullCompilation($propertyPrint);
-            }
-        } catch (Throwable $e) {
-            throw new ObjectExceptionMappingPrintCompilationFailedException(new ReflectionClass($blueprint->className), $e);
-        }
-
-        try {
-            foreach ($blueprint->cascadePropertyPrints as $cascadePrint) {
-                $this->cascadePropertyCompiler->forceFullCompilation($cascadePrint);
-            }
-        } catch (Throwable $e) {
-            throw new ObjectExceptionMappingPrintCompilationFailedException(new ReflectionClass($blueprint->className), $e);
-        }
+        return new ObjectExceptionMappingPrintCompilationFailedException($reflector, $exception);
     }
 
     /**
-     * @param ReflectionClass<object> $reflectionClass
+     * @param ReflectionClass<T> $reflector
      *
-     * @return ?ObjectExceptionMatcherBlueprint<object>
+     * @return ?ObjectExceptionMatcherBlueprint<T>
      */
-    private function doCompile(ReflectionClass $reflectionClass): ?ObjectExceptionMatcherBlueprint
+    public function compile(Reflector $reflector): ?ObjectExceptionMatcherBlueprint
     {
-        if (!self::isMappedClass($reflectionClass)) {
+        if (!self::isMappedClass($reflector)) {
             return null;
         }
 
-        if ($reflectionClass->isAbstract()) {
+        if ($reflector->isAbstract()) {
             throw new LogicException('#[Try_] on an abstract class has no effect: the attribute is not inherited by the subclasses.');
         }
 
         $objectPrint = new ObjectExceptionMatcherBlueprint(
-            $reflectionClass->getName(),
-            new MemoizingIteratorAggregate($this->compilePropertyPrints($properties = $reflectionClass->getProperties())),
+            $reflector->getName(),
+            new MemoizingIteratorAggregate($this->compilePropertyPrints($properties = $reflector->getProperties())),
             new MemoizingIteratorAggregate($this->compileCascadePropertyPrints($properties)),
         );
 
@@ -134,6 +118,62 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
             if (null !== $cascadePropertyPrint = $this->cascadePropertyCompiler->compile($reflectionProperty)) {
                 yield $cascadePropertyPrint;
             }
+        }
+    }
+
+    /**
+     * @param ObjectExceptionMatcherBlueprint<T> $print
+     *
+     * @return ObjectExceptionMatcherBlueprint<T>
+     */
+    public function materialize(ExceptionMatcherBlueprint $print): ObjectExceptionMatcherBlueprint
+    {
+        if (!is_array($print->catchPropertyPrints)) {
+            $catchPropertyPrints = iterator_to_array(
+                $this->materializeCatchPropertyPrints($print->catchPropertyPrints),
+                preserve_keys: false,
+            );
+        }
+
+        if (!is_array($print->cascadePropertyPrints)) {
+            $cascadePropertyPrints = iterator_to_array(
+                $this->materializeCascadePropertyPrints($print->cascadePropertyPrints),
+                preserve_keys: false,
+            );
+        }
+
+        if (!isset($catchPropertyPrints) && !isset($cascadePropertyPrints)) {
+            return $print;
+        }
+
+        return new ObjectExceptionMatcherBlueprint(
+            $print->className,
+            $catchPropertyPrints ?? $print->catchPropertyPrints,
+            $cascadePropertyPrints ?? $print->cascadePropertyPrints,
+        );
+    }
+
+    /**
+     * @param iterable<PropertyExceptionMatcherBlueprint> $catchPropertyPrints
+     *
+     * @return Generator<int,PropertyExceptionMatcherBlueprint>
+     */
+    private function materializeCatchPropertyPrints(iterable $catchPropertyPrints): Generator
+    {
+        foreach ($catchPropertyPrints as $catchPropertyPrint) {
+            yield $this->propertyCompiler->materialize($catchPropertyPrint);
+        }
+    }
+
+    /**
+     * @param iterable<CascadePropertyExceptionMatcherBlueprint> $cascadePropertyPrints
+     *
+     * @return Generator<int,CascadePropertyExceptionMatcherBlueprint>
+     */
+    private function materializeCascadePropertyPrints(iterable $cascadePropertyPrints): Generator
+    {
+        foreach ($cascadePropertyPrints as $cascadePropertyPrint) {
+            yield $this->cascadePropertyCompiler->materialize($cascadePropertyPrint);
         }
     }
 }

@@ -11,9 +11,14 @@ return ECSConfig::configure()
     ->withSkip([
         Symplify\CodingStandard\Fixer\ArrayNotation\ArrayListItemNewlineFixer::class => $shortArrayFiles = [
             __DIR__.'/**/services.php',
-            // Single-line PSR-3 log context reads better than an expounded array
-            __DIR__.'/src/*/*ExceptionMappingCompiler.php',
             __DIR__.'/**/*ServiceDefinition.php',
+            __DIR__.'/**/*UnitTest.php', // service tags
+            __DIR__.'/src/*/*ExceptionMappingCompiler.php', // Single-line PSR-3 log context
+            __DIR__.'/**/ExceptionMappingCompilerDecorator.php', // $this->cloneWith([])
         ],
         Symplify\CodingStandard\Fixer\ArrayNotation\ArrayOpenerAndCloserNewlineFixer::class => $shortArrayFiles,
+        // Wrapper '>' stays apart: '<'.$innerId.'>'.'>'
+        PhpCsFixer\Fixer\Operator\NoUselessConcatOperatorFixer::class => [
+            __DIR__.'/**/services.php',
+        ],
     ]);

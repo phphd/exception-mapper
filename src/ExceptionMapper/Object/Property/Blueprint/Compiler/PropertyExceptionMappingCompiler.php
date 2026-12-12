@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler;
 
 use Generator;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -18,6 +18,11 @@ use ReflectionAttribute;
 use ReflectionProperty;
 use Reflector;
 use Throwable;
+
+use function is_array;
+use function iterator_to_array;
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\reference;
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target;
 
 /**
  * @internal
@@ -32,39 +37,25 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
+    public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
-        return $middleware->wrap(new self($this->catchCompiler->enwrap($middleware)));
+        return $deriver->property(target(new self(
+            $deriver->catch(reference($this->catchCompiler)),
+        )));
+    }
+
+    /** @param ReflectionProperty $reflector */
+    public function wrapException(Throwable $exception, Reflector $reflector): PropertyExceptionMappingPrintCompilationFailedException
+    {
+        return new PropertyExceptionMappingPrintCompilationFailedException($reflector, $exception);
     }
 
     /** @param ReflectionProperty $reflector */
     public function compile(Reflector $reflector): ?PropertyExceptionMatcherBlueprint
     {
-        try {
-            return $this->doCompile($reflector);
-        } catch (Throwable $e) {
-            throw new PropertyExceptionMappingPrintCompilationFailedException($reflector, $e);
-        }
-    }
+        $catchPrints = new MemoizingIteratorAggregate($this->compileCatchPrints($reflector));
 
-    /** @param PropertyExceptionMatcherBlueprint $blueprint */
-    public function forceFullCompilation(ExceptionMatcherBlueprint $blueprint): void
-    {
-        try {
-            /** @psalm-suppress TooManyArguments */
-            foreach ($blueprint->catchPrints as $catchPrint) {
-                $this->catchCompiler->forceFullCompilation($catchPrint, $blueprint->property); // @phpstan-ignore arguments.count
-            }
-        } catch (Throwable $e) {
-            throw new PropertyExceptionMappingPrintCompilationFailedException($blueprint->property, $e);
-        }
-    }
-
-    private function doCompile(ReflectionProperty $property): ?PropertyExceptionMatcherBlueprint
-    {
-        $catchPrints = new MemoizingIteratorAggregate($this->compileCatchPrints($property));
-
-        $propertyPrint = new PropertyExceptionMatcherBlueprint($property, $catchPrints);
+        $propertyPrint = new PropertyExceptionMatcherBlueprint($reflector, $catchPrints);
 
         if ((new IsEmptyIterable($propertyPrint->catchPrints))()) {
             return null;
@@ -86,6 +77,31 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
             if (null !== $catchPrint = $this->catchCompiler->compile($catchAttribute, $property)) { // @phpstan-ignore arguments.count
                 yield $catchPrint;
             }
+        }
+    }
+
+    /** @param PropertyExceptionMatcherBlueprint $print */
+    public function materialize(ExceptionMatcherBlueprint $print): PropertyExceptionMatcherBlueprint
+    {
+        if (is_array($print->catchPrints)) {
+            return $print;
+        }
+
+        return new PropertyExceptionMatcherBlueprint(
+            $print->property,
+            iterator_to_array($this->materializeCatchPrints($print->catchPrints), preserve_keys: false),
+        );
+    }
+
+    /**
+     * @param iterable<CatchExceptionMatcherBlueprint<Throwable>> $catchPrints
+     *
+     * @return Generator<int,CatchExceptionMatcherBlueprint<Throwable>>
+     */
+    private function materializeCatchPrints(iterable $catchPrints): Generator
+    {
+        foreach ($catchPrints as $catchPrint) {
+            yield $this->catchCompiler->materialize($catchPrint);
         }
     }
 }

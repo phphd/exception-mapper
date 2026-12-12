@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Value;
 
+use InvalidArgumentException;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionCompiler;
 use ReflectionProperty;
-use Webmozart\Assert\Assert;
+
+use function is_a;
 
 /** @api */
 const exception_value = ExceptionValueMatchCondition::class;
@@ -27,8 +29,10 @@ final class ExceptionValueMatchConditionCompiler implements MatchConditionCompil
     /** @return MatchConditionBlueprint<ValueException> */
     public function compile(ReflectionProperty $property, Catch_ $catch): MatchConditionBlueprint
     {
-        /** @phpstan-ignore staticMethod.alreadyNarrowedType */
-        Assert::isAOf($catch->getExceptionClass(), ValueException::class, self::EXCEPTION_TYPE_GUARANTEE_MESSAGE);
+        /** @phpstan-ignore function.alreadyNarrowedType */
+        if (!is_a($catch->getExceptionClass(), ValueException::class, allow_string: true)) {
+            throw new InvalidArgumentException(self::EXCEPTION_TYPE_GUARANTEE_MESSAGE);
+        }
 
         return $this;
     }

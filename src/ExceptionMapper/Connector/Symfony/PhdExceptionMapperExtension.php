@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Connector\Symfony;
 
+use Closure;
 use Composer\InstalledVersions;
 use Exception;
 use LogicException;
@@ -15,11 +16,13 @@ use PhPhD\ExceptionToolkit\Bundle\DependencyInjection\PhdExceptionToolkitExtensi
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\Compiler\ResolveChildDefinitionsPass;
+use Symfony\Component\DependencyInjection\Compiler\ResolveDecoratorStackPass;
 use Symfony\Component\DependencyInjection\Compiler\ResolveInstanceofConditionalsPass;
 use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\AbstractExtension;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ServiceConfigurator;
 use Symfony\Component\Messenger\Middleware\MiddlewareInterface as MessengerMiddlewareInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
@@ -27,6 +30,7 @@ use function array_keys;
 use function array_map;
 use function interface_exists;
 use function sprintf;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function version_compare;
 
 /** @api */
@@ -34,7 +38,9 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
 {
     public const ALIAS = 'phd_exception_mapper';
 
-    public const LOGGER_CHANNEL = 'phd_exception_mapper';
+    public const LOGGER_CHANNEL_TAG = [
+        'channel' => 'phd_exception_mapper',
+    ];
 
     private readonly bool $nativeProxiesAllowed;
 
@@ -113,6 +119,8 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
     {
         yield new ExceptionMatchFormatterTagMaterializationCompilerPass() => ExceptionMatchFormatterTagMaterializationCompilerPass::PRIORITY;
 
+        yield new ResolveDecoratorStackPass() => 0;
+
         yield new ResolveChildDefinitionsPass() => 0;
 
         yield new ServiceLocatorTagPass() => 0;
@@ -125,13 +133,13 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
      */
     public function loadExtension(array $config, ContainerConfigurator $configurator, ContainerBuilder $container): void
     {
-        $container->set('phd_exception_mapper.hint_lazy_proxy', $this->hintLazy(...));
+        $container->set(self::class, $this);
         $container->setParameter('phd_exception_mapper.validator_available', interface_exists(ValidatorInterface::class));
         $container->setParameter('phd_exception_mapper.messenger_available', interface_exists(MessengerMiddlewareInterface::class));
 
         $configurator->import(__DIR__.'/../../**/services.php');
 
-        $container->set('phd_exception_mapper.hint_lazy_proxy', null);
+        $container->set(self::class, null);
         $container->setParameter('phd_exception_mapper.validator_available', null);
         $container->setParameter('phd_exception_mapper.messenger_available', null);
     }
@@ -148,9 +156,15 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
         $this->failOnUnresolvedBackwardCompatibilityBreaks($container);
     }
 
-    /** For those services, which are better to be lazy. */
-    public function hintLazy(string $interface): bool|string
+    /** For those services that are better to be lazy. */
+    public function hintLazy(?string $interface = null): bool|string
     {
+        if (null === $interface) {
+            // Service alias: the interface is specified in definition;
+            // only generated proxies allow it.
+            return $this->generatedProxiesAllowed;
+        }
+
         if (!$this->generatedProxiesAllowed && !$this->nativeProxiesAllowed) {
             return false;
         }
@@ -158,15 +172,34 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
         return $this->lazyProxy($interface);
     }
 
-    /** @codeCoverageIgnore - A pre-PHP8.4 path is covered by CI */
+    /** @codeCoverageIgnore - A pre-PHP8.4 path is covered by other CI runs */
     public function lazyProxy(string $interface): bool|string
     {
         if (!$this->nativeProxiesAllowed) {
-            return $interface; // Interface-Proxying the services requiring laziness.
+            return $interface; // Interface-Proxying by means of Symfony
         }
 
-        // Not returning interface so that Symfony uses native proxy
+        // Returning true so that Symfony decides proxy on the actual class name instead of interface:
+        // Interface proxying can't use native capabilities yet.
         return true;
+    }
+
+    /** @internal */
+    public static function isFaultTolerantMode(ContainerBuilder $container): bool
+    {
+        return self::isDebugDisabled($container);
+    }
+
+    /** @internal */
+    public static function isDebugDisabled(ContainerBuilder $container): bool
+    {
+        return $container->hasParameter('kernel.debug') && !self::isDebugEnabled($container);
+    }
+
+    /** @internal */
+    public static function isDebugEnabled(ContainerBuilder $container): bool
+    {
+        return $container->hasParameter('kernel.debug') && true === $container->getParameter('kernel.debug');
     }
 
     /** @internal */
@@ -218,4 +251,18 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
             ));
         }
     }
+}
+
+/**
+ * @internal
+ *
+ * @return Closure(ServiceConfigurator): ServiceConfigurator
+ */
+function aliasTo(string $referenceId): Closure
+{
+    return static fn(ServiceConfigurator $alias): ServiceConfigurator => $alias
+        ->share(shared: false)
+        ->factory('current')
+        ->args([[service($referenceId)]])
+    ;
 }
