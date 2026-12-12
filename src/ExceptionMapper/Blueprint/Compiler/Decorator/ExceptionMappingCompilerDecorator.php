@@ -66,6 +66,7 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
         return $this->compiler->{$name}(...$arguments); // @phpstan-ignore method.dynamicName
     }
 
+    /** @psalm-suppress InvalidReturnType, InvalidReturnStatement */
     final public function decorate(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
     {
         return $this->cloneWith(['compiler' => $compiler]); // @phpstan-ignore return.type (decorator stands in for the compiler type it wraps)
@@ -79,8 +80,8 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
             return new static(...$properties + $this->getObjectProperties()); // @phpstan-ignore new.static, return.type
         }
 
-        // Quoted 'clone' preserves compatibility for 8.1-8.4 parsers
-        return 'clone'($this, $properties); // @phpstan-ignore callable.nonCallable, return.type
+        /** @var static */ // Quoted 'clone' preserves 8.1-8.4 parsers compatibility
+        return 'clone'($this, $properties); // @phpstan-ignore callable.nonCallable
     }
 
     /** @return array<string,mixed> */
