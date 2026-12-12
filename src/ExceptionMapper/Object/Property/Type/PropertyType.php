@@ -35,17 +35,36 @@ final class PropertyType
     public function takes(TypeSpecification $specification): bool
     {
         return $this->namedTypeTakes($specification)
-            ?? $this->compoundTypeTakes($specification)
+            ?? $this->intersectionTypeTakes($specification)
+            ?? $this->unionTypeTakes($specification)
             ?? $this->isMixed();
     }
 
-    private function namedTypeTakes(TypeSpecification $specification): ?bool
+    public function namedTypeTakes(TypeSpecification $specification): ?bool
     {
         if (!$this->type instanceof ReflectionNamedType) {
             return null;
         }
 
         return $specification->isSatisfiedBy($this->type);
+    }
+
+    public function intersectionTypeTakes(TypeSpecification $specification): ?bool
+    {
+        if (!$this->type instanceof ReflectionIntersectionType) {
+            return null;
+        }
+
+        return $this->compoundTypeTakes($specification);
+    }
+
+    public function unionTypeTakes(TypeSpecification $specification): ?bool
+    {
+        if (!$this->type instanceof ReflectionUnionType) {
+            return null;
+        }
+
+        return $this->compoundTypeTakes($specification);
     }
 
     private function compoundTypeTakes(TypeSpecification $specification): ?bool

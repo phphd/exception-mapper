@@ -13,6 +13,8 @@ use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Property\Type\PropertyType;
+use PhPhD\ExceptionMapper\Object\Property\Type\Specification\SelfType;
 use PhPhD\ExceptionMapper\Object\Try_;
 use PhPhD\ExceptionMapper\Util\Iterator\IsEmptyIterable;
 use PhPhD\ExceptionMapper\Util\Iterator\MemoizingIteratorAggregate;
@@ -95,14 +97,17 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
             throw new LogicException('#[Try_] on an abstract class has no effect: the attribute is not inherited by the subclasses.');
         }
 
+        $className = $reflectionClass->getName();
+
         $objectPrint = new ObjectExceptionMatcherBlueprint(
-            $reflectionClass->getName(),
+            $className,
             new MemoizingIteratorAggregate($this->compilePropertyPrints($properties = $reflectionClass->getProperties())),
             new MemoizingIteratorAggregate($this->compileCascadePropertyPrints($properties)),
         );
 
         /** @noinspection PhpConditionAlreadyCheckedInspection */
-        if ((new IsEmptyIterable($objectPrint->catchPropertyPrints))() && (new IsEmptyIterable($objectPrint->cascadePropertyPrints))()) {
+        if ((new IsEmptyIterable($objectPrint->catchPropertyPrints))()
+            && (new IsEmptyIterable(self::cascadeNonSelfPropertyPrints($objectPrint)))()) {
             throw new LogicException('#[Try_] class does not define any #[Catch_] mappings and no cascade matchable properties, so it never matches.');
         }
 
@@ -136,6 +141,26 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
             if (null !== $cascadePropertyPrint = $this->cascadePropertyCompiler->compile($reflectionProperty)) {
                 yield $cascadePropertyPrint;
             }
+        }
+    }
+
+    /**
+     * @param ObjectExceptionMatcherBlueprint<object> $objectPrint
+     *
+     * @return Generator<int,CascadePropertyExceptionMatcherBlueprint>
+     */
+    private static function cascadeNonSelfPropertyPrints(ObjectExceptionMatcherBlueprint $objectPrint): Generator
+    {
+        $selfType = new SelfType($objectPrint->className);
+
+        foreach ($objectPrint->cascadePropertyPrints as $cascadePropertyPrint) {
+            $propertyType = new PropertyType($cascadePropertyPrint->property->getType());
+
+            if (true === ($propertyType->namedTypeTakes($selfType) ?? $propertyType->intersectionTypeTakes($selfType))) {
+                continue;
+            }
+
+            yield $cascadePropertyPrint;
         }
     }
 }

@@ -18,5 +18,6 @@ final class TryPresentCatchAbsentMessage
 
     private TryAbsentFinalMessage $nested;
 
-    // private ?self $next; // doesn't count for nested matching even though self has #[Try]
+    // Doesn't count for nested matching since no other non-self matchable property exists
+    private ?self $next = null;
 }
