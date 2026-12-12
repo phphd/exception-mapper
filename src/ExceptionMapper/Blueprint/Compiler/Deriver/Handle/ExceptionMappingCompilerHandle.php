@@ -27,7 +27,7 @@ interface ExceptionMappingCompilerHandle
 }
 
 /**
- * @template TCompiler of ExceptionMappingCompiler
+ * @template TCompiler of ExceptionMappingCompiler<*,*>
  *
  * @param TCompiler $referencedCompiler
  *
@@ -39,7 +39,7 @@ function reference(ExceptionMappingCompiler $referencedCompiler): ExceptionMappi
 }
 
 /**
- * @template TCompiler of ExceptionMappingCompiler
+ * @template TCompiler of ExceptionMappingCompiler<*,*>
  *
  * @param SplStack<ExceptionMappingCompilerDecoratorPrototype> $decoratorStack
  * @param TCompiler $innerCompiler
@@ -56,7 +56,7 @@ function decorator(SplStack $decoratorStack, ExceptionMappingCompiler $innerComp
  *
  * @return ExceptionMappingTargetCompilerHandle<TCompiler>
  *
- * @template TCompiler of ExceptionMappingCompiler
+ * @template TCompiler of ExceptionMappingCompiler<*,*>
  */
 function target(ExceptionMappingCompiler $compiler): ExceptionMappingTargetCompilerHandle
 {
