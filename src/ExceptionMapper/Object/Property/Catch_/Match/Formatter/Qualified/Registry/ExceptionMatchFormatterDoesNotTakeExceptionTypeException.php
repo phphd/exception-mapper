@@ -10,11 +10,15 @@ use Throwable;
 
 use function sprintf;
 
-/** @internal */
+/**
+ * @internal
+ *
+ * @template TException of Throwable
+ */
 final class ExceptionMatchFormatterDoesNotTakeExceptionTypeException extends LogicException
 {
     public function __construct(
-        /** @var class-string<ExceptionMatchFormatter<Throwable,mixed>> */
+        /** @var class-string<ExceptionMatchFormatter<TException,mixed>> */
         public string $formatterId,
         GenericParameterDoesNotTakeTypeException $previous,
     ) {

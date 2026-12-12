@@ -16,17 +16,24 @@ use Throwable;
 /**
  * @internal
  *
- * @implements MatchConditionCompiler<Throwable>
+ * @template TException of Throwable
+ *
+ * @implements MatchConditionCompiler<TException>
  */
 final class CompositeMatchConditionCompiler implements MatchConditionCompiler
 {
     /** @api */
     public function __construct(
-        /** @var iterable<MatchConditionCompiler<Throwable>> */
+        /** @var iterable<MatchConditionCompiler<TException>> */
         public readonly iterable $compilers,
     ) {
     }
 
+    /**
+     * @param Catch_<TException,TException> $catch
+     *
+     * @return ?CompositeMatchConditionBlueprint<TException>
+     */
     public function compile(ReflectionProperty $property, Catch_ $catch): ?CompositeMatchConditionBlueprint
     {
         $print = new CompositeMatchConditionBlueprint(new MemoizingIteratorAggregate($this->conditionPrints($property, $catch)));
@@ -39,9 +46,9 @@ final class CompositeMatchConditionCompiler implements MatchConditionCompiler
     }
 
     /**
-     * @param Catch_<Throwable,Throwable> $catch
+     * @param Catch_<TException,TException> $catch
      *
-     * @return Iterator<MatchConditionBlueprint<Throwable>>
+     * @return Iterator<MatchConditionBlueprint<TException>>
      */
     private function conditionPrints(ReflectionProperty $property, Catch_ $catch): Iterator
     {

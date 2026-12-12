@@ -57,12 +57,17 @@ final class MatchConditionCompilerServiceTest extends BundleTestCase
         self::assertSame($expected, $providedServices);
     }
 
+    /** @param CompositeMatchConditionCompiler<Throwable> $compiler */
     private function getConditionCompilerRegistry(CompositeMatchConditionCompiler $compiler): ContainerInterface // @phpstan-ignore missingType.generics
     {
         return $this->getQualifiedMatchConditionCompiler($compiler)->matchConditionCompilerRegistry;
     }
 
-    /** @return QualifiedMatchConditionCompiler<Throwable> */
+    /**
+     * @param CompositeMatchConditionCompiler<Throwable> $compiler
+     *
+     * @return QualifiedMatchConditionCompiler<Throwable>
+     */
     private function getQualifiedMatchConditionCompiler(CompositeMatchConditionCompiler $compiler): QualifiedMatchConditionCompiler
     {
         /** @var array{2:QualifiedMatchConditionCompiler<Throwable>} $compilers */
