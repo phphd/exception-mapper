@@ -47,7 +47,7 @@ final class ExceptionMatchFormatterTagMaterializationCompilerPassUnitTest extend
         $this->materializationPass->process($container);
 
         self::assertSame($initialTags + [
-            ExceptionMatchFormatter::class.'<?,string>' => [[]],
+            ExceptionMatchFormatter::class.'<*,string>' => [[]],
         ], $formatterDefinition->getTags());
     }
 
@@ -66,8 +66,8 @@ final class ExceptionMatchFormatterTagMaterializationCompilerPassUnitTest extend
         $this->materializationPass->process($container);
 
         self::assertSame($initialTags + [
-            ExceptionMatchFormatter::class.'<?,string>' => [[]],
-            ExceptionMatchFormatter::class.'<?,int>' => [[]],
+            ExceptionMatchFormatter::class.'<*,string>' => [[]],
+            ExceptionMatchFormatter::class.'<*,int>' => [[]],
         ], $formatterDefinition->getTags());
     }
 
@@ -86,7 +86,7 @@ final class ExceptionMatchFormatterTagMaterializationCompilerPassUnitTest extend
         $this->materializationPass->process($container);
 
         self::assertSame($initialTags + [
-            ExceptionMatchFormatter::class.'<?,string>' => [$attributes],
+            ExceptionMatchFormatter::class.'<*,string>' => [$attributes],
         ], $formatterDefinition->getTags());
     }
 
