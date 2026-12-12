@@ -6,8 +6,10 @@ namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
+use Throwable;
 
 use function get_object_vars;
 
@@ -29,6 +31,12 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
     final public function enwrap(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
     {
         return $this->cloneWith(['compiler' => $this->compiler->enwrap($middleware)]);
+    }
+
+    /** @param TReflector $reflector */
+    final public function wrapException(Throwable $exception, Reflector $reflector, mixed ...$context): ExceptionMappingPrintCompilationFailedException
+    {
+        return $this->compiler->wrapException($exception, $reflector, ...$context);
     }
 
     /**

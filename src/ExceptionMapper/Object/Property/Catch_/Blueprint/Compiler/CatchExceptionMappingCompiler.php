@@ -53,17 +53,27 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */
+    public function wrapException(Throwable $exception, Reflector $reflector, ?ReflectionProperty $property = null): CatchExceptionMappingPrintCompilationFailedException
+    {
+        Assert::notNull($property);
+
+        return new CatchExceptionMappingPrintCompilationFailedException($property, $exception);
+    }
+
+    /**
+     * @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector
+     *
+     * @return CatchExceptionMatcherBlueprint<Throwable>
+     */
     public function compile(Reflector $reflector, ?ReflectionProperty $property = null): CatchExceptionMatcherBlueprint
     {
         Assert::notNull($property);
 
-        try {
-            $catch = $this->instantiateCatch($reflector);
-
-            return $this->doCompile($property, $catch);
-        } catch (Throwable $e) {
-            throw new CatchExceptionMappingPrintCompilationFailedException($property, $e);
-        }
+        return new CatchExceptionMatcherBlueprint(
+            $this->compileMatchConditionPrint($property, $catch = $this->instantiateCatch($reflector)),
+            $this->compileExceptionMatchFormatter($catch),
+            $catch->getMessage(),
+        );
     }
 
     /** @param CatchExceptionMatcherBlueprint<Throwable> $blueprint */
@@ -100,20 +110,6 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
         } catch (Throwable $e) {
             throw new CatchAttributeInstantiationFailedException($e);
         }
-    }
-
-    /**
-     * @param Catch_<Throwable,Throwable> $catch
-     *
-     * @return CatchExceptionMatcherBlueprint<Throwable>
-     */
-    private function doCompile(ReflectionProperty $property, Catch_ $catch): CatchExceptionMatcherBlueprint
-    {
-        return new CatchExceptionMatcherBlueprint(
-            $this->compileMatchConditionPrint($property, $catch),
-            $this->compileExceptionMatchFormatter($catch),
-            $catch->getMessage(),
-        );
     }
 
     /**

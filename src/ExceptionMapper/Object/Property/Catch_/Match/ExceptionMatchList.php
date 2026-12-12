@@ -36,9 +36,10 @@ final class ExceptionMatchList implements Countable
 
     /**
      * @internal
-     * @codeCoverageIgnore
      *
      * @return list<ExceptionMatch<Throwable>>
+     *
+     * @codeCoverageIgnore
      */
     public function toArray(): array
     {

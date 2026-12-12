@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Blueprint\Compiler;
+namespace PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping;
 
 use RuntimeException;
 use Throwable;
