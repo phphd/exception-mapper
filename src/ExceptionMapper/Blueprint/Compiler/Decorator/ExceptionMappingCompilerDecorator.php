@@ -86,6 +86,6 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
     private function getObjectProperties(): array
     {
         /** @var array<string,mixed> */
-        return (fn(): array => get_object_vars($this))->bindTo($this, static::class)->call($this);
+        return (fn(): array => get_object_vars($this))->call($this);
     }
 }
