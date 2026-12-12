@@ -25,12 +25,12 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
 
     $services
         ->set(
-            ExceptionMatchFormatter::class.'<?,'.ConstraintViolationInterface::class.'|'.ConstraintViolationListInterface::class.'>',
+            ExceptionMatchFormatter::class.'<*,'.ConstraintViolationInterface::class.'|'.ConstraintViolationListInterface::class.'>',
             ExceptionMatchQualifiedFormatter::class,
         )->args([
             inline_service(ChainContainer::class)->args([[
-                tagged_locator(ExceptionMatchFormatter::class.'<?,'.ConstraintViolationInterface::class.'>', 'id'),
-                tagged_locator(ExceptionMatchFormatter::class.'<?,'.ConstraintViolationListInterface::class.'>', 'id'),
+                tagged_locator(ExceptionMatchFormatter::class.'<*,'.ConstraintViolationInterface::class.'>', 'id'),
+                tagged_locator(ExceptionMatchFormatter::class.'<*,'.ConstraintViolationListInterface::class.'>', 'id'),
             ]]),
             ExceptionMatchToViolationFormatter::class,
         ])
