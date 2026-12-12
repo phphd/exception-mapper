@@ -28,7 +28,7 @@ final class ClassMappingLinter implements MappingLinter
 {
     /** @api */
     public function __construct(
-        /** @var ObjectExceptionMappingCompiler */
+        /** @var ObjectExceptionMappingCompiler<object> */
         private readonly ExceptionMappingCompiler $objectPrintCompiler,
         private readonly CompilationDefectCollector $compilationDefectCollector,
     ) {
@@ -87,8 +87,6 @@ final class ClassMappingLinter implements MappingLinter
         if (null === $objectBlueprint) {
             yield from $this->lintAbsentTryAttribute($reflectionClass);
         } else {
-            $this->objectPrintCompiler->forceFullCompilation($objectBlueprint);
-
             yield from $this->lintStrayParentCatchAttributes($reflectionClass);
         }
 

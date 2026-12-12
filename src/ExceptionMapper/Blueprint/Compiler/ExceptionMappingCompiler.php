@@ -36,6 +36,10 @@ interface ExceptionMappingCompiler
      */
     public function compile(Reflector $reflector): ?ExceptionMatcherBlueprint;
 
-    /** @param TPrint $blueprint */
-    public function forceFullCompilation(ExceptionMatcherBlueprint $blueprint): void;
+    /**
+     * @param TPrint $print
+     *
+     * @return TPrint
+     */
+    public function materialize(ExceptionMatcherBlueprint $print): ExceptionMatcherBlueprint;
 }
