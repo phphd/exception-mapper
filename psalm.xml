@@ -37,12 +37,6 @@
                 <directory name="**/Tests/Stub"/>
             </errorLevel>
         </PropertyNotSetInConstructor>
-        <MismatchingDocblockPropertyType>
-            <errorLevel type="suppress">
-                <!-- Psalm resolves the trait's self and parent against the using class -->
-                <file name="src/ExceptionMapper/Object/Property/Cascade/Blueprint/Compiler/Tests/Stub/Category/CategoryHierarchy.php"/>
-            </errorLevel>
-        </MismatchingDocblockPropertyType>
         <MissingOverrideAttribute>
             <errorLevel type="suppress">
                 <directory name="src"/>
