@@ -11,10 +11,10 @@ use Throwable;
 /**
  * @api
  *
- * @template T of Throwable
+ * @template TException of Throwable
  */
 interface MatchConditionBlueprint
 {
-    /** @return MatchCondition<T> */
+    /** @return MatchCondition<TException> */
     public function instantiateFor(ExceptionMatcherNode $node): MatchCondition;
 }

@@ -11,19 +11,19 @@ use Throwable;
 /**
  * @api
  *
- * @template T of Throwable
+ * @template TException of Throwable
  *
- * @implements MatchConditionBlueprint<T>
+ * @implements MatchConditionBlueprint<TException>
  */
 final class PreCompiledMatchConditionBlueprint implements MatchConditionBlueprint
 {
     public function __construct(
-        /** @var MatchCondition<T> */
+        /** @var MatchCondition<TException> */
         private readonly MatchCondition $condition,
     ) {
     }
 
-    /** @return MatchCondition<T> */
+    /** @return MatchCondition<TException> */
     public function instantiateFor(?ExceptionMatcherNode $node = null): MatchCondition
     {
         return $this->condition;

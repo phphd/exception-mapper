@@ -17,12 +17,12 @@ use Throwable;
 trait CatchException // @phpstan-ignore requireExtends.duplicate
 {
     /**
-     * @template T of Throwable
+     * @template TException of Throwable
      *
      * @param Closure(): mixed $act
-     * @param class-string<T> $exceptionClass
+     * @param class-string<TException> $exceptionClass
      *
-     * @return T
+     * @return TException
      *
      * @noinspection PhpDocMissingThrowsInspection,PhpUnhandledExceptionInspection
      */

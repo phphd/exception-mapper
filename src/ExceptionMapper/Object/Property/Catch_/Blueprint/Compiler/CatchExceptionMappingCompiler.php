@@ -169,6 +169,8 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     /**
      * @param class-string<ExceptionMatchFormatter<Throwable,mixed>> $formatterId
      * @param class-string<Throwable> $exceptionClass
+     *
+     * @return ?ExceptionMatchFormatterDoesNotTakeExceptionTypeException<Throwable>
      */
     private function formatterDoesNotTakeExceptionType(string $formatterId, string $exceptionClass): ?ExceptionMatchFormatterDoesNotTakeExceptionTypeException
     {

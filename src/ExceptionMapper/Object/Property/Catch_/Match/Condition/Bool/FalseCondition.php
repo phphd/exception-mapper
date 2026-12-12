@@ -10,9 +10,9 @@ use Throwable;
 /**
  * @api
  *
- * @template T of Throwable
+ * @template TException of Throwable
  *
- * @implements MatchCondition<T>
+ * @implements MatchCondition<TException>
  */
 final class FalseCondition implements MatchCondition
 {

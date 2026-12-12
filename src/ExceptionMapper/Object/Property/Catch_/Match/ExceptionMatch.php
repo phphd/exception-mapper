@@ -10,25 +10,25 @@ use Throwable;
 /**
  * @api
  *
- * @template T of Throwable
+ * @template TException of Throwable
  */
 final class ExceptionMatch
 {
     public function __construct(
-        /** @var T */
+        /** @var TException */
         private readonly Throwable $exception,
-        /** @var CatchExceptionMatcherNode<T> */
+        /** @var CatchExceptionMatcherNode<TException> */
         private readonly CatchExceptionMatcherNode $node,
     ) {
     }
 
-    /** @return T */
+    /** @return TException */
     public function getException(): Throwable
     {
         return $this->exception;
     }
 
-    /** @return CatchExceptionMatcherNode<T> */
+    /** @return CatchExceptionMatcherNode<TException> */
     public function getNode(): CatchExceptionMatcherNode
     {
         return $this->node;

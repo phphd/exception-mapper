@@ -16,16 +16,19 @@ use function iterator_count;
 /**
  * @internal
  *
- * @implements MatchConditionBlueprint<Throwable>
+ * @template TException of Throwable
+ *
+ * @implements MatchConditionBlueprint<TException>
  */
 final class CompositeMatchConditionBlueprint implements MatchConditionBlueprint
 {
     public function __construct(
-        /** @var iterable<MatchConditionBlueprint<Throwable>> */
+        /** @var iterable<MatchConditionBlueprint<TException>> */
         public readonly iterable $prints,
     ) {
     }
 
+    /** @return CompositeMatchCondition<TException> */
     public function instantiateFor(ExceptionMatcherNode $node): CompositeMatchCondition
     {
         return new CompositeMatchCondition(new MemoizingIteratorAggregate($this->conditions($node)));
@@ -36,11 +39,12 @@ final class CompositeMatchConditionBlueprint implements MatchConditionBlueprint
         return iterator_count($this->getLeafPrintsDFS());
     }
 
-    /** @return Iterator<MatchConditionBlueprint<Throwable>> */
+    /** @return Iterator<MatchConditionBlueprint<TException>> */
     private function getLeafPrintsDFS(): Iterator
     {
         foreach ($this->prints as $print) {
             if ($print instanceof self) {
+                /** @phpstan-var self<TException> $print */
                 yield from $print->getLeafPrintsDFS();
             } else {
                 yield $print;
@@ -48,7 +52,7 @@ final class CompositeMatchConditionBlueprint implements MatchConditionBlueprint
         }
     }
 
-    /** @return Iterator<MatchCondition<Throwable>> */
+    /** @return Iterator<MatchCondition<TException>> */
     private function conditions(ExceptionMatcherNode $node): Iterator
     {
         foreach ($this->prints as $print) {
