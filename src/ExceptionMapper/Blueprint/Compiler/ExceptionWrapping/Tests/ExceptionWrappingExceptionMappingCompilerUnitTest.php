@@ -85,6 +85,7 @@ final class ExceptionWrappingExceptionMappingCompilerUnitTest extends TestCase
     /** @return ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcherNode> */
     private static function print(): ExceptionMatcherBlueprint
     {
+        /** @var Stub&ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcherNode> */
         return self::createStub(ExceptionMatcherBlueprint::class);
     }
 
