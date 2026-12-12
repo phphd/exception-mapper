@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler;
 
-use Closure;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
@@ -22,8 +22,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 return static function (ContainerConfigurator $configurator, ContainerBuilder $container): void {
     $services = $configurator->services();
 
-    /** @var Closure():((bool|class-string)) $hintLazy */
-    $hintLazy = $container->get('phd_exception_mapper.hint_lazy_proxy');
+    /** @var PhdExceptionMapperExtension $extension */
+    $extension = $container->get(PhdExceptionMapperExtension::class);
 
     $services
         ->stack(
@@ -43,13 +43,13 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     ;
     $propertyCompiler = $services
         ->set(ObjectExceptionMappingCompiler::class.'::$propertyCompiler', ExceptionMappingCompiler::class)
-        ->lazy($hintLazy())
+        ->lazy($extension->hintLazy())
     ;
     aliasTo(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>')($propertyCompiler);
 
     $cascadePropertyCompiler = $services
         ->set(ObjectExceptionMappingCompiler::class.'::$cascadePropertyCompiler', ExceptionMappingCompiler::class)
-        ->lazy($hintLazy())
+        ->lazy($extension->hintLazy())
     ;
     aliasTo(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.CascadePropertyExceptionMatcherBlueprint::class.'>')($cascadePropertyCompiler);
 };

@@ -133,13 +133,13 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
      */
     public function loadExtension(array $config, ContainerConfigurator $configurator, ContainerBuilder $container): void
     {
-        $container->set('phd_exception_mapper.hint_lazy_proxy', $this->hintLazy(...));
+        $container->set(self::class, $this);
         $container->setParameter('phd_exception_mapper.validator_available', interface_exists(ValidatorInterface::class));
         $container->setParameter('phd_exception_mapper.messenger_available', interface_exists(MessengerMiddlewareInterface::class));
 
         $configurator->import(__DIR__.'/../../**/services.php');
 
-        $container->set('phd_exception_mapper.hint_lazy_proxy', null);
+        $container->set(self::class, null);
         $container->setParameter('phd_exception_mapper.validator_available', null);
         $container->setParameter('phd_exception_mapper.messenger_available', null);
     }
