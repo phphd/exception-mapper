@@ -10,17 +10,14 @@ use Throwable;
 /**
  * @api
  *
- * @phpstan-template-contravariant TException of Throwable
- *
- * @psalm-template TException of mixed - Psalm doesn't support contravariant templates
+ * @template TException of Throwable
  *
  * @template-covariant TResult of mixed
  */
 interface ExceptionMatchFormatter
 {
     /**
-     * @phpstan-param ExceptionMatch<covariant TException> $exceptionMatch
-     * @psalm-param ExceptionMatch<TException&Throwable> $exceptionMatch
+     * @param ExceptionMatch<covariant TException> $exceptionMatch
      *
      * @return TResult
      */

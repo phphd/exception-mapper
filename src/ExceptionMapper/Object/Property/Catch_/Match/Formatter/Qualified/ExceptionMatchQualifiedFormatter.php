@@ -25,7 +25,7 @@ final class ExceptionMatchQualifiedFormatter implements ExceptionMatchFormatter
 {
     /** @api */
     public function __construct(
-        /** @var ContainerInterface<class-string<ExceptionMatchFormatter<TException,TResult>>,ExceptionMatchFormatter<TException,TResult>> */
+        /** @var ContainerInterface<class-string<ExceptionMatchFormatter<covariant TException,TResult>>,ExceptionMatchFormatter<TException,TResult>> */
         public readonly ContainerInterface $formatterRegistry,
         /** @var ?class-string<ExceptionMatchFormatter<TException,TResult>> */
         public readonly ?string $defaultFormatter = null,
@@ -50,10 +50,10 @@ final class ExceptionMatchQualifiedFormatter implements ExceptionMatchFormatter
     }
 
     /**
-     * @param class-string<ExceptionMatchFormatter<TException,mixed>> $formatterId
+     * @param class-string<ExceptionMatchFormatter<covariant TException,mixed>> $formatterId
      *
-     * @phpstan-assert-if-false class-string<ExceptionMatchFormatter<TException,TResult>> $formatterId
-     * @psalm-assert class-string<ExceptionMatchFormatter<TException,TResult>> $formatterId
+     * @phpstan-assert-if-false class-string<ExceptionMatchFormatter<covariant TException,TResult>> $formatterId
+     * @psalm-assert class-string<ExceptionMatchFormatter<covariant TException,TResult>> $formatterId
      *
      * @internal
      */
