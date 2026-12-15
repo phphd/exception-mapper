@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\PHP\Enum;
 
 use BackedEnum;
+use InvalidArgumentException;
 use LogicException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionCompiler;
@@ -14,7 +15,6 @@ use PhPhD\ExceptionMapper\Object\Property\Type\Specification\MixedType;
 use ReflectionEnum;
 use ReflectionProperty;
 use ValueError;
-use Webmozart\Assert\Assert;
 
 use function is_a;
 use function sprintf;
@@ -36,8 +36,10 @@ final class EnumValueMatchConditionCompiler implements MatchConditionCompiler
 
     public function compile(ReflectionProperty $property, Catch_ $catch): EnumValueMatchConditionBlueprint
     {
-        /** @phpstan-ignore staticMethod.alreadyNarrowedType */
-        Assert::isAOf($catch->getExceptionClass(), ValueError::class, self::EXCEPTION_TYPE_GUARANTEE_MESSAGE);
+        /** @phpstan-ignore function.alreadyNarrowedType */
+        if (!is_a($catch->getExceptionClass(), ValueError::class, allow_string: true)) {
+            throw new InvalidArgumentException(self::EXCEPTION_TYPE_GUARANTEE_MESSAGE);
+        }
 
         @[$enumClassName, $fromMethod] = $catch->getFrom(); // @phpstan-ignore offsetAccess.nonArray
 

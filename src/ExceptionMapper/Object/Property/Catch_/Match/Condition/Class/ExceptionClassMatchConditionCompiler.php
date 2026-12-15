@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Class;
 
+use InvalidArgumentException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\PreCompiledMatchConditionBlueprint;
 use ReflectionProperty;
 use Throwable;
-use Webmozart\Assert\Assert;
+
+use function is_a;
 
 /**
  * @internal
@@ -18,14 +20,15 @@ use Webmozart\Assert\Assert;
  */
 final class ExceptionClassMatchConditionCompiler implements MatchConditionCompiler
 {
-    public const EXCEPTION_TYPE_GUARANTEE_MESSAGE = 'Exception matching can only be done for classes implementing Throwable';
+    public const EXCEPTION_TYPE_GUARANTEE_MESSAGE = 'Exception matching can only be performed against classes that implement Throwable';
 
     /** @return PreCompiledMatchConditionBlueprint<Throwable> */
     public function compile(ReflectionProperty $property, Catch_ $catch): PreCompiledMatchConditionBlueprint
     {
-        Assert::isAOf($exceptionClass = $catch->getExceptionClass(), Throwable::class, self::EXCEPTION_TYPE_GUARANTEE_MESSAGE);
+        if (!is_a($exceptionClass = $catch->getExceptionClass(), Throwable::class, allow_string: true)) {
+            throw new InvalidArgumentException(self::EXCEPTION_TYPE_GUARANTEE_MESSAGE);
+        }
 
-        /** @psalm-suppress ImplicitToStringCast */
         $condition = new ExceptionClassMatchCondition($exceptionClass);
 
         return new PreCompiledMatchConditionBlueprint($condition);
