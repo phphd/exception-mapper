@@ -36,10 +36,7 @@ final class ViolationsEmbeddedExceptionFormatter implements ExceptionMatchFormat
     ) {
     }
 
-    /**
-     * @phpstan-param ExceptionMatch<covariant ViolationsEmbeddedException|ValidationFailedException> $exceptionMatch
-     * @psalm-param ExceptionMatch<ViolationsEmbeddedException|ValidationFailedException> $exceptionMatch
-     */
+    /** @param ExceptionMatch<covariant ViolationsEmbeddedException|ValidationFailedException> $exceptionMatch */
     public function format(ExceptionMatch $exceptionMatch): ConstraintViolationListInterface
     {
         $exception = $exceptionMatch->getException();

@@ -40,7 +40,7 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     public function __construct(
         /** @var MatchConditionCompiler<Throwable> */
         private readonly MatchConditionCompiler $matchConditionCompiler,
-        /** @var ContainerInterface<class-string<ExceptionMatchFormatter<Throwable,mixed>>,ExceptionMatchFormatter<Throwable,mixed>> */
+        /** @var ContainerInterface<class-string<ExceptionMatchFormatter<covariant Throwable,mixed>>,ExceptionMatchFormatter<Throwable,mixed>> */
         private readonly ContainerInterface $exceptionFormatterRegistry,
         /** @var ContainerInterface<class-string<ExceptionMatchFormatter<Throwable,mixed>>,ExceptionMatchFormatterClassGenericNameUnion> */
         private readonly ContainerInterface $formatterClassGenericNameRegistry,
@@ -137,9 +137,7 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     /**
      * @param Catch_<Throwable,Throwable> $catch
      *
-     * @phpstan-return ?class-string<ExceptionMatchFormatter<Throwable,mixed>>
-     *
-     * @psalm-return ?class-string<ExceptionMatchFormatter>
+     * @return ?class-string<ExceptionMatchFormatter<Throwable,mixed>>
      */
     private function compileExceptionMatchFormatter(Catch_ $catch): ?string
     {
