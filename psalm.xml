@@ -11,12 +11,13 @@
     <projectFiles>
         <directory name="./"/>
         <ignoreFiles>
-            <directory name="vendor"/>
-            <directory name="vendor-bin"/>
+            <directory name=".scratch"/>
             <directory name="stubs"/>
             <file name="rector.php"/>
             <!-- References an undefined constant on purpose (broken-mapping lint fixture) -->
             <file name="src/ExceptionMapper/Linter/Tests/Stub/Invalid/UndefinedConstantConditionMessage.php"/>
+            <directory name="vendor"/>
+            <directory name="vendor-bin"/>
         </ignoreFiles>
     </projectFiles>
     <issueHandlers>
