@@ -23,10 +23,8 @@ final class Catch_
 {
     /**
      * @phpstan-param ?class-string<MatchCondition<T1>> $match
-     * @phpstan-param ?class-string<ExceptionMatchFormatter<T2,mixed>> $format
      *
      * @psalm-param ?class-string<MatchCondition> $match
-     * @psalm-param ?class-string<ExceptionMatchFormatter> $format
      */
     public function __construct(
         /** @var class-string<T1&T2> */
@@ -37,7 +35,7 @@ final class Catch_
         private readonly ?string $match = null,
         /** @var ?array{object|class-string,string} */
         private readonly ?array $if = null,
-        /** @note formatter class is contravariant to the exception */
+        /** @var ?class-string<ExceptionMatchFormatter<contravariant T2,mixed>> The formatter class contravariant to exception */
         private readonly ?string $format = null,
         private readonly ?string $message = null,
     ) {
@@ -85,13 +83,15 @@ final class Catch_
         return $this->if;
     }
 
-    /**
-     * @phpstan-return ?class-string<ExceptionMatchFormatter<T2,mixed>>
-     *
-     * @psalm-return ?class-string<ExceptionMatchFormatter>
-     */
+    /** @return ?class-string<ExceptionMatchFormatter<T2,mixed>> */
     public function getFormat(): ?string
     {
+        /**
+         * Formatter<contravariant T> is Formatter<T>:
+         * Formatter<Throwable> is Formatter<RuntimeException>
+         *
+         * @phpstan-var ?class-string<ExceptionMatchFormatter<T2,mixed>>
+         */
         return $this->format;
     }
 
