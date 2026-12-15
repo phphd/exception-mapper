@@ -76,9 +76,6 @@
         }
     },
     "scripts": {
-        "post-update-cmd": [
-            "composer bin psalm update --ansi"
-        ],
         "ci:pack": [
             "@ci:ecs",
             "@ci:rector",

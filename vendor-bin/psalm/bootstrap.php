@@ -11,3 +11,5 @@ $loader = require dirname(__DIR__, 2).'/vendor/autoload.php';
  */
 $loader->unregister();
 $loader->register(false);
+
+require __DIR__.'/Plugin/DisabledSymfonyPsalmPlugin.php';
