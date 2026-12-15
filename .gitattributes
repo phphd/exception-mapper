@@ -2,6 +2,7 @@
 /**/.gitattributes export-ignore
 /**/Tests export-ignore
 /**/*Test.php export-ignore
+/.scratch export-ignore
 /.github export-ignore
 /assets export-ignore
 /bin export-ignore
