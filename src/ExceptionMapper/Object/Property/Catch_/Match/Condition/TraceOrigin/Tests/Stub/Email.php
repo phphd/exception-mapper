@@ -18,7 +18,7 @@ final class Email
     {
         $validate = Validation::createCallable(new EmailConstraint());
 
-        /** @var string $email */
+        /** @phpstan-var string $email */
         $email = $validate($email);
 
         return new self($email);

@@ -38,13 +38,13 @@ final class LintExceptionMapperConsoleCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        /** @var string $symbolFormat */
+        /** @phpstan-var string $symbolFormat */
         $symbolFormat = $input->getOption('symbol-format');
 
-        /** @var list<string> $symbols */
+        /** @phpstan-var list<string> $symbols */
         $symbols = $input->getArgument('symbols');
 
-        /** @var string $outputFormat */
+        /** @phpstan-var string $outputFormat */
         $outputFormat = $input->getOption('output-format');
 
         [$outputMessage, $report] = $this->linter->lint($symbolFormat, $symbols, $outputFormat);
