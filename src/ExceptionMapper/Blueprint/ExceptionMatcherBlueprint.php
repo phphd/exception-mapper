@@ -8,7 +8,7 @@ use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 
 /**
- * @internal
+ * @api
  *
  * @template TEmbracingNode of ExceptionMatcherNode
  *
