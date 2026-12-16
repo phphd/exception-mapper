@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler;
 
 use LogicException;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
@@ -29,6 +29,8 @@ use Reflector;
 use Throwable;
 use Webmozart\Assert\Assert;
 
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target;
+
 /**
  * @internal
  *
@@ -47,9 +49,10 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     ) {
     }
 
-    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
+    /** @psalm-suppress InvalidArgument - Psalm doesn't cascade the covariance */
+    public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
-        return $this;
+        return $deriver->catch(target($this));
     }
 
     /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */

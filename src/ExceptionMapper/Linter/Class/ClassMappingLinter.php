@@ -6,6 +6,7 @@ namespace PhPhD\ExceptionMapper\Linter\Class;
 
 use Generator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Linter\Class\DefectCollector\CompilationDefectCollector;
 use PhPhD\ExceptionMapper\Linter\MappingLinter;
 use PhPhD\ExceptionMapper\Linter\Report\Class\ClassReport;
 use PhPhD\ExceptionMapper\Linter\Report\Defect\Location\DefectLocation;

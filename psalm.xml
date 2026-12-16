@@ -21,6 +21,12 @@
         </ignoreFiles>
     </projectFiles>
     <issueHandlers>
+        <UnusedFunctionCall>
+            <errorLevel type="suppress">
+                <!-- Autoloads the interface's file, so that its functions get declared -->
+                <referencedFunction name="interface_exists"/>
+            </errorLevel>
+        </UnusedFunctionCall>
         <MissingOverrideAttribute>
             <errorLevel type="suppress">
                 <directory name="src"/>

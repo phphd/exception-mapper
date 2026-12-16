@@ -6,8 +6,8 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler;
 
 use Generator;
 use LogicException;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException;
@@ -22,6 +22,9 @@ use ReflectionClass;
 use ReflectionProperty;
 use Reflector;
 use Throwable;
+
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\reference;
+use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target;
 
 /**
  * @internal
@@ -44,12 +47,12 @@ final class ObjectExceptionMappingCompiler implements ExceptionMappingCompiler
         return [] !== $reflectionClass->getAttributes(Try_::class);
     }
 
-    public function enwrap(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
+    public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
-        return new self(
-            $middleware->wrap($this->propertyCompiler->enwrap($middleware)),
-            $middleware->wrap($this->cascadePropertyCompiler->enwrap($middleware)),
-        );
+        return $deriver->object(target(new self(
+            $deriver->property(reference($this->propertyCompiler)),
+            $deriver->cascadeProperty(reference($this->cascadePropertyCompiler)),
+        )));
     }
 
     /** @param ReflectionClass<object> $reflector */

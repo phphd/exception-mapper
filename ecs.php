@@ -17,4 +17,8 @@ return ECSConfig::configure()
             __DIR__.'/**/ExceptionMappingCompilerDecorator.php', // $this->cloneWith([])
         ],
         Symplify\CodingStandard\Fixer\ArrayNotation\ArrayOpenerAndCloserNewlineFixer::class => $shortArrayFiles,
+        // Wrapper '>' stays apart: '<'.$innerId.'>'.'>'
+        PhpCsFixer\Fixer\Operator\NoUselessConcatOperatorFixer::class => [
+            __DIR__.'/**/services.php',
+        ],
     ]);
