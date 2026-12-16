@@ -21,17 +21,12 @@ use function is_callable;
 #[Attribute(flags: Attribute::TARGET_PROPERTY | Attribute::IS_REPEATABLE)]
 final class Catch_
 {
-    /**
-     * @phpstan-param ?class-string<MatchCondition<T1>> $match
-     *
-     * @psalm-param ?class-string<MatchCondition> $match
-     */
     public function __construct(
         /** @var class-string<T1&T2> */
         private readonly string $exception,
         /** @var null|class-string|array{class-string,non-empty-string}|callable-string The origin of the exception */
         private readonly array|string|null $from = null,
-        /** @note match condition class is contravariant to the exception */
+        /** @var ?class-string<MatchCondition<contravariant T1>> The match condition class contravariant to exception */
         private readonly ?string $match = null,
         /** @var ?array{object|class-string,string} */
         private readonly ?array $if = null,
@@ -67,13 +62,15 @@ final class Catch_
         return [$this->from, null];
     }
 
-    /**
-     * @phpstan-return ?class-string<MatchCondition<T1>>
-     *
-     * @psalm-return ?class-string<MatchCondition>
-     */
+    /** @return ?class-string<MatchCondition<T1>> */
     public function getMatch(): ?string
     {
+        /**
+         * MatchCondition<contravariant T> is MatchCondition<T>:
+         * MatchCondition<Throwable> is MatchCondition<RuntimeException>
+         *
+         * @phpstan-var ?class-string<MatchCondition<T1>>
+         */
         return $this->match;
     }
 

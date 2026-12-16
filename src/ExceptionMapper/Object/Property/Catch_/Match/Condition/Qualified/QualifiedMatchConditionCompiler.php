@@ -16,16 +16,16 @@ use Throwable;
 /**
  * @internal
  *
- * @implements MatchConditionCompiler<Throwable>
+ * @template TException of Throwable
+ *
+ * @implements MatchConditionCompiler<TException>
  */
 final class QualifiedMatchConditionCompiler implements MatchConditionCompiler
 {
     /**
      * @api
      *
-     * @template T of Throwable
-     *
-     * @param ContainerInterface<class-string<MatchCondition<T>>,MatchConditionCompiler<T>> $matchConditionCompilerRegistry
+     * @param ContainerInterface<class-string<MatchCondition<covariant TException>>,MatchConditionCompiler<TException>> $matchConditionCompilerRegistry
      */
     public function __construct(
         public readonly ContainerInterface $matchConditionCompilerRegistry,
@@ -46,7 +46,6 @@ final class QualifiedMatchConditionCompiler implements MatchConditionCompiler
 
         $matchConditionCompiler = $this->matchConditionCompilerRegistry->get($compilerId);
 
-        /** @var MatchConditionCompiler<Throwable> $matchConditionCompiler */
         return $matchConditionCompiler->compile($property, $catch);
     }
 }

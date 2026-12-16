@@ -9,12 +9,10 @@ use Throwable;
 /**
  * @api
  *
- * @phpstan-template-contravariant T of Throwable
- *
- * @psalm-template T of mixed (psalm doesn't support contravariant templates)
+ * @template TException of Throwable
  */
 interface MatchCondition
 {
-    /** @param T $exception */
+    /** @param TException $exception */
     public function matches(Throwable $exception): bool;
 }
