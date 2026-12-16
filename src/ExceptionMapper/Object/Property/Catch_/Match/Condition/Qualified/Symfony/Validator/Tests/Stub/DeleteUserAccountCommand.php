@@ -13,7 +13,8 @@ use const PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified
 
 final class DeleteUserAccountCommand
 {
+    /** @psalm-suppress ArgumentTypeCoercion (specifically test the case of missing static analysis) */
     #[ProbeOf(ValidatedValueConditionRule::NonValidationFailedExceptionClassThrows)]
-    #[Catch_(RuntimeException::class, match: validated_value)] // @phpstan-ignore argument.type (specifically test the case of missing static analysis)
+    #[Catch_(RuntimeException::class, match: validated_value)] // @phpstan-ignore argument.type
     private mixed $userId;
 }

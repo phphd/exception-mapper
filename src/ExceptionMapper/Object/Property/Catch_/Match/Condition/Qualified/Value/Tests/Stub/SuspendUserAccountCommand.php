@@ -13,7 +13,8 @@ use const PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified
 
 final class SuspendUserAccountCommand
 {
+    /** @psalm-suppress InvalidArgument (specifically test the case of missing static analysis) */
     #[ProbeOf(ExceptionValueConditionRule::NonValueExceptionClassThrows)]
-    #[Catch_(RuntimeException::class, match: exception_value)] // @phpstan-ignore argument.type (specifically test the case of missing static analysis)
+    #[Catch_(RuntimeException::class, match: exception_value)] // @phpstan-ignore argument.type
     private mixed $reason;
 }
