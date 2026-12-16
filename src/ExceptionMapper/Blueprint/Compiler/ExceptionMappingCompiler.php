@@ -10,7 +10,7 @@ use Reflector;
 /**
  * Compiles the mapping declared on a single reflection element into an exception-matching print.
  *
- * @internal
+ * @api
  *
  * @template TReflector of Reflector
  *
