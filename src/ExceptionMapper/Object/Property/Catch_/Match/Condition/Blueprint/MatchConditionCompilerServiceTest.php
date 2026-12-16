@@ -62,9 +62,10 @@ final class MatchConditionCompilerServiceTest extends BundleTestCase
         return $this->getQualifiedMatchConditionCompiler($compiler)->matchConditionCompilerRegistry;
     }
 
+    /** @return QualifiedMatchConditionCompiler<Throwable> */
     private function getQualifiedMatchConditionCompiler(CompositeMatchConditionCompiler $compiler): QualifiedMatchConditionCompiler
     {
-        /** @var array{2:QualifiedMatchConditionCompiler} $compilers */
+        /** @var array{2:QualifiedMatchConditionCompiler<Throwable>} $compilers */
         $compilers = $compiler->compilers;
 
         return $compilers[2];

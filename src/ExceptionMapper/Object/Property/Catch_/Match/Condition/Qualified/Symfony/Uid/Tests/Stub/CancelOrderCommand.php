@@ -22,6 +22,7 @@ final class CancelOrderCommand
     private int $legacyOrderId;
 
     /** @see UidValueMatchConditionCompilerUnitTest::testThrowsWhenMatchConditionUsesNonInvalidUidExceptionClass() */
-    #[Catch_(RuntimeException::class, match: uid_value)] // @phpstan-ignore argument.type (specifically test the case of missing static analysis)
+    /** @psalm-suppress InvalidArgument (specifically test the case of missing static analysis) */
+    #[Catch_(RuntimeException::class, match: uid_value)] // @phpstan-ignore argument.type
     private mixed $customerId;
 }
