@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator;
 
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\ExceptionMappingCompilerDeriver;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use Reflector;
@@ -23,14 +23,18 @@ use function get_object_vars;
  *
  * @implements ExceptionMappingCompiler<TReflector,TPrint>
  */
-abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingCompiler
+abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingCompiler, ExceptionMappingCompilerDecoratorPrototype
 {
     /** @var TCompiler */
     public readonly ExceptionMappingCompiler $compiler; // @phpstan-ignore property.uninitializedReadonly
 
-    final public function enwrap(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
+    final public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
-        return $this->cloneWith(['compiler' => $this->compiler->enwrap($middleware)]);
+        $decoratorStackDeriver = DecoratorStackExceptionMappingCompilerDeriver::of($deriver);
+
+        $decoratorStackDeriver->addToStack($this);
+
+        return $this->compiler->deriveWith($decoratorStackDeriver);
     }
 
     /** @param TReflector $reflector */
@@ -60,6 +64,12 @@ abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingComp
     final public function __call(string $name, array $arguments): mixed
     {
         return $this->compiler->{$name}(...$arguments); // @phpstan-ignore method.dynamicName
+    }
+
+    /** @psalm-suppress InvalidReturnType, InvalidReturnStatement */
+    final public function decorate(ExceptionMappingCompiler $compiler): ExceptionMappingCompiler
+    {
+        return $this->cloneWith(['compiler' => $compiler]); // @phpstan-ignore return.type (decorator stands in for the compiler type it wraps)
     }
 
     /**

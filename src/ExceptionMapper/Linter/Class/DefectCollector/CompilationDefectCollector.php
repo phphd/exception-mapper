@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Linter\Class;
+namespace PhPhD\ExceptionMapper\Linter\Class\DefectCollector;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Linter\Report\Defect\Location\DefectLocation;
