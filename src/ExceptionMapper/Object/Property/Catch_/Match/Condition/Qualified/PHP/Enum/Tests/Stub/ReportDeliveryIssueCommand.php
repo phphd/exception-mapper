@@ -33,7 +33,8 @@ final class ReportDeliveryIssueCommand
     private mixed $deliveryMethod;
 
     /** @see EnumValueMatchConditionCompilerUnitTest::testThrowsWhenMatchConditionUsesNonValueErrorExceptionClass() */
-    #[Catch_(RuntimeException::class, from: DeliveryMethod::class, match: enum_value)] // @phpstan-ignore argument.type (specifically test the case of missing static analysis)
+    /** @psalm-suppress InvalidArgument (specifically test the case of missing static analysis) */
+    #[Catch_(RuntimeException::class, from: DeliveryMethod::class, match: enum_value)] // @phpstan-ignore argument.type
     private mixed $returnMethod;
 
     /** @see EnumValueMatchConditionCompilerUnitTest::testThrowsWhenFromClauseIsMissing() */
