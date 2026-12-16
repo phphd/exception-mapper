@@ -33,7 +33,7 @@ final class CascadePropertyExceptionMappingCompiler implements ExceptionMappingC
 
     public function enwrap(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
     {
-        return $middleware->wrap($this);
+        return $this;
     }
 
     /** @param ReflectionProperty $reflector */
