@@ -7,6 +7,7 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Tests;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\BundleTestCase;
+use PhPhD\ExceptionMapper\Connector\Symfony\Tests\Trait\AssertLazyService;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler;
@@ -22,12 +23,13 @@ use Symfony\Component\HttpKernel\KernelInterface;
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\CascadePropertyExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\CatchExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompilerMiddleware
  *
  * @internal
  */
 final class ExceptionMappingCompilerServiceTest extends BundleTestCase
 {
+    use AssertLazyService;
+
     private const KERNEL_OPTIONS = [
         'debug' => false,
     ];
@@ -52,8 +54,8 @@ final class ExceptionMappingCompilerServiceTest extends BundleTestCase
         $objectCompiler = $compiler->compiler;
         self::assertInstanceOf(ObjectExceptionMappingCompiler::class, $objectCompiler);
 
-        self::assertPropertyCompiler($objectCompiler->propertyCompiler);
-        self::assertCascadePropertyCompiler($objectCompiler->cascadePropertyCompiler);
+        self::assertPropertyCompiler(self::assertLegacyLazyService($objectCompiler->propertyCompiler));
+        self::assertCascadePropertyCompiler(self::assertLegacyLazyService($objectCompiler->cascadePropertyCompiler));
     }
 
     private static function assertPropertyCompiler(object $compiler): void

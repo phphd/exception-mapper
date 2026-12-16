@@ -43,24 +43,33 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
 
     $services // Lint-mode compiler - collects and reports mapping problems
         ->set(ClassMappingLinter::class.'::$objectCompiler', ExceptionMappingCompiler::class)
-        ->factory([
-            service(ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'),
-            'enwrap',
-        ])->args([
-            inline_service(FaultTolerantExceptionMappingCompilerMiddleware::class)
-                ->args([service(CompilationDefectCollector::class.'::$compilationLogger')]),
+        ->factory([service(FaultTolerantExceptionMappingCompilerMiddleware::class.'<'.CompilationDefectCollector::class.'>'), 'wrap'])
+        ->args([
+            inline_service(ExceptionMappingCompiler::class)
+                ->factory([
+                    service(ExceptionMappingCompiler::class.'<'.ReflectionClass::class.','.ObjectExceptionMatcherBlueprint::class.'>'),
+                    'enwrap',
+                ])
+                ->args([service(FaultTolerantExceptionMappingCompilerMiddleware::class.'<'.CompilationDefectCollector::class.'>')]),
         ])
     ;
 
     $services // Lint-mode property compiler
         ->set(ClassMappingLinter::class.'::$propertyCompiler', ExceptionMappingCompiler::class)
-        ->factory([
-            service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),
-            'enwrap',
-        ])->args([
-            inline_service(FaultTolerantExceptionMappingCompilerMiddleware::class)
-                ->args([service(CompilationDefectCollector::class.'::$compilationLogger')]),
+        ->factory([service(FaultTolerantExceptionMappingCompilerMiddleware::class.'<'.CompilationDefectCollector::class.'>'), 'wrap'])
+        ->args([
+            inline_service(ExceptionMappingCompiler::class)
+                ->factory([
+                    service(ExceptionMappingCompiler::class.'<'.ReflectionProperty::class.','.PropertyExceptionMatcherBlueprint::class.'>'),
+                    'enwrap',
+                ])
+                ->args([service(FaultTolerantExceptionMappingCompilerMiddleware::class.'<'.CompilationDefectCollector::class.'>')]),
         ])
+    ;
+
+    $services
+        ->set(FaultTolerantExceptionMappingCompilerMiddleware::class.'<'.CompilationDefectCollector::class.'>', FaultTolerantExceptionMappingCompilerMiddleware::class)
+        ->args([service(CompilationDefectCollector::class.'::$compilationLogger')])
     ;
 
     $services

@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator;
+
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompilerMiddleware;
+use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
+use Reflector;
+
+use function get_object_vars;
+
+/**
+ * @internal
+ *
+ * @template TReflector of Reflector
+ * @template TPrint of ExceptionMatcherBlueprint
+ *
+ * @template-covariant TCompiler of ExceptionMappingCompiler<TReflector,TPrint>
+ *
+ * @implements ExceptionMappingCompiler<TReflector,TPrint>
+ */
+abstract class ExceptionMappingCompilerDecorator implements ExceptionMappingCompiler
+{
+    /** @var TCompiler */
+    public readonly ExceptionMappingCompiler $compiler; // @phpstan-ignore property.uninitializedReadonly
+
+    final public function enwrap(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
+    {
+        return $this->cloneWith(['compiler' => $this->compiler->enwrap($middleware)]);
+    }
+
+    /**
+     * @param TReflector $reflector
+     *
+     * @return null|TPrint
+     */
+    abstract public function compile(Reflector $reflector, mixed ...$context): ?ExceptionMatcherBlueprint;
+
+    /** @param TPrint $blueprint */
+    public function forceFullCompilation(ExceptionMatcherBlueprint $blueprint, mixed ...$context): void
+    {
+        $this->compiler->forceFullCompilation($blueprint, ...$context);
+    }
+
+    /**
+     * @api
+     *
+     * @param list<mixed> $arguments
+     */
+    final public function __call(string $name, array $arguments): mixed
+    {
+        return $this->compiler->{$name}(...$arguments); // @phpstan-ignore method.dynamicName
+    }
+
+    /**
+     * @param array<string,mixed> $properties
+     *
+     * @codeCoverageIgnore - A pre-PHP8.5 path is covered by other CI runs
+     */
+    private function cloneWith(array $properties): static
+    {
+        if (\PHP_VERSION_ID < 80500) {
+            /** @psalm-suppress UnsafeInstantiation, TooManyArguments */
+            return new static(...$properties + $this->getObjectProperties()); // @phpstan-ignore new.static, return.type
+        }
+
+        /** @var static */ // Quoted 'clone' preserves 8.1-8.4 parsers compatibility
+        return 'clone'($this, $properties); // @phpstan-ignore callable.nonCallable
+    }
+
+    /** @return array<string,mixed> */
+    private function getObjectProperties(): array
+    {
+        /** @var array<string,mixed> */
+        return (fn(): array => get_object_vars($this))->call($this);
+    }
+}

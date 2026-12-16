@@ -49,7 +49,7 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
 
     public function enwrap(ExceptionMappingCompilerMiddleware $middleware): ExceptionMappingCompiler
     {
-        return $middleware->wrap($this);
+        return $this;
     }
 
     /** @param ReflectionAttribute<Catch_<Throwable,Throwable>> $reflector */

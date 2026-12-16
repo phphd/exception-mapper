@@ -14,6 +14,7 @@ return ECSConfig::configure()
             __DIR__.'/**/*ServiceDefinition.php',
             __DIR__.'/**/*UnitTest.php', // service tags
             __DIR__.'/src/*/*ExceptionMappingCompiler.php', // Single-line PSR-3 log context
+            __DIR__.'/**/ExceptionMappingCompilerDecorator.php', // $this->cloneWith([])
         ],
         Symplify\CodingStandard\Fixer\ArrayNotation\ArrayOpenerAndCloserNewlineFixer::class => $shortArrayFiles,
     ]);

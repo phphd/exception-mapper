@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Port\Symfony\Validator;
 
-use Closure;
+use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\ExceptionMapper;
 use PhPhD\ExceptionMapper\FaultTolerance\FaultTolerantExceptionMapper;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatchList;
@@ -21,8 +21,8 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         return;
     }
 
-    /** @var Closure(class-string):((bool|class-string)) $hintLazy */
-    $hintLazy = $container->get('phd_exception_mapper.hint_lazy_proxy');
+    /** @var PhdExceptionMapperExtension $extension */
+    $extension = $container->get(PhdExceptionMapperExtension::class);
 
     $services = $configurator->services();
 
@@ -33,7 +33,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
             service(ExceptionMapper::class.'<'.ExceptionMatchList::class.'>'),
             service(ExceptionMatchFormatter::class.'<*,'.ConstraintViolationInterface::class.'|'.ConstraintViolationListInterface::class.'>'),
         ])
-        ->lazy($hintLazy(ExceptionMapper::class))
+        ->lazy($extension->hintLazy(ExceptionMapper::class))
         ->tag(FaultTolerantExceptionMapper::class)
     ;
 };
