@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\FaultTolerant\Tests;
 
+use PhPhD\ExceptionMapper;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\Trait\AssertLazyService;
-use PhPhD\ExceptionMapper\ExceptionMapper;
 use PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapper;
 use PhPhD\ExceptionMapper\FaultTolerant\Tests\Stub\FailingExceptionMapper;
 use PHPUnit\Framework\TestCase;

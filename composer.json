@@ -68,7 +68,10 @@
         "psr-4": {
             "PhPhD\\": "src",
             "PhPhD\\ExceptionMapper\\Upgrade\\": "upgrade"
-        }
+        },
+        "classmap": [
+            "src/ExceptionMapper/ExceptionMapper.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {

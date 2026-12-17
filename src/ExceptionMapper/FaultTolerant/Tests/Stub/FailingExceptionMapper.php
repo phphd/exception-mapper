@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\FaultTolerant\Tests\Stub;
 
 use LogicException;
-use PhPhD\ExceptionMapper\ExceptionMapper;
+use PhPhD\ExceptionMapper;
 use Throwable;
 
 /** @implements ExceptionMapper<never> */
