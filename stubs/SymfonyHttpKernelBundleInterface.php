@@ -5,7 +5,7 @@ namespace Symfony\Component\HttpKernel\Bundle;
 use Composer\InstalledVersions;
 
 if (version_compare(InstalledVersions::getVersion('symfony/http-kernel'), '8.1', '>=')) {
-    require __DIR__.'/conditional/SymfonyHttpKernelBundleInterfaceSince81.php';
+    require __DIR__.'/SymfonyHttpKernelBundleInterface.stub.php';
 } else {
     // Fix psalm on old releases by adding the new BaseBundleInterface symbol.
     class_alias(
