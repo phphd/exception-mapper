@@ -6,20 +6,19 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Closure\T
 
 use PhPhD\ExceptionMapper;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Closure\Tests\Stub\ConditionallyCaughtException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Closure\Tests\Stub\ConditionalMessage;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Closure\Tests\Stub\ConditionalMessageHolder;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatchList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Closure\ClosureMatchCondition
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Closure\SimpleIfClosureMatchConditionCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Closure\SimpleIfClosureMatchConditionBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionCompiler
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Condition\Closure\ClosureMatchCondition::class)]
+#[CoversClass(Condition\Closure\SimpleIfClosureMatchConditionCompiler::class)]
+#[CoversClass(Condition\Closure\SimpleIfClosureMatchConditionBlueprint::class)]
+#[CoversClass(Condition\Composite\CompositeMatchConditionCompiler::class)]
 final class ClosureMatchConditionUnitTest extends TestCase
 {
     /** @var ExceptionMapper<ExceptionMatchList> */

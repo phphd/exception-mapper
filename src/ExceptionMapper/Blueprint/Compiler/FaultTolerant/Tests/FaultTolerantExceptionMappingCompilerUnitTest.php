@@ -10,17 +10,15 @@ use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerant\FaultTolerantExceptio
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Util\Log\SpyLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LogLevel;
 use Reflector;
 use stdClass;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerant\FaultTolerantExceptionMappingCompiler
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(FaultTolerantExceptionMappingCompiler::class)]
 final class FaultTolerantExceptionMappingCompilerUnitTest extends TestCase
 {
     /** @var ExceptionMappingCompiler<Reflector,ExceptionMatcherBlueprint<ExceptionMatcherNode,ExceptionMatcherNode>>&Stub */

@@ -6,15 +6,13 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified
 
 use LogicException;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(PhdExceptionMapperExtension::class)]
 final class ExceptionMatchToViolationFormatterBCBreakUnitTest extends TestCase
 {
     private ContainerBuilder $container;

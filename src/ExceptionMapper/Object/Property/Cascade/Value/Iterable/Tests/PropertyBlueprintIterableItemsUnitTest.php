@@ -7,26 +7,26 @@ namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Tests;
 use ArrayObject;
 use PhPhD\ExceptionMapper;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
+use PhPhD\ExceptionMapper\Matcher;
+use PhPhD\ExceptionMapper\Object as _Object;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Tests\Stub\RootObject;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatchList;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\Exception\NestedItemMatchedException;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\MessageWithNoTryAttribute;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\NestedItem;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @internal
- *
- * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint\CascadeIterableExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Matcher\Composite\CompositeExceptionMatcher
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Blueprint\ItemOfIterableExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Object\Blueprint\CascadeObjectExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\ItemOfIterableExceptionMatcherNode
- * @covers \PhPhD\ExceptionMapper\Object\Property\Type\Specification\MixedIterableType
- */
+/** @internal */
+#[CoversClass(_Object\Property\Blueprint\PropertyExceptionMatcherBlueprint::class)]
+#[CoversClass(_Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint::class)]
+#[CoversClass(_Object\Property\Cascade\Value\Blueprint\CascadeExceptionMatcherBlueprint::class)]
+#[CoversClass(_Object\Property\Cascade\Value\Iterable\Blueprint\CascadeIterableExceptionMatcherBlueprint::class)]
+#[CoversClass(Matcher\Composite\CompositeExceptionMatcher::class)]
+#[CoversClass(_Object\Property\Cascade\Value\Iterable\Blueprint\ItemOfIterableExceptionMatcherBlueprint::class)]
+#[CoversClass(_Object\Property\Cascade\Value\Object\Blueprint\CascadeObjectExceptionMatcherBlueprint::class)]
+#[CoversClass(_Object\Property\Cascade\Value\Iterable\ItemOfIterableExceptionMatcherNode::class)]
+#[CoversClass(_Object\Property\Type\Specification\MixedIterableType::class)]
 final class PropertyBlueprintIterableItemsUnitTest extends TestCase
 {
     /** @var ExceptionMapper<ExceptionMatchList> */

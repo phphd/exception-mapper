@@ -7,20 +7,21 @@ namespace PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Tests;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
+use PhPhD\ExceptionMapper\Object as _Object;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Tests\Stub\PullRequest\Branch;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Tests\Stub\PullRequest\OpenPullRequestCommand;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Tests\Probe\ProbeSet;
+use PhPhD\ExceptionMapper\Util;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\CatchExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Util\Iterator\IsEmptyIterable
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(_Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler::class)]
+#[CoversClass(_Object\Property\Catch_\Blueprint\Compiler\CatchExceptionMappingCompiler::class)]
+#[CoversClass(Util\Iterator\IsEmptyIterable::class)]
 final class PropertyExceptionMappingCompilerUnitTest extends TestCase
 {
     private const PROBED_CLASSES = [
@@ -49,7 +50,7 @@ final class PropertyExceptionMappingCompilerUnitTest extends TestCase
         $this->compiler = $compiler;
     }
 
-    /** @dataProvider catchAttributedPropertyDataProvider */
+    #[DataProvider('catchAttributedPropertyDataProvider')]
     public function testCatchAttributedPropertyIsIncludedRegardlessOfType(ReflectionProperty $property): void
     {
         $this->assertIsIncluded($property);
@@ -61,7 +62,7 @@ final class PropertyExceptionMappingCompilerUnitTest extends TestCase
         return self::probes()->of(PropertyInclusionRule::CatchAttributedPropertyIsIncluded);
     }
 
-    /** @dataProvider nonCatchAttributedPropertyDataProvider */
+    #[DataProvider('nonCatchAttributedPropertyDataProvider')]
     public function testNonCatchAttributedPropertyIsSkipped(ReflectionProperty $property): void
     {
         $this->assertIsSkipped($property);

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Linter\Tests;
 
+use PhPhD\ExceptionMapper\Blueprint;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
+use PhPhD\ExceptionMapper\Linter;
 use PhPhD\ExceptionMapper\Linter\MappingLinter;
 use PhPhD\ExceptionMapper\Linter\Report\Defect\Severity\DefectSeverity;
 use PhPhD\ExceptionMapper\Linter\Report\LintReport;
@@ -20,6 +22,7 @@ use PhPhD\ExceptionMapper\Linter\Tests\Stub\StrayCatch\PrivateParentCatchMessage
 use PhPhD\ExceptionMapper\Linter\Tests\Stub\TryAbsentCatchBrokenMessage;
 use PhPhD\ExceptionMapper\Linter\Tests\Stub\TryPresentCatchAbsentMessage;
 use PhPhD\ExceptionMapper\Linter\Tests\Stub\UndefinedConstantConditionMessage;
+use PhPhD\ExceptionMapper\Object as _Object;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\Tests\Stub\RootObject;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Exception\CatchAttributeInstantiationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Exception\CatchExceptionMappingPrintCompilationFailedException;
@@ -29,58 +32,60 @@ use PhPhD\ExceptionMapper\Tests\Unit\Stub\HandleableMessageStub;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\MessageWithNoTryAttribute;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\NestedHandleableMessage;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\NestedItem;
+use PhPhD\ExceptionMapper\Util;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 
-/**
- * @internal
- * @covers \PhPhD\ExceptionMapper\Util\Iterator\MemoizingIteratorAggregate
- * @covers \PhPhD\ExceptionMapper\Util\Log\SpyLogger
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerDecoratorHandle
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerReferenceHandle
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingTargetCompilerHandle
- * @covers ::PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\decorator
- * @covers ::PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\reference
- * @covers ::PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\DecoratorStackExceptionMappingCompilerDeriver
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\DecoratorStackCompilerHandleDeriver
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\ExceptionMappingCompilerDecorator
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerant\FaultTolerantExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionWrappingExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Eager\EagerExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException
- * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Eager\EagerObjectExceptionMappingCompilerDeriver
- * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException
- * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager\EagerPropertyExceptionMappingCompilerDeriver
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\CascadePropertyExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Type\PropertyType
- * @covers \PhPhD\ExceptionMapper\Object\Property\Type\Specification\SelfType
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\CatchExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Exception\CatchAttributeInstantiationFailedException
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Exception\CatchExceptionMappingPrintCompilationFailedException
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager\EagerCatchExceptionMappingCompilerDeriver
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\ExceptionMatchQualifiedFormatter
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\UnregisteredExceptionMatchFormatterException
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterDoesNotTakeExceptionTypeException
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericName
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericNameUnion
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\GenericParameterDoesNotTakeTypeException
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionCompiler
- * @covers \PhPhD\ExceptionMapper\Linter\Class\ClassMappingLinter
- * @covers \PhPhD\ExceptionMapper\Linter\Report\LintReport
- * @covers \PhPhD\ExceptionMapper\Linter\Report\Class\ClassReport
- * @covers \PhPhD\ExceptionMapper\Linter\Report\Defect\MappingDefect
- * @covers \PhPhD\ExceptionMapper\Linter\Report\Defect\Location\DefectLocation
- * @covers \PhPhD\ExceptionMapper\Linter\Class\DefectCollector\CompilationDefectCollector
- * @covers \PhPhD\ExceptionMapper\Linter\Class\DefectCollector\CompilationDefectCollectingCompilerDeriver
- */
+/** @internal */
+#[CoversClass(Util\Iterator\MemoizingIteratorAggregate::class)]
+#[CoversClass(Util\Log\SpyLogger::class)]
+#[CoversClass(Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerDecoratorHandle::class)]
+#[CoversClass(Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerReferenceHandle::class)]
+#[CoversClass(Blueprint\Compiler\Deriver\Handle\ExceptionMappingTargetCompilerHandle::class)]
+#[CoversFunction('PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\decorator')]
+#[CoversFunction('PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\reference')]
+#[CoversFunction('PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target')]
+#[CoversClass(Blueprint\Compiler\Decorator\DecoratorStackExceptionMappingCompilerDeriver::class)]
+#[CoversClass(Blueprint\Compiler\Decorator\DecoratorStackCompilerHandleDeriver::class)]
+#[CoversClass(Blueprint\Compiler\Decorator\ExceptionMappingCompilerDecorator::class)]
+#[CoversClass(Blueprint\Compiler\FaultTolerant\FaultTolerantExceptionMappingCompiler::class)]
+#[CoversClass(Blueprint\Compiler\ExceptionWrapping\ExceptionWrappingExceptionMappingCompiler::class)]
+#[CoversClass(Blueprint\Compiler\Eager\EagerExceptionMappingCompiler::class)]
+#[CoversClass(_Object\Blueprint\ObjectExceptionMatcherBlueprint::class)]
+#[CoversClass(_Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler::class)]
+#[CoversClass(_Object\Blueprint\Registry\Compiler\Exception\ObjectExceptionMappingPrintCompilationFailedException::class)]
+#[CoversClass(_Object\Blueprint\Registry\Compiler\Eager\EagerObjectExceptionMappingCompilerDeriver::class)]
+#[CoversClass(_Object\Property\Blueprint\PropertyExceptionMatcherBlueprint::class)]
+#[CoversClass(_Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler::class)]
+#[CoversClass(_Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException::class)]
+#[CoversClass(_Object\Property\Blueprint\Compiler\Eager\EagerPropertyExceptionMappingCompilerDeriver::class)]
+#[CoversClass(_Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint::class)]
+#[CoversClass(_Object\Property\Cascade\Blueprint\Compiler\CascadePropertyExceptionMappingCompiler::class)]
+#[CoversClass(_Object\Property\Type\PropertyType::class)]
+#[CoversClass(_Object\Property\Type\Specification\SelfType::class)]
+#[CoversClass(_Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint::class)]
+#[CoversClass(_Object\Property\Catch_\Blueprint\Compiler\CatchExceptionMappingCompiler::class)]
+#[CoversClass(_Object\Property\Catch_\Blueprint\Compiler\Exception\CatchAttributeInstantiationFailedException::class)]
+#[CoversClass(_Object\Property\Catch_\Blueprint\Compiler\Exception\CatchExceptionMappingPrintCompilationFailedException::class)]
+#[CoversClass(_Object\Property\Catch_\Blueprint\Compiler\Eager\EagerCatchExceptionMappingCompilerDeriver::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\ExceptionMatchQualifiedFormatter::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\UnregisteredExceptionMatchFormatterException::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterDoesNotTakeExceptionTypeException::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericName::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericNameUnion::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\Registry\GenericParameterDoesNotTakeTypeException::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionBlueprint::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionCompiler::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Qualified\QualifiedMatchConditionCompiler::class)]
+#[CoversClass(Linter\Class\ClassMappingLinter::class)]
+#[CoversClass(Linter\Report\LintReport::class)]
+#[CoversClass(Linter\Report\Class\ClassReport::class)]
+#[CoversClass(Linter\Report\Defect\MappingDefect::class)]
+#[CoversClass(Linter\Report\Defect\Location\DefectLocation::class)]
+#[CoversClass(Linter\Class\DefectCollector\CompilationDefectCollector::class)]
+#[CoversClass(Linter\Class\DefectCollector\CompilationDefectCollectingCompilerDeriver::class)]
 final class MappingLinterUnitTest extends TestCase
 {
     /** @var MappingLinter<class-string, LintReport> */
@@ -237,7 +242,6 @@ final class MappingLinterUnitTest extends TestCase
         ], $defect->getMessages());
     }
 
-    /** @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\QualifiedMatchConditionCompiler */
     public function testLazilyCompiledBrokenMatchConditionIsReported(): void
     {
         [$classReport] = $this->linter->lint([LazilyDiscoveredUnknownMatchConditionMessage::class])->getClassReports();

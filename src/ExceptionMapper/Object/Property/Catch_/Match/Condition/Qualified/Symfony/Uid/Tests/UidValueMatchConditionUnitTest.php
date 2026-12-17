@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Uid\Tests;
 
 use PhPhD\ExceptionMapper;
+use PhPhD\ExceptionMapper\Connector;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
+use PhPhD\ExceptionMapper\Object as _Object;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Uid\Tests\Stub\MessageWithInvalidUidCondition;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatchList;
 use PhPhD\ExceptionMapper\Tests\Trait\CatchException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Exception\InvalidArgumentException as InvalidUidException;
 use Symfony\Component\Uid\Uuid;
@@ -16,16 +19,13 @@ use Symfony\Component\Uid\Uuid;
 use function class_exists;
 use function property_exists;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Uid\UidValueMatchCondition
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Uid\UidValueMatchConditionBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Uid\UidValueMatchConditionCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Bool\FalseCondition
- * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Connector\Symfony\PhdExceptionMapperExtension::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Bool\FalseCondition::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionCompiler::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Qualified\Symfony\Uid\UidValueMatchConditionCompiler::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Qualified\Symfony\Uid\UidValueMatchConditionBlueprint::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Qualified\Symfony\Uid\UidValueMatchCondition::class)]
 final class UidValueMatchConditionUnitTest extends TestCase
 {
     use CatchException;

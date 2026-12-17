@@ -8,17 +8,15 @@ use LogicException;
 use PhPhD\ExceptionMapper;
 use PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapper;
 use PhPhD\ExceptionMapper\Util\Log\SpyLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LogLevel;
 use RuntimeException;
 use stdClass;
 
-/**
- * @covers \PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapper
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(FaultTolerantExceptionMapper::class)]
 final class FaultTolerantExceptionMapperUnitTest extends TestCase
 {
     /** @var ExceptionMapper<mixed>&Stub */

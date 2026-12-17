@@ -6,24 +6,23 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified
 
 use PhPhD\ExceptionMapper;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Value\Tests\Stub\MessageWithExceptionValueCondition;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Value\Tests\Stub\SomeValueException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatchList;
 use PhPhD\ExceptionMapper\Tests\Trait\CatchException;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\Exception\CompositeException;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\Exception\CompositeExceptionUnwrapper;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Reference;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Value\ExceptionValueMatchCondition
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Value\ExceptionValueMatchConditionCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\QualifiedMatchConditionCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\TraceOrigin\ExceptionTraceOriginMatchConditionCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Closure\SimpleIfClosureMatchConditionCompiler
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Condition\Qualified\Value\ExceptionValueMatchCondition::class)]
+#[CoversClass(Condition\Qualified\Value\ExceptionValueMatchConditionCompiler::class)]
+#[CoversClass(Condition\Qualified\QualifiedMatchConditionCompiler::class)]
+#[CoversClass(Condition\TraceOrigin\ExceptionTraceOriginMatchConditionCompiler::class)]
+#[CoversClass(Condition\Closure\SimpleIfClosureMatchConditionCompiler::class)]
 final class ExceptionValueMatchConditionUnitTest extends TestCase
 {
     use CatchException;

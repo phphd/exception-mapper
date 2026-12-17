@@ -5,19 +5,18 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Validator\Tests;
 
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
+use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsClassLoader;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Validator\ValidationFailedExceptionMatchConditionCompiler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsAutoloadingCompilerPass
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Autoload\QualifiedMatchConditionClassDiscovery
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Catch_\Blueprint\Compiler\Autoload\ConstantsAutoloadingCompilerPass::class)]
+#[CoversClass(Catch_\Match\Condition\Qualified\Autoload\QualifiedMatchConditionClassDiscovery::class)]
 final class ValidationFailedExceptionMatchConditionCompilerConstantAutoloadingUnitTest extends TestCase
 {
     private ContainerBuilder $container;

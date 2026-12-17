@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Validator\Tests;
 
 use InvalidArgumentException;
+use PhPhD\ExceptionMapper\Blueprint;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Eager\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
+use PhPhD\ExceptionMapper\Object as _Object;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\Tests\Trait\AssertPropertyCompilationFailedOn;
 use PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint;
@@ -17,31 +19,32 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfo
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Validator\ValidationFailedExceptionMatchConditionCompiler;
 use PhPhD\ExceptionMapper\Tests\Probe\ProbeSet;
 use PhPhD\ExceptionMapper\Tests\Trait\CatchException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversFunction;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerDecoratorHandle
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerReferenceHandle
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\ExceptionMappingTargetCompilerHandle
- * @covers ::PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\decorator
- * @covers ::PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\reference
- * @covers ::PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\DecoratorStackExceptionMappingCompilerDeriver
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\DecoratorStackCompilerHandleDeriver
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\ExceptionMappingCompilerDecorator
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerant\FaultTolerantExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException::getRootException
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionWrappingExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\Eager\EagerExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException
- * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Eager\EagerPropertyExceptionMappingCompilerDeriver
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Eager\EagerCatchExceptionMappingCompilerDeriver
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Validator\ValidationFailedExceptionMatchConditionCompiler
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerDecoratorHandle::class)]
+#[CoversClass(Blueprint\Compiler\Deriver\Handle\ExceptionMappingCompilerReferenceHandle::class)]
+#[CoversClass(Blueprint\Compiler\Deriver\Handle\ExceptionMappingTargetCompilerHandle::class)]
+#[CoversFunction('PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\decorator')]
+#[CoversFunction('PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\reference')]
+#[CoversFunction('PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target')]
+#[CoversClass(Blueprint\Compiler\Decorator\DecoratorStackExceptionMappingCompilerDeriver::class)]
+#[CoversClass(Blueprint\Compiler\Decorator\DecoratorStackCompilerHandleDeriver::class)]
+#[CoversClass(Blueprint\Compiler\Decorator\ExceptionMappingCompilerDecorator::class)]
+#[CoversClass(Blueprint\Compiler\FaultTolerant\FaultTolerantExceptionMappingCompiler::class)]
+#[CoversMethod(Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException::class, 'getRootException')]
+#[CoversClass(Blueprint\Compiler\ExceptionWrapping\ExceptionWrappingExceptionMappingCompiler::class)]
+#[CoversClass(Blueprint\Compiler\Eager\EagerExceptionMappingCompiler::class)]
+#[CoversClass(_Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler::class)]
+#[CoversClass(_Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException::class)]
+#[CoversClass(_Object\Property\Blueprint\Compiler\Eager\EagerPropertyExceptionMappingCompilerDeriver::class)]
+#[CoversClass(_Object\Property\Catch_\Blueprint\Compiler\Eager\EagerCatchExceptionMappingCompilerDeriver::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Qualified\Symfony\Validator\ValidationFailedExceptionMatchConditionCompiler::class)]
 final class ValidationFailedExceptionMatchConditionCompilerUnitTest extends TestCase
 {
     use CatchException;
@@ -72,7 +75,7 @@ final class ValidationFailedExceptionMatchConditionCompilerUnitTest extends Test
         $this->compiler = $compiler;
     }
 
-    /** @dataProvider nonValidationFailedExceptionClassDataProvider */
+    #[DataProvider('nonValidationFailedExceptionClassDataProvider')]
     public function testThrowsWhenMatchConditionUsesNonValidationFailedExceptionClass(ReflectionProperty $property): void
     {
         $this->expectException(InvalidArgumentException::class);

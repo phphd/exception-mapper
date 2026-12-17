@@ -7,10 +7,13 @@ namespace PhPhD\ExceptionMapper\Linter\Port\Symfony\Tests;
 use Closure;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
+use PhPhD\ExceptionMapper\Linter;
 use PhPhD\ExceptionMapper\Linter\Port\Symfony\LintExceptionMapperConsoleCommand;
 use PhPhD\ExceptionMapper\Linter\Tests\Stub\UndefinedConstantConditionMessage;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\HandleableMessageStub;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\MessageWithNoTryAttribute;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Symfony\Component\Console\Command\Command;
@@ -23,18 +26,15 @@ use function explode;
 use function implode;
 use function rtrim;
 
-/**
- * @internal
- *
- * @covers \PhPhD\ExceptionMapper\Linter\Port\Symfony\LintExceptionMapperConsoleCommand
- * @covers \PhPhD\ExceptionMapper\Linter\Class\Path\ClassPathMappingLinter
- * @covers \PhPhD\ExceptionMapper\Linter\Port\Symfony\Formatter\ConsoleLintReportFormatter
- * @covers \PhPhD\ExceptionMapper\Linter\Port\LintMappingUseCase
- * @covers \PhPhD\ExceptionMapper\Linter\Report\LintReport
- * @covers \PhPhD\ExceptionMapper\Linter\Report\Class\ClassReport
- * @covers \PhPhD\ExceptionMapper\Linter\Report\Defect\MappingDefect
- * @covers \PhPhD\ExceptionMapper\Linter\Report\Defect\Severity\DefectSeverity
- */
+/** @internal */
+#[CoversClass(Linter\Port\Symfony\LintExceptionMapperConsoleCommand::class)]
+#[CoversClass(Linter\Class\Path\ClassPathMappingLinter::class)]
+#[CoversClass(Linter\Port\Symfony\Formatter\ConsoleLintReportFormatter::class)]
+#[CoversClass(Linter\Port\LintMappingUseCase::class)]
+#[CoversClass(Linter\Report\LintReport::class)]
+#[CoversClass(Linter\Report\Class\ClassReport::class)]
+#[CoversClass(Linter\Report\Defect\MappingDefect::class)]
+#[CoversClass(Linter\Report\Defect\Severity\DefectSeverity::class)]
 final class LintExceptionMapperConsoleCommandUnitTest extends TestCase
 {
     private CommandTester $commandTester;
@@ -110,11 +110,8 @@ final class LintExceptionMapperConsoleCommandUnitTest extends TestCase
         self::assertStringContainsString('[WARNING] 1 class scanned: 1 warning found.', $display);
     }
 
-    /**
-     * @param Closure(class-string):string $toSymbolFormat
-     *
-     * @dataProvider symbolFormatDataProvider
-     */
+    /** @param Closure(class-string):string $toSymbolFormat */
+    #[DataProvider('symbolFormatDataProvider')]
     public function testProperlyMappedClassPassesTheCheck(string $symbolFormat, Closure $toSymbolFormat): void
     {
         $exitCode = $this->commandTester->execute([

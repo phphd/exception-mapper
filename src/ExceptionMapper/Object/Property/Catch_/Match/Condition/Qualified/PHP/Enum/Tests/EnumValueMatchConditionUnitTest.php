@@ -6,26 +6,25 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified
 
 use PhPhD\ExceptionMapper;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
+use PhPhD\ExceptionMapper\Object\Property;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\PHP\Enum\Tests\Stub\ChooseDeliveryMethodCommand;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\PHP\Enum\Tests\Stub\Method\DeliveryMethod;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\PHP\Enum\Tests\Stub\Priority\DeliveryPriority;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\PHP\Enum\Tests\Stub\SetDeliveryPriorityCommand;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatchList;
 use PhPhD\ExceptionMapper\Tests\Trait\CatchException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ValueError;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\PHP\Enum\EnumValueMatchCondition
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\PHP\Enum\EnumValueMatchConditionCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\PHP\Enum\EnumValueMatchConditionBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Type\Specification\IntType
- * @covers \PhPhD\ExceptionMapper\Object\Property\Type\Specification\StringType
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\QualifiedMatchConditionCompiler
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Property\Catch_\Match\Condition\Qualified\PHP\Enum\EnumValueMatchCondition::class)]
+#[CoversClass(Property\Catch_\Match\Condition\Qualified\PHP\Enum\EnumValueMatchConditionCompiler::class)]
+#[CoversClass(Property\Catch_\Match\Condition\Qualified\PHP\Enum\EnumValueMatchConditionBlueprint::class)]
+#[CoversClass(Property\Type\Specification\IntType::class)]
+#[CoversClass(Property\Type\Specification\StringType::class)]
+#[CoversClass(Property\Catch_\Match\Condition\Composite\CompositeMatchConditionCompiler::class)]
+#[CoversClass(Property\Catch_\Match\Condition\Qualified\QualifiedMatchConditionCompiler::class)]
 final class EnumValueMatchConditionUnitTest extends TestCase
 {
     use CatchException;

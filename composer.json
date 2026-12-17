@@ -38,12 +38,13 @@
         "symfony/var-dumper": ">=6.0",
         "bamarni/composer-bin-plugin": "^1.9.1",
         "phphd/coding-standard": "1.0.0",
-        "phpunit/phpunit": "^10.5.64",
+        "phpunit/phpunit": "^10.5.67 || ^11.5.58",
         "nyholm/symfony-bundle-test": "^3.1",
         "phpbench/phpbench": "^1.2.8",
         "composer/class-map-generator": "^1.1",
         "symfony/console": ">=6.0",
-        "jetbrains/phpstorm-stubs": "dev-master"
+        "jetbrains/phpstorm-stubs": "dev-master",
+        "rector/rector": "dev-main as 2.9.7"
     },
     "suggest": {
         "symfony/validator": "Install Validator component to format matched exceptions into ConstraintViolationList format",

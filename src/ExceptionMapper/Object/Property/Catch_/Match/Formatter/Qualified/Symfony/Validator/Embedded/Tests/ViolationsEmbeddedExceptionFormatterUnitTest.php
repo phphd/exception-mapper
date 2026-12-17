@@ -8,10 +8,12 @@ use Composer\InstalledVersions;
 use LogicException;
 use PhPhD\ExceptionMapper;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
+use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Embedded\Tests\Stub\MessageWithEmbeddedViolations;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Embedded\Tests\Stub\NestedMessageWithEmbeddedViolations;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Embedded\Tests\Stub\ViolationsEmbeddedExampleException;
 use PhPhD\ExceptionMapper\Tests\Trait\CatchException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\ConstraintViolation;
@@ -26,14 +28,11 @@ use function sprintf;
 use function strtr;
 use function version_compare;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Embedded\ViolationsEmbeddedExceptionFormatter
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Translator\SymfonyTranslator
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\Container\ChainContainer
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Port\Symfony\Validator\ExceptionToViolationListMapper
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Catch_\Match\Port\Symfony\Validator\ExceptionToViolationListMapper::class)]
+#[CoversClass(Catch_\Match\Formatter\Qualified\Symfony\Validator\Embedded\ViolationsEmbeddedExceptionFormatter::class)]
+#[CoversClass(Catch_\Match\Formatter\Translator\SymfonyTranslator::class)]
+#[CoversClass(Catch_\Match\Formatter\Qualified\Registry\Container\ChainContainer::class)]
 final class ViolationsEmbeddedExceptionFormatterUnitTest extends TestCase
 {
     use CatchException;

@@ -5,17 +5,16 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\PHP\Enum\Tests;
 
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
+use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsClassLoader;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\PHP\Enum\EnumValueMatchConditionCompiler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsAutoloadingCompilerPass
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Autoload\QualifiedMatchConditionClassDiscovery
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Catch_\Blueprint\Compiler\Autoload\ConstantsAutoloadingCompilerPass::class)]
+#[CoversClass(Catch_\Match\Condition\Qualified\Autoload\QualifiedMatchConditionClassDiscovery::class)]
 final class EnumValueMatchConditionCompilerConstantAutoloadingUnitTest extends TestCase
 {
     private ContainerBuilder $container;
