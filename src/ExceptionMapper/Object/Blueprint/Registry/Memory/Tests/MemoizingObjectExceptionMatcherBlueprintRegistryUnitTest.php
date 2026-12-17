@@ -7,15 +7,14 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Memory\Tests;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;
+use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Memory\MemoizingObjectExceptionMatcherBlueprintRegistry;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBlueprintRegistry;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\HandleableMessageStub;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Memory\MemoizingObjectExceptionMatcherBlueprintRegistry
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(MemoizingObjectExceptionMatcherBlueprintRegistry::class)]
 final class MemoizingObjectExceptionMatcherBlueprintRegistryUnitTest extends TestCase
 {
     /** @var ObjectExceptionMatcherBlueprintRegistry<object> */

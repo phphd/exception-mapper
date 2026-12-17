@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Port\Symfony\Validator;
 
 use PhPhD\ExceptionMapper;
+use PhPhD\ExceptionMapper\Connector;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\BundleTestCase;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\Trait\AssertLazyService;
+use PhPhD\ExceptionMapper\FaultTolerant;
 use PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperBundle
- * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension
- * @covers \PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapperDecorationCompilerPass
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Connector\Symfony\PhdExceptionMapperBundle::class)]
+#[CoversClass(Connector\Symfony\PhdExceptionMapperExtension::class)]
+#[CoversClass(FaultTolerant\FaultTolerantExceptionMapperDecorationCompilerPass::class)]
 final class ExceptionToViolationListMapperServiceTest extends BundleTestCase
 {
     use AssertLazyService;

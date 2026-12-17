@@ -6,18 +6,18 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified
 
 use LogicException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Throwable;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\AutoTag\ExceptionMatchFormatterTagAutoconfigurationCompilerPass
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterServiceDefinition
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericName
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Registry\AutoTag\ExceptionMatchFormatterTagAutoconfigurationCompilerPass::class)]
+#[CoversClass(Registry\ExceptionMatchFormatterServiceDefinition::class)]
+#[CoversClass(Registry\ExceptionMatchFormatterClassGenericName::class)]
 final class ExceptionMatchFormatterTagAutoconfigurationCompilerPassUnitTest extends TestCase
 {
     private ExceptionMatchFormatterTagAutoconfigurationCompilerPass $autoconfigurationPass;
@@ -148,7 +148,7 @@ final class ExceptionMatchFormatterTagAutoconfigurationCompilerPassUnitTest exte
         ], $formatterDefinition->getTags());
     }
 
-    /** @dataProvider malformedGenericFormatterServiceClassNamesIds */
+    #[DataProvider('malformedGenericFormatterServiceClassNamesIds')]
     public function testMalformedGenericFormatterServiceClassNameIdRegisteredDefinitionIsRejected(string $malformedGenericFormatterId): void
     {
         $container = new ContainerBuilder();

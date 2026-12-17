@@ -6,8 +6,10 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified
 
 use LogicException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericName;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericNameUnion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -16,13 +18,10 @@ use Throwable;
 
 use function array_map;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\Materialize\ExceptionMatchFormatterTagMaterializationCompilerPass
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterServiceDefinition
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericName
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Registry\Materialize\ExceptionMatchFormatterTagMaterializationCompilerPass::class)]
+#[CoversClass(Registry\ExceptionMatchFormatterServiceDefinition::class)]
+#[CoversClass(Registry\ExceptionMatchFormatterClassGenericName::class)]
 final class ExceptionMatchFormatterTagMaterializationCompilerPassUnitTest extends TestCase
 {
     private ExceptionMatchFormatterTagMaterializationCompilerPass $materializationPass;

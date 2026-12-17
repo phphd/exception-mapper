@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Port\Symfony\Validator\Middleware\Messenger\Tests;
 
+use PhPhD\ExceptionMapper\Connector;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\BundleTestCase;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
+use PhPhD\ExceptionMapper\Object as _Object;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Port\Symfony\Validator\Middleware\Exception\ExceptionalValidationFailedException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Port\Symfony\Validator\Middleware\Messenger\ExceptionalValidationMiddleware;
 use PhPhD\ExceptionMapper\Tests\Trait\CatchException;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\Exception\AnException;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\Exception\StaticPropertyMatchedException;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\HandleableMessageStub;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use RuntimeException;
 use stdClass;
@@ -22,13 +25,10 @@ use Symfony\Component\Messenger\Middleware\MiddlewareInterface;
 use Symfony\Component\Messenger\Middleware\StackMiddleware;
 use Throwable;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperBundle
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Port\Symfony\Validator\Middleware\Messenger\ExceptionalValidationMiddleware
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Port\Symfony\Validator\Middleware\Messenger\Exception\ExceptionalValidationFailedMessengerException
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Connector\Symfony\PhdExceptionMapperBundle::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Port\Symfony\Validator\Middleware\Messenger\ExceptionalValidationMiddleware::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Port\Symfony\Validator\Middleware\Messenger\Exception\ExceptionalValidationFailedMessengerException::class)]
 final class ExceptionalValidationMiddlewareIntegrationTest extends BundleTestCase
 {
     use CatchException;

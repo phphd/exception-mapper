@@ -41,8 +41,11 @@ return RectorConfig::configure()
         AddNameToNullArgumentRector::class => [
             __DIR__.'/'.'src/ExceptionMapper/Connector/Symfony/PhdExceptionMapperExtension.php',
         ],
-        ...upgradeExclusions(),
-        ...stubExclusions(),
+        ...array_merge_recursive(
+            upgradeExclusions(),
+            stubExclusions(),
+            testExclusions(),
+        ),
     ]);
 
 function upgradeExclusions(): array
@@ -62,4 +65,11 @@ function stubExclusions(): array
         ExplicitAttributeNamedArgsRector::class,
         SensitiveConstantNameRector::class,
     ], [__DIR__.'/*/Stub/*']);
+}
+
+function testExclusions(): array
+{
+    return array_fill_keys([
+        ExplicitAttributeNamedArgsRector::class,
+    ], [__DIR__.'/*Test.php']);
 }

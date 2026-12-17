@@ -7,25 +7,25 @@ namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\Tests
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
+use PhPhD\ExceptionMapper\Object\Property;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\Tests\Stub\Category\Subcategory;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\Tests\Stub\Order\PlaceOrderCommand;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\Tests\Stub\Order\Shipping\ShippingAddress;
 use PhPhD\ExceptionMapper\Tests\Probe\ProbeSet;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\CascadePropertyExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\Compiler\Type\PossiblyExceptionMappedType
- * @covers \PhPhD\ExceptionMapper\Object\Property\Type\PropertyType
- * @covers \PhPhD\ExceptionMapper\Object\Property\Type\Specification\AnyType
- * @covers \PhPhD\ExceptionMapper\Object\Property\Type\Specification\MixedType
- * @covers \PhPhD\ExceptionMapper\Object\Property\Type\Specification\MixedObjectType
- * @covers \PhPhD\ExceptionMapper\Object\Property\Type\Specification\MixedIterableType
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Property\Cascade\Blueprint\Compiler\CascadePropertyExceptionMappingCompiler::class)]
+#[CoversClass(Property\Cascade\Blueprint\Compiler\Type\PossiblyExceptionMappedType::class)]
+#[CoversClass(Property\Type\PropertyType::class)]
+#[CoversClass(Property\Type\Specification\AnyType::class)]
+#[CoversClass(Property\Type\Specification\MixedType::class)]
+#[CoversClass(Property\Type\Specification\MixedObjectType::class)]
+#[CoversClass(Property\Type\Specification\MixedIterableType::class)]
 final class CascadeExceptionMappingCompilerUnitTest extends TestCase
 {
     private const PROBED_CLASSES = [
@@ -55,14 +55,12 @@ final class CascadeExceptionMappingCompilerUnitTest extends TestCase
         $this->compiler = $compiler;
     }
 
-    /**
-     * @dataProvider looselyTypedPropertyDataProvider
-     * @dataProvider iterableTypedPropertyDataProvider
-     * @dataProvider relativeClassTypedPropertyDataProvider
-     * @dataProvider interfaceTypedPropertyDataProvider
-     * @dataProvider nonFinalClassTypedPropertyDataProvider
-     * @dataProvider finalExceptionMappedClassTypedPropertyDataProvider
-     */
+    #[DataProvider('looselyTypedPropertyDataProvider')]
+    #[DataProvider('iterableTypedPropertyDataProvider')]
+    #[DataProvider('relativeClassTypedPropertyDataProvider')]
+    #[DataProvider('interfaceTypedPropertyDataProvider')]
+    #[DataProvider('nonFinalClassTypedPropertyDataProvider')]
+    #[DataProvider('finalExceptionMappedClassTypedPropertyDataProvider')]
     public function testPossiblyExceptionMappedPropertyIsIncluded(ReflectionProperty $property): void
     {
         $this->assertIsIncluded($property);
@@ -104,12 +102,10 @@ final class CascadeExceptionMappingCompilerUnitTest extends TestCase
         return self::probes()->of(CascadeInclusionRule::FinalExceptionMappedClassTypedPropertyIsIncluded);
     }
 
-    /**
-     * @dataProvider scalarTypedPropertyDataProvider
-     * @dataProvider enumTypedPropertyDataProvider
-     * @dataProvider builtInClassTypedPropertyDataProvider
-     * @dataProvider finalNonExceptionMappedClassTypedPropertyDataProvider
-     */
+    #[DataProvider('scalarTypedPropertyDataProvider')]
+    #[DataProvider('enumTypedPropertyDataProvider')]
+    #[DataProvider('builtInClassTypedPropertyDataProvider')]
+    #[DataProvider('finalNonExceptionMappedClassTypedPropertyDataProvider')]
     public function testNeverExceptionMappedPropertyIsSkipped(ReflectionProperty $property): void
     {
         self::assertNull(

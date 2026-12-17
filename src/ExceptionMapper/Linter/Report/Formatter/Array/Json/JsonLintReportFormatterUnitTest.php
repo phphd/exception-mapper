@@ -7,16 +7,15 @@ namespace PhPhD\ExceptionMapper\Linter\Report\Formatter\Array\Json;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
 use PhPhD\ExceptionMapper\Linter\Port\LintMappingUseCase;
+use PhPhD\ExceptionMapper\Linter\Report;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\MessageWithNoTryAttribute;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @internal
- *
- * @covers \PhPhD\ExceptionMapper\Linter\Report\Formatter\Array\Json\JsonLintReportFormatter
- * @covers \PhPhD\ExceptionMapper\Linter\Report\Formatter\Array\ArrayLintReportFormatter
- * @covers \PhPhD\ExceptionMapper\Linter\Report\Defect\Location\DefectLocation
- */
+/** @internal */
+#[CoversClass(Report\Formatter\Array\Json\JsonLintReportFormatter::class)]
+#[CoversClass(Report\Formatter\Array\ArrayLintReportFormatter::class)]
+#[CoversClass(Report\Defect\Location\DefectLocation::class)]
 final class JsonLintReportFormatterUnitTest extends TestCase
 {
     /** @var LintMappingUseCase<class-string,string> */

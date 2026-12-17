@@ -6,16 +6,14 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autolo
 
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsClassLoader;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\Tests\Stub\SpyClassLoader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 use function spl_autoload_register;
 use function spl_autoload_unregister;
 
-/**
- * @internal
- *
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsClassLoader
- */
+/** @internal */
+#[CoversClass(ConstantsClassLoader::class)]
 final class ConstantsClassLoaderUnitTest extends TestCase
 {
     private SpyClassLoader $spyClassLoader;

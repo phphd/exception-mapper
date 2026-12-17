@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint;
 
+use PhPhD\ExceptionMapper\Connector;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\BundleTestCase;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\PHP\Enum\EnumValueMatchCondition;
@@ -15,6 +16,7 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfo
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Validator\ValidationFailedExceptionMatchConditionCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Value\ExceptionValueMatchCondition;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Value\ExceptionValueMatchConditionCompiler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Uid\Exception\InvalidArgumentException as InvalidUidException;
@@ -24,12 +26,9 @@ use function class_exists;
 use function krsort;
 use function property_exists;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperBundle
- * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Connector\Symfony\PhdExceptionMapperBundle::class)]
+#[CoversClass(Connector\Symfony\PhdExceptionMapperExtension::class)]
 final class MatchConditionCompilerServiceTest extends BundleTestCase
 {
     public function testConditionCompilers(): void

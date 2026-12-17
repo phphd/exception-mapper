@@ -5,16 +5,14 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Linter\Class\Path\Discovery;
 
 use PhPhD\ExceptionMapper\Linter\Class\Path\ClassPathMappingLinter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 use function dirname;
 use function rsort;
 
-/**
- * @internal
- *
- * @covers \PhPhD\ExceptionMapper\Linter\Class\Path\Discovery\ClassNameDiscovery
- */
+/** @internal */
+#[CoversClass(ClassNameDiscovery::class)]
 final class ClassNameDiscoveryUnitTest extends TestCase
 {
     public function testDiscoversInstantiableClasses(): void

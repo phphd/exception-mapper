@@ -7,19 +7,18 @@ namespace PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Object\Tests;
 use LogicException;
 use PhPhD\ExceptionMapper;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
+use PhPhD\ExceptionMapper\Object as _Object;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Object\Tests\Stub\SecretSanta;
 use PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Object\Tests\Stub\UnacquaintedPersonException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatchList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @internal
- *
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Object\Blueprint\CascadeObjectExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\ObjectExceptionMatcherNode
- * @covers \PhPhD\ExceptionMapper\Object\Property\PropertyExceptionMatcherNode
- */
+/** @internal */
+#[CoversClass(_Object\Property\Cascade\Value\Object\Blueprint\CascadeObjectExceptionMatcherBlueprint::class)]
+#[CoversClass(_Object\ObjectExceptionMatcherNode::class)]
+#[CoversClass(_Object\Property\PropertyExceptionMatcherNode::class)]
 final class CascadeObjectExceptionMappingUnitTest extends TestCase
 {
     /** @var ExceptionMapper<ExceptionMatchList> */

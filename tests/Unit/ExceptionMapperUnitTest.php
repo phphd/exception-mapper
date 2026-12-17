@@ -6,7 +6,10 @@ namespace PhPhD\ExceptionMapper\Tests\Unit;
 
 use ArrayObject;
 use PhPhD\ExceptionMapper;
+use PhPhD\ExceptionMapper\Blueprint;
+use PhPhD\ExceptionMapper\Connector;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
+use PhPhD\ExceptionMapper\Object as _Object;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\Tests\Stub\ObjectPropertyMatchedException;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\Exception\AnException;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\Exception\CompositeException;
@@ -18,47 +21,50 @@ use PhPhD\ExceptionMapper\Tests\Unit\Stub\HandleableMessageStub;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\MessageWithNoTryAttribute;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\NestedHandleableMessage;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\NestedItem;
+use PhPhD\ExceptionMapper\Util;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversFunction;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension
- * @covers ::PhPhD\ExceptionMapper\Connector\Symfony\aliasTo
- * @covers \PhPhD\ExceptionMapper\Util\Iterator\MemoizingIteratorAggregate
- * @covers \PhPhD\ExceptionMapper\Blueprint\Matcher\DeferredExceptionMatcherIterator
- * @covers \PhPhD\ExceptionMapper\Object\Try_
- * @covers \PhPhD\ExceptionMapper\Object\ObjectExceptionMatcherNode
- * @covers \PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\CompilingObjectExceptionMatcherBlueprintRegistry
- * @covers \PhPhD\ExceptionMapper\Object\Property\PropertyExceptionMatcherNode
- * @covers \PhPhD\ExceptionMapper\Object\Property\Path\PropertyPath
- * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\PropertyExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMatcherNode
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionReciprocal
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatchList
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\PreCompiledMatchConditionBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchCondition
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Class\ExceptionClassMatchCondition
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Class\ExceptionClassMatchConditionCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\QualifiedMatchConditionCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Port\ExceptionToMatchListMapper
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Port\Symfony\Validator\ExceptionToViolationListMapper
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Blueprint\CascadeExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Object\Blueprint\CascadeObjectExceptionMatcherBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Cascade\Value\Iterable\ItemOfIterableExceptionMatcherNode
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Connector\Symfony\PhdExceptionMapperExtension::class)]
+#[CoversFunction('PhPhD\ExceptionMapper\Connector\Symfony\aliasTo')]
+#[CoversClass(Util\Iterator\MemoizingIteratorAggregate::class)]
+#[CoversClass(Blueprint\Matcher\DeferredExceptionMatcherIterator::class)]
+#[CoversClass(_Object\Try_::class)]
+#[CoversClass(_Object\ObjectExceptionMatcherNode::class)]
+#[CoversClass(_Object\Blueprint\ObjectExceptionMatcherBlueprint::class)]
+#[CoversClass(_Object\Blueprint\Registry\Compiler\ObjectExceptionMappingCompiler::class)]
+#[CoversClass(_Object\Blueprint\Registry\Compiler\CompilingObjectExceptionMatcherBlueprintRegistry::class)]
+#[CoversClass(_Object\Property\PropertyExceptionMatcherNode::class)]
+#[CoversClass(_Object\Property\Path\PropertyPath::class)]
+#[CoversMethod(_Object\Property\Type\PropertyType::class, 'compoundTypeTakes')]
+#[CoversClass(_Object\Property\Type\Specification\MixedObjectType::class)]
+#[CoversClass(_Object\Property\Blueprint\PropertyExceptionMatcherBlueprint::class)]
+#[CoversClass(_Object\Property\Catch_::class)]
+#[CoversClass(_Object\Property\Catch_\CatchExceptionMatcherNode::class)]
+#[CoversClass(_Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint::class)]
+#[CoversClass(_Object\Property\Catch_\Match\ExceptionReciprocal::class)]
+#[CoversClass(_Object\Property\Catch_\Match\ExceptionMatch::class)]
+#[CoversClass(_Object\Property\Catch_\Match\ExceptionMatchList::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Blueprint\PreCompiledMatchConditionBlueprint::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Composite\CompositeMatchCondition::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionBlueprint::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionCompiler::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Class\ExceptionClassMatchCondition::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Class\ExceptionClassMatchConditionCompiler::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Qualified\QualifiedMatchConditionCompiler::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Port\ExceptionToMatchListMapper::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Port\Symfony\Validator\ExceptionToViolationListMapper::class)]
+#[CoversClass(_Object\Property\Cascade\Blueprint\CascadePropertyExceptionMatcherBlueprint::class)]
+#[CoversClass(_Object\Property\Cascade\Value\Blueprint\CascadeExceptionMatcherBlueprint::class)]
+#[CoversClass(_Object\Property\Cascade\Value\Object\Blueprint\CascadeObjectExceptionMatcherBlueprint::class)]
+#[CoversClass(_Object\Property\Cascade\Value\Iterable\ItemOfIterableExceptionMatcherNode::class)]
 final class ExceptionMapperUnitTest extends TestCase
 {
     /** @var ExceptionMapper<ConstraintViolationListInterface> */
@@ -138,7 +144,6 @@ final class ExceptionMapperUnitTest extends TestCase
         self::assertSame('foo', $violation->getInvalidValue());
     }
 
-    /** @covers \PhPhD\ExceptionMapper\Object\Property\Type\Specification\MixedObjectType */
     public function testNestedObjectIsNotCapturedWhenPropertyIsNotInitialized(): void
     {
         $message = HandleableMessageStub::create();
@@ -149,7 +154,6 @@ final class ExceptionMapperUnitTest extends TestCase
         self::assertNull($violationList);
     }
 
-    /** @covers \PhPhD\ExceptionMapper\Object\Property\Type\PropertyType::compoundTypeTakes */
     public function testCaptureNestedObjectPropertyException(): void
     {
         $message = HandleableMessageStub::create()->withNestedObject(new NestedHandleableMessage());

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator;
 
+use PhPhD\ExceptionMapper\Connector;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\BundleTestCase;
+use PhPhD\ExceptionMapper\Object as _Object;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\ExceptionMatchQualifiedFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\Container\ChainContainer;
@@ -15,6 +17,8 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Tests
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Tests\Stub\Cart\OutOfStockExceptionMatchFormatterCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Tests\Stub\Message\ExceptionMessageFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Tests\Stub\Message\ExceptionMessageFormatterCompilerPass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
@@ -23,12 +27,10 @@ use Throwable;
 
 use function krsort;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperBundle
- * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Connector\Symfony\PhdExceptionMapperBundle::class)]
+#[CoversClass(Connector\Symfony\PhdExceptionMapperExtension::class)]
+#[CoversMethod(_Object\Property\Catch_\Match\Formatter\Qualified\Registry\Container\ChainContainer::class, 'getProvidedServices')]
 final class ExceptionMatchToViolationQualifiedFormatterServiceTest extends BundleTestCase
 {
     /** @return array<int,CompilerPassInterface> */
@@ -40,7 +42,6 @@ final class ExceptionMatchToViolationQualifiedFormatterServiceTest extends Bundl
         ];
     }
 
-    /** @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\Container\ChainContainer::getProvidedServices */
     public function testViolationFormatters(): void
     {
         $exceptionMatchToViolationQualifiedFormatter = $this->get(ExceptionMatchFormatter::class.'<*,'.ConstraintViolationInterface::class.'|'.ConstraintViolationListInterface::class.'>');

@@ -7,30 +7,30 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\TraceOrig
 use InvalidArgumentException;
 use PhPhD\ExceptionMapper;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
+use PhPhD\ExceptionMapper\Object as _Object;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\TraceOrigin\Tests\Stub\Email;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\TraceOrigin\Tests\Stub\Hook\HookOriginConditionMessage;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\TraceOrigin\Tests\Stub\Hook\ProductHookedEntity;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\TraceOrigin\Tests\Stub\OriginConditionMessage;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatchList;
 use PhPhD\ExceptionMapper\Tests\Trait\CatchException;
+use PhPhD\ExceptionMapper\Util;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 
 use function PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\TraceOrigin\Tests\Stub\validate_email_string;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\TraceOrigin\ExceptionTraceOriginMatchCondition
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\TraceOrigin\ExceptionTraceOriginMatchConditionCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\PreCompiledMatchConditionBlueprint
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionCompiler
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionBlueprint
- * @covers \PhPhD\ExceptionMapper\Util\Iterator\MemoizingIteratorAggregate
- * @covers \PhPhD\ExceptionMapper\Util\Iterator\IsEmptyIterable
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Util\Iterator\MemoizingIteratorAggregate::class)]
+#[CoversClass(Util\Iterator\IsEmptyIterable::class)]
+#[CoversClass(_Object\Property\Catch_::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\TraceOrigin\ExceptionTraceOriginMatchCondition::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\TraceOrigin\ExceptionTraceOriginMatchConditionCompiler::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Blueprint\PreCompiledMatchConditionBlueprint::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionCompiler::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionBlueprint::class)]
 final class ExceptionTraceOriginMatchConditionUnitTest extends TestCase
 {
     use CatchException;

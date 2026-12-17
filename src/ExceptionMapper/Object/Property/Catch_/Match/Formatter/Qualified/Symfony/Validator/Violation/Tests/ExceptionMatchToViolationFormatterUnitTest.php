@@ -7,12 +7,14 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified
 use LogicException;
 use PhPhD\ExceptionMapper;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
+use PhPhD\ExceptionMapper\Object as _Object;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\Tests\Stub\MessageContainingException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\Tests\Stub\ObjectPropertyMatchedException;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\Exception\AnException;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\Exception\CompositeException;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\Exception\CompositeExceptionUnwrapper;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\HandleableMessageStub;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Component\DependencyInjection\Reference;
@@ -20,15 +22,12 @@ use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\ExceptionMatchToViolationFormatter
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Translator\SymfonyTranslator
- * @covers \PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMatcherNode
- * @covers \PhPhD\ExceptionMapper\Object\Property\PropertyExceptionMatcherNode
- * @covers \PhPhD\ExceptionMapper\Object\ObjectExceptionMatcherNode
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(_Object\ObjectExceptionMatcherNode::class)]
+#[CoversClass(_Object\Property\PropertyExceptionMatcherNode::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\ExceptionMatchToViolationFormatter::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Formatter\Translator\SymfonyTranslator::class)]
+#[CoversClass(_Object\Property\Catch_\CatchExceptionMatcherNode::class)]
 final class ExceptionMatchToViolationFormatterUnitTest extends TestCase
 {
     /** @var ExceptionMapper<ConstraintViolationListInterface> */

@@ -5,21 +5,21 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\FaultTolerant\Tests;
 
 use PhPhD\ExceptionMapper;
+use PhPhD\ExceptionMapper\Connector;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\Trait\AssertLazyService;
+use PhPhD\ExceptionMapper\FaultTolerant;
 use PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapper;
 use PhPhD\ExceptionMapper\FaultTolerant\Tests\Stub\FailingExceptionMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 use function is_string;
 
-/**
- * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension
- * @covers \PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapperDecorationCompilerPass
- *
- * @internal
- */
+/** @internal */
+#[CoversClass(Connector\Symfony\PhdExceptionMapperExtension::class)]
+#[CoversClass(FaultTolerant\FaultTolerantExceptionMapperDecorationCompilerPass::class)]
 final class FaultTolerantExceptionMapperDecorationCompilerPassUnitTest extends TestCase
 {
     use AssertLazyService;

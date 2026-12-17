@@ -6,16 +6,19 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Memory\Tests;
 
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\BundleTestCase;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\PublicServiceCompilerPass;
+use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Memory\MemoizingObjectExceptionMatcherBlueprintRegistry;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBlueprintRegistry;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\HandleableMessageStub;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
- * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Memory\MemoizingObjectExceptionMatcherBlueprintRegistry::clear
- *
  * @internal
+ *
+ * @covers \PhPhD\ExceptionMapper\Object\Blueprint\Registry\Memory\MemoizingObjectExceptionMatcherBlueprintRegistry::clear
  */
+#[CoversMethod(MemoizingObjectExceptionMatcherBlueprintRegistry::class, 'clear')]
 final class MemoizingObjectExceptionMatcherBlueprintRegistryServiceTest extends BundleTestCase
 {
     /** @var ObjectExceptionMatcherBlueprintRegistry<object> */
