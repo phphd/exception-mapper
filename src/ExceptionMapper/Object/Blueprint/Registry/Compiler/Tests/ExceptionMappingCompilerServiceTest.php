@@ -6,7 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\Tests;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionWrappingExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerant\FaultTolerantExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\BundleTestCase;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\Trait\AssertLazyService;
 use PhPhD\ExceptionMapper\Object\Blueprint\ObjectExceptionMatcherBlueprint;

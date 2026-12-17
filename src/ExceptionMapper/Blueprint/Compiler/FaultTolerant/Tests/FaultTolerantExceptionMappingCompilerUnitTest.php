@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\Tests;
+namespace PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerant\Tests;
 
 use LogicException;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerant\FaultTolerantExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Util\Log\SpyLogger;
@@ -17,7 +17,7 @@ use Reflector;
 use stdClass;
 
 /**
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerant\FaultTolerantExceptionMappingCompiler
  *
  * @internal
  */

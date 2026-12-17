@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\FaultTolerance\Tests;
+namespace PhPhD\ExceptionMapper\FaultTolerant\Tests;
 
 use LogicException;
 use PhPhD\ExceptionMapper\ExceptionMapper;
-use PhPhD\ExceptionMapper\FaultTolerance\FaultTolerantExceptionMapper;
+use PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapper;
 use PhPhD\ExceptionMapper\Util\Log\SpyLogger;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -15,7 +15,7 @@ use RuntimeException;
 use stdClass;
 
 /**
- * @covers \PhPhD\ExceptionMapper\FaultTolerance\FaultTolerantExceptionMapper
+ * @covers \PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapper
  *
  * @internal
  */

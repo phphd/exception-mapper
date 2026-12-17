@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance;
+namespace PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerant;
 
 use PhPhD\ExceptionMapper\Blueprint\Compiler\Decorator\ExceptionMappingCompilerDecorator;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;

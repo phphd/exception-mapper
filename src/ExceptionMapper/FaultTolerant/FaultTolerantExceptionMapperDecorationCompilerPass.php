@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\FaultTolerance;
+namespace PhPhD\ExceptionMapper\FaultTolerant;
 
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;

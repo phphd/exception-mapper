@@ -6,7 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified
 
 use InvalidArgumentException;
 use LogicException;
-use PhPhD\ExceptionMapper\Blueprint\Compiler\Eagerness\EagerExceptionMappingCompiler;
+use PhPhD\ExceptionMapper\Blueprint\Compiler\Eager\EagerExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionMappingCompiler;
 use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
@@ -31,7 +31,7 @@ use function sprintf;
  * @covers \PhPhD\ExceptionMapper\Object\Property\Type\Specification\StringType
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\PropertyExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Object\Property\Blueprint\Compiler\Exception\PropertyExceptionMappingPrintCompilationFailedException
- * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance\FaultTolerantExceptionMappingCompiler
+ * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerant\FaultTolerantExceptionMappingCompiler
  * @covers \PhPhD\ExceptionMapper\Blueprint\Compiler\ExceptionWrapping\ExceptionMappingPrintCompilationFailedException::getRootException
  *
  * @internal

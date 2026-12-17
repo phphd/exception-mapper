@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\FaultTolerance\Tests;
+namespace PhPhD\ExceptionMapper\FaultTolerant\Tests;
 
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\Trait\AssertLazyService;
 use PhPhD\ExceptionMapper\ExceptionMapper;
-use PhPhD\ExceptionMapper\FaultTolerance\FaultTolerantExceptionMapper;
-use PhPhD\ExceptionMapper\FaultTolerance\Tests\Stub\FailingExceptionMapper;
+use PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapper;
+use PhPhD\ExceptionMapper\FaultTolerant\Tests\Stub\FailingExceptionMapper;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
@@ -16,7 +16,7 @@ use function is_string;
 
 /**
  * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension
- * @covers \PhPhD\ExceptionMapper\FaultTolerance\FaultTolerantExceptionMapperDecorationCompilerPass
+ * @covers \PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapperDecorationCompilerPass
  *
  * @internal
  */

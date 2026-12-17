@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerance;
+namespace PhPhD\ExceptionMapper\Blueprint\Compiler\FaultTolerant;
 
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use Symfony\Component\DependencyInjection\ContainerBuilder;

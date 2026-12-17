@@ -7,14 +7,14 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Port\Symfony\Valida
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\BundleTestCase;
 use PhPhD\ExceptionMapper\Connector\Symfony\Tests\Trait\AssertLazyService;
 use PhPhD\ExceptionMapper\ExceptionMapper;
-use PhPhD\ExceptionMapper\FaultTolerance\FaultTolerantExceptionMapper;
+use PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapper;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 
 /**
  * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperBundle
  * @covers \PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension
- * @covers \PhPhD\ExceptionMapper\FaultTolerance\FaultTolerantExceptionMapperDecorationCompilerPass
+ * @covers \PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapperDecorationCompilerPass
  *
  * @internal
  */

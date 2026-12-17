@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\FaultTolerance;
+namespace PhPhD\ExceptionMapper\FaultTolerant;
 
 use PhPhD\ExceptionMapper\ExceptionMapper;
 use Psr\Log\LoggerInterface;

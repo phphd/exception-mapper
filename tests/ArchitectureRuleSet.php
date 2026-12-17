@@ -17,7 +17,7 @@ use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Blueprint\Matcher\DeferredExceptionMatcherIterator;
 use PhPhD\ExceptionMapper\ExceptionMapper;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
-use PhPhD\ExceptionMapper\FaultTolerance\FaultTolerantExceptionMapper;
+use PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapper;
 use PhPhD\ExceptionMapper\Matcher\ExceptionMatcher;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\Compiler\CompilingObjectExceptionMatcherBlueprintRegistry;
 use PhPhD\ExceptionMapper\Object\Blueprint\Registry\ObjectExceptionMatcherBlueprintRegistry;
@@ -484,7 +484,7 @@ final class ArchitectureRuleSet
     public function faultTolerantMapper(): AllOfSelectorModifier
     {
         return Selector::AllOf(
-            Selector::inNamespace('PhPhD\ExceptionMapper\FaultTolerance'),
+            Selector::inNamespace('PhPhD\ExceptionMapper\FaultTolerant'),
             Selector::Not($this->symfonyConnector()),
         );
     }
