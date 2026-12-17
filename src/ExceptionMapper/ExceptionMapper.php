@@ -1,8 +1,10 @@
 <?php
 
+/** @noinspection PhpIllegalPsrClassPathInspection */
+
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper;
+namespace PhPhD;
 
 use Throwable;
 

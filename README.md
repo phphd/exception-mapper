@@ -146,7 +146,7 @@ try {
 The code:
 
 ```php
-use PhPhD\ExceptionMapper\ExceptionMapper;
+use PhPhD\ExceptionMapper;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
@@ -460,8 +460,8 @@ In your vanilla project, create a Service Container (`symfony/dependency-injecti
 and use it to get necessary services:
 
 ```php
+use PhPhD\ExceptionMapper;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
-use PhPhD\ExceptionMapper\ExceptionMapper;
 
 $container = (new PhdExceptionMapperExtension())->getContainer([
     // In a non-debug mode mappers are fault-tolerant:

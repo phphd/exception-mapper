@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Closure\Tests;
 
+use PhPhD\ExceptionMapper;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
-use PhPhD\ExceptionMapper\ExceptionMapper;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Closure\Tests\Stub\ConditionallyCaughtException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Closure\Tests\Stub\ConditionalMessage;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Closure\Tests\Stub\ConditionalMessageHolder;

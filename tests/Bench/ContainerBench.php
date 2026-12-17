@@ -6,8 +6,8 @@ namespace PhPhD\ExceptionMapper\Tests\Bench;
 
 use ArrayObject;
 use LogicException;
+use PhPhD\ExceptionMapper;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
-use PhPhD\ExceptionMapper\ExceptionMapper;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\Exception\AnException;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\Exception\NestedItemMatchedException;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\HandleableMessageStub;

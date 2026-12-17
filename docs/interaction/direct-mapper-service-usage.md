@@ -15,8 +15,8 @@ bin/console debug:container ExceptionMapper
 It should provide you with a similar list to this:
 
 ```text
-[0] PhPhD\ExceptionMapper\ExceptionMapper<PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatchList>
-[1] PhPhD\ExceptionMapper\ExceptionMapper<Symfony\Component\Validator\ConstraintViolationListInterface>
+[0] PhPhD\ExceptionMapper<PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatchList>
+[1] PhPhD\ExceptionMapper<Symfony\Component\Validator\ConstraintViolationListInterface>
 ```
 
 These mappers format the Exception to their specified format, defined as a generic parameter. \
@@ -29,7 +29,7 @@ The command dumps all the configured formatters.
 You can inject the wanted service into your code using generics syntax:
 
 ```php
-use PhPhD\ExceptionMapper\ExceptionMapper;
+use PhPhD\ExceptionMapper;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 
 class SignDocumentActivity
