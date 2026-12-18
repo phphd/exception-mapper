@@ -14,7 +14,8 @@ return ECSConfig::configure()
             __DIR__.'/**/*ServiceDefinition.php',
             __DIR__.'/**/*UnitTest.php', // service tags
             __DIR__.'/src/*/*ExceptionMappingCompiler.php', // Single-line PSR-3 log context
-            __DIR__.'/**/ExceptionMappingCompilerDecorator.php', // $this->cloneWith([])
+            __DIR__.'/**/ExceptionMappingCompilerDecorator.php', // $this->cloneWith(['compiler' => $compiler])
+            __DIR__.'/**/ViolationsEmbeddedExceptionFormatter.php', // $pluralArgument = ['%count%' => $plural]
         ],
         Symplify\CodingStandard\Fixer\ArrayNotation\ArrayOpenerAndCloserNewlineFixer::class => $shortArrayFiles,
         // Wrapper '>' stays apart: '<'.$innerId.'>'.'>'

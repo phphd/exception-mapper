@@ -17,6 +17,7 @@ use Symfony\Component\Validator\Validation;
 use Throwable;
 
 use function array_map;
+use function assert;
 use function iterator_to_array;
 
 /** @api */
@@ -56,12 +57,9 @@ final class ViolationsEmbeddedExceptionFormatter implements ExceptionMatchFormat
         ;
         $redoTranslation = (null !== $this->translate) && $this->shouldRedoTranslation($exception);
 
-        /** @psalm-suppress PossiblyNullFunctionCall */
         return new ConstraintViolationList(array_map(
             fn(ConstraintViolationInterface $violation): ConstraintViolation => new ConstraintViolation(
-                $redoTranslation
-                    ? ($this->translate)($violation->getMessageTemplate(), $violation->getParameters())
-                    : $violation->getMessage(),
+                $redoTranslation ? $this->redoTranslation($violation) : $violation->getMessage(),
                 $violation->getMessageTemplate(),
                 $violation->getParameters(),
                 $root,
@@ -87,5 +85,20 @@ final class ViolationsEmbeddedExceptionFormatter implements ExceptionMatchFormat
         }
 
         return Validation::class === ($exception->getTrace()[0]['class'] ?? null);
+    }
+
+    private function redoTranslation(ConstraintViolationInterface $violation): string
+    {
+        assert(null !== $this->translate);
+
+        if (null !== $plural = $violation->getPlural()) {
+            /** @see \Symfony\Component\Validator\Violation\ConstraintViolationBuilder::addViolation() */
+            $pluralArgument = ['%count%' => $plural];
+        }
+
+        return ($this->translate)(
+            $violation->getMessageTemplate(),
+            $violation->getParameters() + ($pluralArgument ?? []),
+        );
     }
 }
