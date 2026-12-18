@@ -10,16 +10,17 @@ parameters:
 
         -
             message: '#^Parameter \#9 \$constraint of class Symfony\\Component\\Validator\\ConstraintViolation constructor expects Symfony\\Component\\Validator\\Constraint\|null, mixed given\.$#'
-            identifier: argument.type
             path: src/ExceptionMapper/Object/Property/Catch_/Match/Formatter/Qualified/Symfony/Validator/Embedded/ViolationsEmbeddedExceptionFormatter.php
             reportUnmatched: false
         -
             message: '#^Access to an undefined property Symfony\\Component\\Uid\\Exception\\InvalidArgumentException\:\:\$invalidValue\.$#'
-            identifier: property.notFound
             path: src/ExceptionMapper/Object/Property/Catch_/Match/Condition/Qualified/Symfony/Uid/UidValueMatchCondition.php
             reportUnmatched: false
         -
             message: '#^Removing parent param type is forbidden$#'
-            identifier: typePerfect.noParamTypeRemoval
             path: src/ExceptionMapper/Util/Log/SpyLogger.php
+            reportUnmatched: false
+        -
+            message: '#^Call to static method Webmozart\\Assert\\Assert\:\:isInstanceOf\(\) with T of object and class\-string\<T of object\> will always evaluate to true\.$#'
+            path: src/ExceptionMapper/Object/Blueprint/ObjectExceptionMatcherBlueprint.php
             reportUnmatched: false

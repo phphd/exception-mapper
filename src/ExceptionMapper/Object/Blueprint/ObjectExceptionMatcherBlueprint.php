@@ -35,7 +35,7 @@ final class ObjectExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
     public function instantiateFor(?ExceptionMatcherNode $embracingNode = null, ?object $object = null): ObjectExceptionMatcherNode
     {
         Assert::notNull($object);
-        Assert::isInstanceOf($object, $this->className); // @phpstan-ignore staticMethod.alreadyNarrowedType
+        Assert::isInstanceOf($object, $this->className);
 
         $objectNode = new ObjectExceptionMatcherNode(
             $object,
