@@ -71,8 +71,8 @@ Mark a command or dto with `#[Try_]` attribute, and properties with `#[Catch_]`.
 Finally, throw those exceptions from your use-case handler:
 
 ```php
-use PhPhD\ExceptionMapperObject\Try_;
-use PhPhD\ExceptionMapperObject\Property\Catch_;
+use PhPhD\ExceptionMapper\Object\Try_;
+use PhPhD\ExceptionMapper\Object\Property\Catch_;
 
 #[Try_]
 class UserRegistration
@@ -266,8 +266,8 @@ You don't have limitations at all. \
 The mapping for profile update `Dto` is just as high-level as it was for [registration `Dto`](#map-and-throw-):
 
 ```php
-use PhPhD\ExceptionMapperObject\Try_;
-use PhPhD\ExceptionMapperObject\Property\Catch_;
+use PhPhD\ExceptionMapper\Object\Try_;
+use PhPhD\ExceptionMapper\Object\Property\Catch_;
 
 #[Try_]
 class UserProfileUpdate
@@ -340,7 +340,16 @@ That's all the library does – it matches the exception and formats it (roasts 
 For a cheat-sheet example of configuration, check the following:
 
 ```php
-use PhPhD\ExceptionMapperObject\Property\Catch_;use PhPhD\ExceptionMapperObject\Try_;use Symfony\Component\Uid\Exception\InvalidArgumentException as InvalidUidException;use Symfony\Component\Validator\Exception\ValidationFailedException;use const PhPhD\ExceptionMapperObject\Property\Catch_\Match\Condition\Qualified\PHP\Enum\enum_value;use const PhPhD\ExceptionMapperObject\Property\Catch_\Match\Condition\Qualified\Symfony\Uid\uid_value;use const PhPhD\ExceptionMapperObject\Property\Catch_\Match\Condition\Qualified\Symfony\Validator\validated_value;use const PhPhD\ExceptionMapperObject\Property\Catch_\Match\Condition\Qualified\Value\exception_value;use const PhPhD\ExceptionMapperObject\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Embedded\embedded_violations;
+use PhPhD\ExceptionMapper\Object\Try_;
+use PhPhD\ExceptionMapper\Object\Property\Catch_;
+use Symfony\Component\Uid\Exception\InvalidArgumentException as InvalidUidException;
+use Symfony\Component\Validator\Exception\ValidationFailedException;
+
+use const PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\PHP\Enum\enum_value;
+use const PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Uid\uid_value;
+use const PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Symfony\Validator\validated_value;
+use const PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Value\exception_value;
+use const PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Embedded\embedded_violations;
 
 #[Try_]
 class ImportProductDto
@@ -387,7 +396,7 @@ class ImportProductDto
 The mapper automatically picks all nested objects for analysis, provided that they define `#[Try_]` attribute.
 
 ```php
-use PhPhD\ExceptionMapperObject\Try_;
+use PhPhD\ExceptionMapper\Object\Try_;
 
 #[Try_]
 class ImportProductBatchDto
