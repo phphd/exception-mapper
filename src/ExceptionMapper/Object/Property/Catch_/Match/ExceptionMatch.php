@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match;
 
 use PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMatcherNode;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Transcriber\ExceptionMatchTranscriber;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Transcriber\Translate;
 use Throwable;
 
 /**
@@ -32,5 +34,10 @@ final class ExceptionMatch
     public function getNode(): CatchExceptionMatcherNode
     {
         return $this->node;
+    }
+
+    public function format(): mixed
+    {
+        return $this->node->format($this);
     }
 }

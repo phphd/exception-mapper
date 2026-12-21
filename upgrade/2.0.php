@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use PhPhD\ExceptionMapper\Upgrade\Rector\CatchArgumentRename\RenameCatchArgumentRector;
+use PhPhD\ExceptionMapper\Upgrade\Rector\CatchMessageToTranslate\CatchMessageToTranslateRector;
 use Rector\Config\RectorConfig;
 use Rector\Renaming\Rector\MethodCall\RenameMethodRector;
 use Rector\Renaming\Rector\Name\RenameClassRector;
@@ -38,4 +39,5 @@ return static function (RectorConfig $rectorConfig): void {
         'condition' => 'match',
         'formatter' => 'format',
     ]);
+    $rectorConfig->rule(CatchMessageToTranslateRector::class);
 };

@@ -18,8 +18,13 @@ final class SymfonyTranslator
     }
 
     /** @param array<array-key,mixed> $parameters */
-    public function __invoke(string $messageTemplate, array $parameters = []): string
+    public function __invoke(string $id, ?int $count = null, array $parameters = [], ?string $domain = null): string
     {
-        return $this->translator->trans($messageTemplate, $parameters, domain: $this->translationDomain, locale: $this->locale);
+        if (null !== $count) {
+            /** @see \Symfony\Component\Validator\Violation\ConstraintViolationBuilder::addViolation() */
+            $parameters['%count%'] = $count;
+        }
+
+        return $this->translator->trans($id, $parameters, domain: $domain ?? $this->translationDomain, locale: $this->locale);
     }
 }

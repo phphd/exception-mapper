@@ -51,7 +51,7 @@ final class DecoratorStackExceptionMappingCompilerDeriver implements ExceptionMa
 
     public function catch(ExceptionMappingCompilerHandle $catchHandle): ExceptionMappingCompiler
     {
-        return $catchHandle->deriveCompilerWith($this->decoratorStack($this->deriver->catch(...)));
+        return $catchHandle->deriveCompilerWith($this->decoratorStack($this->deriver->catch(...))); // @phpstan-ignore argument.type (https://github.com/phpstan/phpstan-src/pull/7518)
     }
 
     /**

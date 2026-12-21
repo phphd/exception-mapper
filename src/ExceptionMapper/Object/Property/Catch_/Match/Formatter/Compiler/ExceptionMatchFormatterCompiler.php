@@ -5,82 +5,68 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Compiler;
 
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormat;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatServices;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\ExceptionMatchQualifiedFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\QualifiedExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericNameUnion;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterDoesNotTakeExceptionTypeException;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\UnregisteredExceptionMatchFormatterException;
 use Psr\Container\ContainerInterface;
 use Throwable;
+
+use function is_string;
 
 /**
  * @internal
  *
  * @template TException of Throwable
+ * @template TResult
  */
 final class ExceptionMatchFormatterCompiler
 {
     /** @api */
     public function __construct(
-        /** @var ContainerInterface<class-string<ExceptionMatchFormatter<covariant TException,mixed>>,ExceptionMatchFormatter<TException,mixed>> */
+        /** @var ContainerInterface<class-string<ExceptionMatchFormatter<covariant TException,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>>,ExceptionMatchFormatter<TException,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>> */
         private readonly ContainerInterface $exceptionFormatterRegistry,
-        /** @var ContainerInterface<class-string<ExceptionMatchFormatter<TException,mixed>>,ExceptionMatchFormatterClassGenericNameUnion> */
+        /** @var ContainerInterface<class-string<ExceptionMatchFormatter<covariant TException,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>>,ExceptionMatchFormatterClassGenericNameUnion> */
         private readonly ContainerInterface $formatterClassGenericNameRegistry,
     ) {
     }
 
     /**
-     * @param Catch_<TException,TException> $catch
+     * @param Catch_<TException,TException,TResult> $catch
      *
-     * @return ?class-string<ExceptionMatchFormatter<TException,mixed>>
+     * @return ?ExceptionMatchFormatter<TException,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>
      */
-    public function compile(Catch_ $catch): ?string
+    public function compile(Catch_ $catch): ?ExceptionMatchFormatter
     {
-        $formatterId = $catch->getFormat();
+        $formatter = $catch->getFormat();
 
-        if (null === $formatterId) {
+        if (null === $formatter) {
             return null;
         }
 
-        if (null !== $e = $this->formatterIsNotRegistered($formatterId)) {
+        $formatterId = is_string($formatter) ? $formatter : $formatter::class;
+
+        $qualifiedFormatter = $this->qualify($formatterId);
+
+        if (null !== $e = $qualifiedFormatter->doesNotTakeExceptionType($catch->getExceptionClass())) {
             throw $e;
         }
 
-        if (null !== $e = $this->formatterDoesNotTakeExceptionType($formatterId, $catch->getExceptionClass())) {
-            throw $e;
+        if (is_string($formatter)) {
+            return $qualifiedFormatter;
         }
 
-        return $formatterId;
-    }
-
-    /** @param class-string<ExceptionMatchFormatter<TException,mixed>> $formatterId */
-    private function formatterIsNotRegistered(string $formatterId): ?UnregisteredExceptionMatchFormatterException
-    {
-        $qualifiedFormatter = new ExceptionMatchQualifiedFormatter($this->exceptionFormatterRegistry);
-
-        return $qualifiedFormatter->formatterIsNotRegistered($formatterId);
+        return $formatter;
     }
 
     /**
-     * @param class-string<ExceptionMatchFormatter<TException,mixed>> $formatterId
-     * @param class-string<TException> $exceptionClass
+     * @param class-string<ExceptionMatchFormatter<covariant TException,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>> $formatterId
      *
-     * @return ?ExceptionMatchFormatterDoesNotTakeExceptionTypeException<TException>
+     * @return QualifiedExceptionMatchFormatter<TException,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>
      */
-    private function formatterDoesNotTakeExceptionType(string $formatterId, string $exceptionClass): ?ExceptionMatchFormatterDoesNotTakeExceptionTypeException
+    public function qualify(string $formatterId): QualifiedExceptionMatchFormatter
     {
-        $formatterClassGenericNameUnion = $this->getFormatterClassGenericNameUnion($formatterId);
-
-        if (null === $doesNotTakeException = $formatterClassGenericNameUnion->doesNotTakeException($exceptionClass)) {
-            return null;
-        }
-
-        return new ExceptionMatchFormatterDoesNotTakeExceptionTypeException($formatterId, $doesNotTakeException);
-    }
-
-    /** @param class-string<ExceptionMatchFormatter<TException,mixed>> $formatterId */
-    private function getFormatterClassGenericNameUnion(string $formatterId): ExceptionMatchFormatterClassGenericNameUnion
-    {
-        return $this->formatterClassGenericNameRegistry->get($formatterId);
+        return new QualifiedExceptionMatchFormatter($formatterId, $this->exceptionFormatterRegistry, $this->formatterClassGenericNameRegistry);
     }
 }

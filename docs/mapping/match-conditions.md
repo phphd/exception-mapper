@@ -309,13 +309,15 @@ Specify `enum_value` match condition to compare property's value against the inv
 ```php
 use PhPhD\ExceptionMapper\Object\Try_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\Violation;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Transcriber\Translate;
 
 use const PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\PHP\Enum\enum_value;
 
 #[Try_]
 class ImportScheduleCommand
 {
-    #[Catch_(\ValueError::class, from: WeekDay::class, match: enum_value, message: 'schedule.weekday.invalid')]
+    #[Catch_(\ValueError::class, from: WeekDay::class, match: enum_value, format: new Violation(message: new Translate('schedule.weekday.invalid')))]
     public string $weekDay;
 }
 ```
@@ -340,8 +342,8 @@ $weekDay = WeekDay::from($command->weekDay); // This ValueError will match Comma
 $weekDay = WeekDay::from('unrelated'); // This ValueError won't match anything
 ```
 
-> Normally, you should specify `message:` with your custom message. \
-> Otherwise, exception's system message will be exposed revealing details like this: \
+> Normally, the exception's getMessage() is used as a translation key. \
+> For enums, you'd want to use custom `Violation`'s `message:`, to override the default message: \
 > `"fifthday" is not a valid backing value for enum App\WeekDay`
 
 ## Custom Conditions 📝

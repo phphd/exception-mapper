@@ -32,6 +32,7 @@ return RectorConfig::configure()
         ],
         ClassPropertyAssignToConstructorPromotionRector::class => [
             __DIR__.'/'.'src/ExceptionMapper/Object/Property/Catch_/Match/ExceptionReciprocal.php',
+            __DIR__.'/'.'src/ExceptionMapper/Object/Property/Catch_/Match/Formatter/Qualified/Symfony/Validator/Violation/Violation.php', // message: names the argument, $transcriber its role
         ],
         IssetOnPropertyObjectToPropertyExistsRector::class => [
             __DIR__.'/'.'src/ExceptionMapper/Object/Property/Catch_/Match/Condition/TraceOrigin/ExceptionTraceOriginMatchCondition.php',
