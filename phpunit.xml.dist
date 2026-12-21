@@ -13,6 +13,7 @@
         <testsuite name="Unit">
             <directory suffix="UnitTest.php">src</directory>
             <directory suffix="UnitTest.php">tests</directory>
+            <directory suffix="UnitTest.php">upgrade</directory>
         </testsuite>
         <testsuite name="Integration">
             <directory suffix="IntegrationTest.php">src</directory>

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use PhPhD\ExceptionMapper\Upgrade\Rector\CatchArgumentRename\RenameCatchArgumentRector;
 use Rector\Config\RectorConfig;
 use Rector\Renaming\Rector\MethodCall\RenameMethodRector;
 use Rector\Renaming\Rector\Name\RenameClassRector;
@@ -31,5 +32,10 @@ return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->ruleWithConfiguration(RenameMethodRector::class, [
         new MethodCallRename('PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Embedded\ViolationsEmbeddedException', 'getViolationList', 'getViolations'),
         new MethodCallRename('PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Port\Symfony\Validator\Middleware\Exception\ExceptionalValidationFailedException', 'getViolationList', 'getViolations'),
+    ]);
+    $rectorConfig->ruleWithConfiguration(RenameCatchArgumentRector::class, [
+        'when' => 'if',
+        'condition' => 'match',
+        'formatter' => 'format',
     ]);
 };
