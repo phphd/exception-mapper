@@ -18,12 +18,7 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\PreCo
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Bool\FalseCondition;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionCompiler;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\ExceptionMatchQualifiedFormatter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericNameUnion;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterDoesNotTakeExceptionTypeException;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\UnregisteredExceptionMatchFormatterException;
-use Psr\Container\ContainerInterface;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Compiler\ExceptionMatchFormatterCompiler;
 use ReflectionAttribute;
 use ReflectionProperty;
 use Reflector;
@@ -46,10 +41,8 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     public function __construct(
         /** @var MatchConditionCompiler<TException> */
         private readonly MatchConditionCompiler $matchConditionCompiler,
-        /** @var ContainerInterface<class-string<ExceptionMatchFormatter<covariant TException,mixed>>,ExceptionMatchFormatter<TException,mixed>> */
-        private readonly ContainerInterface $exceptionFormatterRegistry,
-        /** @var ContainerInterface<class-string<ExceptionMatchFormatter<TException,mixed>>,ExceptionMatchFormatterClassGenericNameUnion> */
-        private readonly ContainerInterface $formatterClassGenericNameRegistry,
+        /** @var ExceptionMatchFormatterCompiler<TException> */
+        private readonly ExceptionMatchFormatterCompiler $formatterCompiler,
     ) {
     }
 
@@ -79,7 +72,7 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
 
         return new CatchExceptionMatcherBlueprint(
             $this->compileMatchConditionPrint($property, $catch = $this->instantiateCatch($reflector)),
-            $this->compileExceptionMatchFormatter($catch),
+            $this->formatterCompiler->compile($catch),
             $catch->getMessage(),
         );
     }
@@ -114,61 +107,6 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
         }
 
         return $conditionPrint;
-    }
-
-    /**
-     * @param Catch_<TException,TException> $catch
-     *
-     * @return ?class-string<ExceptionMatchFormatter<TException,mixed>>
-     */
-    private function compileExceptionMatchFormatter(Catch_ $catch): ?string
-    {
-        $formatterId = $catch->getFormat();
-
-        if (null === $formatterId) {
-            return null;
-        }
-
-        if (null !== $e = $this->formatterIsNotRegistered($formatterId)) {
-            throw $e;
-        }
-
-        if (null !== $e = $this->formatterDoesNotTakeExceptionType($formatterId, $catch->getExceptionClass())) {
-            throw $e;
-        }
-
-        return $formatterId;
-    }
-
-    /** @param class-string<ExceptionMatchFormatter<TException,mixed>> $formatterId */
-    private function formatterIsNotRegistered(string $formatterId): ?UnregisteredExceptionMatchFormatterException
-    {
-        $qualifiedFormatter = new ExceptionMatchQualifiedFormatter($this->exceptionFormatterRegistry);
-
-        return $qualifiedFormatter->formatterIsNotRegistered($formatterId);
-    }
-
-    /**
-     * @param class-string<ExceptionMatchFormatter<TException,mixed>> $formatterId
-     * @param class-string<TException> $exceptionClass
-     *
-     * @return ?ExceptionMatchFormatterDoesNotTakeExceptionTypeException<TException>
-     */
-    private function formatterDoesNotTakeExceptionType(string $formatterId, string $exceptionClass): ?ExceptionMatchFormatterDoesNotTakeExceptionTypeException
-    {
-        $formatterClassGenericNameUnion = $this->getFormatterClassGenericNameUnion($formatterId);
-
-        if (null === $doesNotTakeException = $formatterClassGenericNameUnion->doesNotTakeException($exceptionClass)) {
-            return null;
-        }
-
-        return new ExceptionMatchFormatterDoesNotTakeExceptionTypeException($formatterId, $doesNotTakeException);
-    }
-
-    /** @param class-string<ExceptionMatchFormatter<TException,mixed>> $formatterId */
-    private function getFormatterClassGenericNameUnion(string $formatterId): ExceptionMatchFormatterClassGenericNameUnion
-    {
-        return $this->formatterClassGenericNameRegistry->get($formatterId);
     }
 
     /**

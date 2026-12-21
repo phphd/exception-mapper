@@ -10,6 +10,7 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\CatchExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsClassLoader;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionCompiler;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Compiler\ExceptionMatchFormatterCompiler;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericNameUnion;
 use ReflectionAttribute;
@@ -32,8 +33,11 @@ return static function (ContainerConfigurator $configurator): void {
                 inline_service(CatchExceptionMappingCompiler::class)
                     ->args([
                         service(MatchConditionCompiler::class.'<'.Throwable::class.'>'),
-                        tagged_locator(ExceptionMatchFormatter::class, 'id'),
-                        tagged_locator(ExceptionMatchFormatterClassGenericNameUnion::class, 'id'),
+                        inline_service(ExceptionMatchFormatterCompiler::class)
+                            ->args([
+                                tagged_locator(ExceptionMatchFormatter::class, 'id'),
+                                tagged_locator(ExceptionMatchFormatterClassGenericNameUnion::class, 'id'),
+                            ]),
                     ])
                     // #[Catch_] compilation requires mapping constants loaded
                     ->configurator(service(ConstantsClassLoader::class)),
