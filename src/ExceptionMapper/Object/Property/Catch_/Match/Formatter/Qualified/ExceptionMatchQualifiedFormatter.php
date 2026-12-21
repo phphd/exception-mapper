@@ -30,6 +30,9 @@ final class ExceptionMatchQualifiedFormatter implements ExceptionMatchFormatter
         /** @var ?class-string<ExceptionMatchFormatter<TException,TResult>> */
         public readonly ?string $defaultFormatter = null,
     ) {
+        if (null !== $e = $this->formatterIsNotRegistered($this->defaultFormatter)) {
+            throw $e;
+        }
     }
 
     public function format(ExceptionMatch $exceptionMatch): mixed
@@ -50,15 +53,19 @@ final class ExceptionMatchQualifiedFormatter implements ExceptionMatchFormatter
     }
 
     /**
-     * @param class-string<ExceptionMatchFormatter<covariant TException,mixed>> $formatterId
+     * @param ?class-string<ExceptionMatchFormatter<covariant TException,mixed>> $formatterId
      *
-     * @phpstan-assert-if-false class-string<ExceptionMatchFormatter<covariant TException,TResult>> $formatterId
-     * @psalm-assert class-string<ExceptionMatchFormatter<covariant TException,TResult>> $formatterId
+     * @phpstan-assert-if-false ?class-string<ExceptionMatchFormatter<covariant TException,TResult>> $formatterId
+     * @psalm-assert ?class-string<ExceptionMatchFormatter<covariant TException,TResult>> $formatterId
      *
      * @internal
      */
-    public function formatterIsNotRegistered(string $formatterId): ?UnregisteredExceptionMatchFormatterException
+    public function formatterIsNotRegistered(?string $formatterId): ?UnregisteredExceptionMatchFormatterException
     {
+        if (null === $formatterId) {
+            return null;
+        }
+
         /** @psalm-suppress ArgumentTypeCoercion - that's a fair catch: type must be narrowed */
         if ($this->formatterRegistry->has($formatterId)) {
             return null;
