@@ -31,6 +31,7 @@
             <errorLevel type="suppress">
                 <directory name="src"/>
                 <directory name="tests"/>
+                <directory name="upgrade"/>
             </errorLevel>
         </MissingOverrideAttribute>
         <!-- PHPUnit plugin takes all src for tests, marking all interfaces cli-only: https://github.com/psalm/psalm-plugin-phpunit/issues/299 -->

@@ -17,6 +17,7 @@ use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
 use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
 use Rector\Symfony\Configs\Rector\Closure\FromServicePublicToDefaultsPublicRector;
+use Rector\TypeDeclarationDocblocks\Rector\Class_\AddParamTypeToRefactorMethodRector;
 use Rector\TypeDeclarationDocblocks\Rector\Property\MergePhpstanDocTagIntoNativeRector;
 
 return RectorConfig::configure()
@@ -53,7 +54,10 @@ function upgradeExclusions(): array
     return array_fill_keys([
         StringClassNameToClassConstantRector::class,
         ReduceAlwaysFalseIfOrRector::class,
-    ], [__DIR__.'/upgrade']);
+        AddParamTypeToRefactorMethodRector::class, // @param narrowing is contrary to static analysis
+    ], [
+        __DIR__.'/src/*/upgrade/*',
+    ]);
 }
 
 function stubExclusions(): array
