@@ -6,7 +6,10 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_;
 
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\MatchCondition;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionReciprocal;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormat;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatServices;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Path\PropertyPath;
 use Throwable;
@@ -15,24 +18,30 @@ use Throwable;
  * @internal
  *
  * @template TException of Throwable
+ * @template TResult = mixed
  *
  * @implements MatchCondition<TException>
+ * @implements ExceptionMatchFormatter<TException,null|TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>
  */
-final class CatchExceptionMatcherNode implements ExceptionMatcherNode, MatchCondition
+final class CatchExceptionMatcherNode implements ExceptionMatcherNode, MatchCondition, ExceptionMatchFormatter
 {
     public function __construct(
         private readonly ExceptionMatcherNode $property,
         /** @var MatchCondition<TException> */
         private readonly MatchCondition $condition,
-        /** @var ?class-string<ExceptionMatchFormatter<TException,mixed>> */
-        private readonly ?string $formatterId,
-        private readonly ?string $messageTemplate,
+        /** @var ?ExceptionMatchFormatter<TException,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>> */
+        private readonly ?ExceptionMatchFormatter $formatter,
     ) {
     }
 
     public function match(ExceptionReciprocal $reciprocal): bool
     {
         return $reciprocal->match($this);
+    }
+
+    public function format(ExceptionMatch $exceptionMatch): mixed
+    {
+        return $this->formatter?->format($exceptionMatch);
     }
 
     /** @return iterable<ExceptionMatcherNode> */
@@ -72,21 +81,5 @@ final class CatchExceptionMatcherNode implements ExceptionMatcherNode, MatchCond
     public function matches(Throwable $exception): bool
     {
         return $this->condition->matches($exception);
-    }
-
-    /**
-     * @internal
-     *
-     * @return ?class-string<ExceptionMatchFormatter<TException,mixed>>
-     */
-    public function getFormatterId(): ?string
-    {
-        return $this->formatterId;
-    }
-
-    /** @internal */
-    public function getMessageTemplate(): ?string
-    {
-        return $this->messageTemplate;
     }
 }

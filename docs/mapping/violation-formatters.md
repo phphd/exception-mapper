@@ -6,17 +6,17 @@ If needed, create a [tailored formatter](#tailored-formatters-) to your format.
 
 ## Symfony
 
-Built-in violation formatters:
-- [`ExceptionMatchToViolationFormatter`](#default) (default);
+Built-in qualified violation formatters:
+- [`Violation`](#default) (default);
 - [`ViolationsEmbeddedExceptionFormatter`](#embedded-violations-formatter).
 
 ### Default
 
-`ExceptionMatchToViolationFormatter` is used if another violation formatter is not specified.
+`Violation` is used if another violation formatter is not specified.
 
 It creates a basic `ConstraintViolation` with these parameters:
 - `$root` - the given object;
-- `$message` - translated message (`#[Catch`-message or exception message);
+- `$message` - translated message (either exception message or `Violation`'s mapped `message:`);
 - `$propertyPath` - property path from the root to the matched property;
 - `$value` - property value.
 
@@ -66,9 +66,6 @@ class IssueCreditCardCommand
 }
 ```
 
-> If `#[Catch_]` attribute specified a message, \
-> it would be ignored since `ConstraintViolationList` is used directly.
-
 Thus, the resulting violation(s) for `cardNumber` property are retrieved from
 `CardNumberValidationFailedException::getViolations()` rather than created from the exception itself.
 
@@ -111,6 +108,10 @@ Create a custom formatter by implementing `ExceptionMatchFormatter` interface:
 ```php
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormat;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\Violation;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\MatchViolationFormatterServices;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Transcriber\Translate;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Validator\ConstraintViolation;
@@ -121,49 +122,38 @@ use Throwable;
 // Used for reference: #[Catch(format: out_of_stock)]
 const out_of_stock = OutOfStockProductExceptionMatchFormatter::class;
 
-/** @implements ExceptionMatchFormatter<OutOfStockProductException,ConstraintViolationInterface> */
-#[AsAlias(ExceptionMatchFormatter::class.'<'.OutOfStockProductException::class.','.ConstraintViolationInterface::class.'>')]
+/** @implements ExceptionMatchFormatter<OutOfStockProductException,ConstraintViolationInterface|ExceptionMatchFormat<ConstraintViolationInterface,MatchViolationFormatterServices>> */
+// #[AsAlias(ExceptionMatchFormatter::class.'<'.OutOfStockProductException::class.','.ConstraintViolationInterface::class.'>')]
 final class OutOfStockProductExceptionMatchFormatter implements ExceptionMatchFormatter
 {
     public function __construct(
         #[Autowire(service: ExceptionMatchFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>')]
         private ExceptionMatchFormatter $defaultFormatter,
-        private TranslatorInterface $translator,
     ) {
     }
 
-    public function format(ExceptionMatch $exceptionMatch): ConstraintViolationInterface
+    public function format(ExceptionMatch $exceptionMatch): ConstraintViolationInterface|ExceptionMatchFormat
     {
-        // Format the $violation using a default formatter; then adjust
-        $violation = $this->defaultFormatter->format($exceptionMatch);
-
         /** @var AddProductToCartCommand $command */
         $command = $exceptionMatch->getNode()->getLeafObject();
 
         /** @var OutOfStockProductException $exception */
         $exception = $exceptionMatch->getException();
-        
+
         if (0 === $exception->getAvailableQuantity()) {
-            return $violation; // 'The product is out of stock'
+            return $this->defaultFormatter->format($exceptionMatch); // 'The product is out of stock'
         }
 
-        $shortage = $command->quantity - $exception->getAvailableQuantity();
+        $violation = new Violation(message: new Translate(
+            'Only {{ available }} left in stock. Reduce the quantity by {{ shortage }} item.|Only {{ available }} left in stock. Reduce the quantity by {{ shortage }} items.',
+            $shortage = $command->quantity - $exception->getAvailableQuantity(),
+            [
+                '{{ available }}' => $exception->getAvailableQuantity(),
+                '{{ shortage }}' => $shortage,
+            ],
+        ));
 
-        $messageTemplate = 'Only {{ available }} left in stock. Reduce the quantity by {{ shortage }} item.|Only {{ available }} left in stock. Reduce the quantity by {{ shortage }} items.';
-        $parameters = [
-            '{{ available }}' => $exception->getAvailableQuantity(),
-            '{{ shortage }}' => $shortage,
-        ];
-
-        return new ConstraintViolation(
-            $this->translator->trans($messageTemplate, ['%count%' => $shortage] + $parameters, 'validators'),
-            $messageTemplate,
-            $parameters,
-            $violation->getRoot(),
-            $violation->getPropertyPath(),
-            $violation->getInvalidValue(),
-            plural: $shortage,
-        );
+        return $violation->format($exceptionMatch);
     }
 }
 ```

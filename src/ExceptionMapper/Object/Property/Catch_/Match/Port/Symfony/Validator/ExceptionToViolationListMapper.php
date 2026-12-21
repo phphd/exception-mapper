@@ -37,7 +37,9 @@ final class ExceptionToViolationListMapper implements ExceptionMapper
             return null;
         }
 
-        $violations = $this->unwrapViolations($exceptionMatches->format($this->formatter));
+        $formattedMatches = $exceptionMatches->format($this->formatter);
+
+        $violations = $this->flattenViolations($formattedMatches);
 
         return new ConstraintViolationList($violations);
     }
@@ -47,7 +49,7 @@ final class ExceptionToViolationListMapper implements ExceptionMapper
      *
      * @return Generator<ConstraintViolationInterface>
      */
-    private function unwrapViolations(iterable $violations): Generator
+    private function flattenViolations(iterable $violations): Generator
     {
         foreach ($violations as $violationOrList) {
             if ($violationOrList instanceof ConstraintViolationListInterface) {

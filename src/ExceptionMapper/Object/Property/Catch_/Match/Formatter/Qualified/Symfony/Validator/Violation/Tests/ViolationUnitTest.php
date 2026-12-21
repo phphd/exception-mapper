@@ -25,10 +25,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /** @internal */
 #[CoversClass(_Object\ObjectExceptionMatcherNode::class)]
 #[CoversClass(_Object\Property\PropertyExceptionMatcherNode::class)]
-#[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\ExceptionMatchToViolationFormatter::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\Violation::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\ConstraintViolationFormat::class)]
 #[CoversClass(_Object\Property\Catch_\Match\Formatter\Translator\SymfonyTranslator::class)]
 #[CoversClass(_Object\Property\Catch_\CatchExceptionMatcherNode::class)]
-final class ExceptionMatchToViolationFormatterUnitTest extends TestCase
+final class ViolationUnitTest extends TestCase
 {
     /** @var ExceptionMapper<ConstraintViolationListInterface> */
     private ExceptionMapper $mapper;

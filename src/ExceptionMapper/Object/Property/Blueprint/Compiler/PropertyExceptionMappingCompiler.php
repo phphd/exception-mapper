@@ -40,7 +40,7 @@ final class PropertyExceptionMappingCompiler implements ExceptionMappingCompiler
     public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
         return $deriver->property(target(new self(
-            $deriver->catch(reference($this->catchCompiler)),
+            $deriver->catch(reference($this->catchCompiler)), // @phpstan-ignore argument.type (https://github.com/phpstan/phpstan-src/pull/7518)
         )));
     }
 
