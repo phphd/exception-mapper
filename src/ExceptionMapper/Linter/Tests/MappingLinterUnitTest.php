@@ -70,6 +70,7 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
 #[CoversClass(_Object\Property\Catch_\Blueprint\Compiler\Exception\CatchAttributeInstantiationFailedException::class)]
 #[CoversClass(_Object\Property\Catch_\Blueprint\Compiler\Exception\CatchExceptionMappingPrintCompilationFailedException::class)]
 #[CoversClass(_Object\Property\Catch_\Blueprint\Compiler\Eager\EagerCatchExceptionMappingCompilerDeriver::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Formatter\Compiler\ExceptionMatchFormatterCompiler::class)]
 #[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\ExceptionMatchQualifiedFormatter::class)]
 #[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\UnregisteredExceptionMatchFormatterException::class)]
 #[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterDoesNotTakeExceptionTypeException::class)]
