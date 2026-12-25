@@ -107,10 +107,11 @@ Create a custom formatter by implementing `ExceptionMatchFormatter` interface:
 
 ```php
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormat;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\ConstraintViolationFormatServices;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\Violation;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\MatchViolationFormatterServices;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\ConstraintViolationFormat;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Transcriber\Translate;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -119,20 +120,21 @@ use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
-// Used for reference: #[Catch(format: out_of_stock)]
+// Used for mapping: #[Catch_(OutOfStockProductException::class, format: out_of_stock)]
 const out_of_stock = OutOfStockProductExceptionMatchFormatter::class;
 
-/** @implements ExceptionMatchFormatter<OutOfStockProductException,ConstraintViolationInterface|ExceptionMatchFormat<ConstraintViolationInterface,MatchViolationFormatterServices>> */
-// #[AsAlias(ExceptionMatchFormatter::class.'<'.OutOfStockProductException::class.','.ConstraintViolationInterface::class.'>')]
-final class OutOfStockProductExceptionMatchFormatter implements ExceptionMatchFormatter
+/** @implements ExceptionMatchFormatFormatter<OutOfStockProductException,ConstraintViolationInterface> */
+#[AsAlias(ExceptionMatchFormatFormatter::class.'<'.OutOfStockProductException::class.','.ConstraintViolationInterface::class.'>')]
+final class OutOfStockProductExceptionMatchFormatter implements ExceptionMatchFormatFormatter
 {
     public function __construct(
-        #[Autowire(service: ExceptionMatchFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>')]
-        private ExceptionMatchFormatter $defaultFormatter,
+        #[Autowire(service: ExceptionMatchFormatFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>')]
+        private ExceptionMatchFormatFormatter $defaultFormatter,
     ) {
     }
 
-    public function format(ExceptionMatch $exceptionMatch): ConstraintViolationInterface|ExceptionMatchFormat
+    /** @return ExceptionMatchFormat<ConstraintViolationInterface>> */
+    public function format(ExceptionMatch $exceptionMatch): ExceptionMatchFormat
     {
         /** @var AddProductToCartCommand $command */
         $command = $exceptionMatch->getNode()->getLeafObject();
@@ -144,16 +146,17 @@ final class OutOfStockProductExceptionMatchFormatter implements ExceptionMatchFo
             return $this->defaultFormatter->format($exceptionMatch); // 'The product is out of stock'
         }
 
-        $violation = new Violation(message: new Translate(
-            'Only {{ available }} left in stock. Reduce the quantity by {{ shortage }} item.|Only {{ available }} left in stock. Reduce the quantity by {{ shortage }} items.',
-            $shortage = $command->quantity - $exception->getAvailableQuantity(),
-            [
-                '{{ available }}' => $exception->getAvailableQuantity(),
-                '{{ shortage }}' => $shortage,
-            ],
-        ));
-
-        return $violation->format($exceptionMatch);
+        return new ConstraintViolationFormat(
+            new Translate(
+                'Only {{ available }} left in stock. Reduce the quantity by {{ shortage }} item.|Only {{ available }} left in stock. Reduce the quantity by {{ shortage }} items.',
+                $shortage = $command->quantity - $exception->getAvailableQuantity(),
+                [
+                    '{{ available }}' => $exception->getAvailableQuantity(),
+                    '{{ shortage }}' => $shortage,
+                ],
+            ),
+            $exceptionMatch->getNode(),
+        );
     }
 }
 ```

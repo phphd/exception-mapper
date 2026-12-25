@@ -18,6 +18,8 @@ final class FallingBackExceptionMatchFormatter implements ExceptionMatchFormatte
 {
     /** @api */
     public function __construct(
+        /** @var ExceptionMatchFormatter<Throwable,?TResult> */
+        private readonly ExceptionMatchFormatter $formatter,
         /** @var ExceptionMatchFormatter<Throwable,TResult> */
         private readonly ExceptionMatchFormatter $fallbackFormatter,
     ) {
@@ -26,6 +28,6 @@ final class FallingBackExceptionMatchFormatter implements ExceptionMatchFormatte
     /** @return TResult */
     public function format(ExceptionMatch $exceptionMatch): mixed
     {
-        return $exceptionMatch->format() ?? $this->fallbackFormatter->format($exceptionMatch);
+        return $this->formatter->format($exceptionMatch) ?? $this->fallbackFormatter->format($exceptionMatch);
     }
 }

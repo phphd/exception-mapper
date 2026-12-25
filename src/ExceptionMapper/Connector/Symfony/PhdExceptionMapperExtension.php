@@ -10,6 +10,7 @@ use Exception;
 use LogicException;
 use PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapperDecorationCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsAutoloadingCompilerPass;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatServicesTagCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\AutoTag\ExceptionMatchFormatterTagAutoconfigurationCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\Materialize\ExceptionMatchFormatterTagMaterializationCompilerPass;
 use PhPhD\ExceptionToolkit\Bundle\DependencyInjection\PhdExceptionToolkitExtension;
@@ -118,6 +119,8 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
     public static function optimizationPasses(): iterable
     {
         yield new ExceptionMatchFormatterTagMaterializationCompilerPass() => ExceptionMatchFormatterTagMaterializationCompilerPass::PRIORITY;
+
+        yield new ExceptionMatchFormatServicesTagCompilerPass() => ExceptionMatchFormatServicesTagCompilerPass::PRIORITY;
 
         yield new ResolveDecoratorStackPass() => 0;
 

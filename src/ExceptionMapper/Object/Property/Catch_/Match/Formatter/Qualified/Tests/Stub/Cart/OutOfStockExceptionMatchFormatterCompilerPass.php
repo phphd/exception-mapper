@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Tests\Stub\Cart;
 
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\MatchViolationFormatterServices;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\ConstraintViolationFormatServices;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\ResolveInstanceofConditionalsPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -28,7 +28,7 @@ final class OutOfStockExceptionMatchFormatterCompilerPass implements CompilerPas
 
         $container->setDefinition(
             OutOfStockExceptionMatchFormatter::class,
-            new Definition(OutOfStockExceptionMatchFormatter::class, [new Reference(MatchViolationFormatterServices::class)]),
+            new Definition(OutOfStockExceptionMatchFormatter::class, [new Reference(ConstraintViolationFormatServices::class)]),
         )->setAutoconfigured(autoconfigured: true);
     }
 }

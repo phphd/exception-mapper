@@ -7,15 +7,15 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormat;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatServices;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\MatchViolationFormatterServices;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\ConstraintViolationFormatServices;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Transcriber\Translate;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 
 /**
- * @internal
+ * @api
  *
- * @implements ExceptionMatchFormat<ConstraintViolationInterface,MatchViolationFormatterServices>
+ * @implements ExceptionMatchFormat<ConstraintViolationInterface,ConstraintViolationFormatServices>
  */
 final class ConstraintViolationFormat implements ExceptionMatchFormat
 {
@@ -25,7 +25,7 @@ final class ConstraintViolationFormat implements ExceptionMatchFormat
     ) {
     }
 
-    /** @param MatchViolationFormatterServices $services */
+    /** @param ConstraintViolationFormatServices $services */
     public function __invoke(ExceptionMatchFormatServices $services): ConstraintViolationInterface
     {
         return new ConstraintViolation(

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match;
 
 use PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMatcherNode;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Transcriber\ExceptionMatchTranscriber;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Transcriber\Translate;
 use Throwable;
 
 /**
