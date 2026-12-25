@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Compiler;
 
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormat;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatServices;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchResultiveFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\QualifiedExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericNameUnion;
 use Psr\Container\ContainerInterface;
@@ -25,9 +23,9 @@ final class ExceptionMatchFormatterCompiler
 {
     /** @api */
     public function __construct(
-        /** @var ContainerInterface<class-string<ExceptionMatchFormatter<covariant TException,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>>,ExceptionMatchFormatter<TException,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>> */
+        /** @var ContainerInterface<class-string<ExceptionMatchResultiveFormatter<covariant TException,TResult>>,ExceptionMatchResultiveFormatter<TException,TResult>> */
         private readonly ContainerInterface $exceptionFormatterRegistry,
-        /** @var ContainerInterface<class-string<ExceptionMatchFormatter<covariant TException,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>>,ExceptionMatchFormatterClassGenericNameUnion> */
+        /** @var ContainerInterface<class-string<ExceptionMatchResultiveFormatter<covariant TException,TResult>>,ExceptionMatchFormatterClassGenericNameUnion> */
         private readonly ContainerInterface $formatterClassGenericNameRegistry,
     ) {
     }
@@ -35,9 +33,9 @@ final class ExceptionMatchFormatterCompiler
     /**
      * @param Catch_<TException,TException,TResult> $catch
      *
-     * @return ?ExceptionMatchFormatter<TException,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>
+     * @return ?ExceptionMatchResultiveFormatter<TException,TResult>
      */
-    public function compile(Catch_ $catch): ?ExceptionMatchFormatter
+    public function compile(Catch_ $catch): ?ExceptionMatchResultiveFormatter
     {
         $formatter = $catch->getFormat();
 
@@ -61,9 +59,9 @@ final class ExceptionMatchFormatterCompiler
     }
 
     /**
-     * @param class-string<ExceptionMatchFormatter<covariant TException,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>> $formatterId
+     * @param class-string<ExceptionMatchResultiveFormatter<covariant TException,TResult>> $formatterId
      *
-     * @return QualifiedExceptionMatchFormatter<TException,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>
+     * @return QualifiedExceptionMatchFormatter<TException,TResult>
      */
     public function qualify(string $formatterId): QualifiedExceptionMatchFormatter
     {

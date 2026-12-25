@@ -9,7 +9,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter;
  *
  * @template-covariant TResult of mixed
  *
- * @template TServices of ExceptionMatchFormatServices = never
+ * @template-contravariant TServices of ExceptionMatchFormatServices = never
  */
 interface ExceptionMatchFormat
 {

@@ -13,8 +13,10 @@ use Throwable;
  * @template TException of Throwable
  *
  * @template-covariant TResult of mixed
+ *
+ * @extends ExceptionMatchResultiveFormatter<TException,TResult>
  */
-interface ExceptionMatchFormatter
+interface ExceptionMatchFormatter extends ExceptionMatchResultiveFormatter
 {
     /**
      * @param ExceptionMatch<covariant TException> $exceptionMatch

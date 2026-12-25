@@ -9,7 +9,7 @@ use LogicException;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormat;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatServices;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\MatchViolationFormatterServices;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\ConstraintViolationFormatServices;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Component\Validator\ConstraintViolationList;
@@ -22,9 +22,9 @@ use function array_map;
 use function iterator_to_array;
 
 /**
- * @internal
+ * @api
  *
- * @implements ExceptionMatchFormat<ConstraintViolationListInterface,MatchViolationFormatterServices>
+ * @implements ExceptionMatchFormat<ConstraintViolationListInterface,ConstraintViolationFormatServices>
  */
 final class ViolationsEmbeddedExceptionFormat implements ExceptionMatchFormat
 {
@@ -34,7 +34,7 @@ final class ViolationsEmbeddedExceptionFormat implements ExceptionMatchFormat
     ) {
     }
 
-    /** @param MatchViolationFormatterServices $services */
+    /** @param ConstraintViolationFormatServices $services */
     public function __invoke(ExceptionMatchFormatServices $services): ConstraintViolationListInterface
     {
         /** @var list<ConstraintViolationInterface> $violationList */

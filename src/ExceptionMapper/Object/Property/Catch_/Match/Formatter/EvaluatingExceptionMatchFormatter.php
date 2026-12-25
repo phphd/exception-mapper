@@ -19,9 +19,9 @@ final class EvaluatingExceptionMatchFormatter implements ExceptionMatchFormatter
 {
     /** @api */
     public function __construct(
-        /** @var ExceptionMatchFormatter<Throwable,TResult|ExceptionMatchFormat<TResult,ExceptionMatchFormatServices>> */
-        private readonly ExceptionMatchFormatter $formatter,
-        /** @var ContainerInterface<class-string<ExceptionMatchFormat<TResult,*>>,ExceptionMatchFormatServices> */
+        /** @var ExceptionMatchResultiveFormatter<Throwable,TResult> */
+        private readonly ExceptionMatchResultiveFormatter $formatter,
+        /** @var ContainerInterface<class-string<ExceptionMatchFormat<TResult>>,ExceptionMatchFormatServices> */
         private readonly ContainerInterface $servicesContainer,
     ) {
     }
@@ -29,6 +29,7 @@ final class EvaluatingExceptionMatchFormatter implements ExceptionMatchFormatter
     /** @return TResult */
     public function format(ExceptionMatch $exceptionMatch): mixed
     {
+        /** @var TResult|ExceptionMatchFormat<TResult,ExceptionMatchFormatServices> $format */
         $format = $this->formatter->format($exceptionMatch);
 
         if (!$format instanceof ExceptionMatchFormat) {
@@ -39,7 +40,7 @@ final class EvaluatingExceptionMatchFormatter implements ExceptionMatchFormatter
         return $format->__invoke($this->getServices($format)); // @phpstan-ignore argument.type
     }
 
-    /** @param ExceptionMatchFormat<TResult,ExceptionMatchFormatServices> $format */
+    /** @param ExceptionMatchFormat<TResult> $format */
     private function getServices(ExceptionMatchFormat $format): ?ExceptionMatchFormatServices
     {
         if (!$this->servicesContainer->has($format::class)) {

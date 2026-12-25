@@ -6,9 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Property;
 
 use Attribute;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\MatchCondition;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormat;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatServices;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchResultiveFormatter;
 use Throwable;
 
 use function is_array;
@@ -33,8 +31,8 @@ final class Catch_
         private readonly ?string $match = null,
         /** @var ?array{object|class-string,string} */
         private readonly ?array $if = null,
-        /** @var null|ExceptionMatchFormatter<contravariant T2,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>|class-string<ExceptionMatchFormatter<contravariant T2,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>> The formatter (class) contravariant to exception */
-        private readonly ExceptionMatchFormatter|string|null $format = null,
+        /** @var null|ExceptionMatchResultiveFormatter<contravariant T2,TResult>|class-string<ExceptionMatchResultiveFormatter<contravariant T2,TResult>> The formatter (class) contravariant to exception */
+        private readonly ExceptionMatchResultiveFormatter|string|null $format = null,
     ) {
     }
 
@@ -82,14 +80,14 @@ final class Catch_
         return $this->if;
     }
 
-    /** @return null|ExceptionMatchFormatter<T2,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>|class-string<ExceptionMatchFormatter<T2,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>> */
-    public function getFormat(): ExceptionMatchFormatter|string|null
+    /** @return null|ExceptionMatchResultiveFormatter<T2,TResult>|class-string<ExceptionMatchResultiveFormatter<T2,TResult>> */
+    public function getFormat(): ExceptionMatchResultiveFormatter|string|null
     {
         /**
          * Formatter<contravariant T> is Formatter<T>:
          * Formatter<Throwable> is Formatter<RuntimeException>
          *
-         * @phpstan-var null|ExceptionMatchFormatter<T2,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>|class-string<ExceptionMatchFormatter<T2,TResult|ExceptionMatchFormat<TResult,covariant ExceptionMatchFormatServices>>>
+         * @phpstan-var null|ExceptionMatchResultiveFormatter<T2,TResult>|class-string<ExceptionMatchResultiveFormatter<T2,TResult>>
          */
         return $this->format;
     }
