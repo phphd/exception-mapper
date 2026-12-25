@@ -342,6 +342,8 @@ For a cheat-sheet example of configuration, check the following:
 ```php
 use PhPhD\ExceptionMapper\Object\Try_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\Violation;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Transcriber\Translate;
 use Symfony\Component\Uid\Exception\InvalidArgumentException as InvalidUidException;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 
@@ -354,7 +356,7 @@ use const PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified
 #[Try_]
 class ImportProductDto
 {
-    #[Catch_(InvalidUidException::class, match: uid_value, message: 'This is not a valid UUID.')]
+    #[Catch_(InvalidUidException::class, match: uid_value, format: new Violation(message: new Translate('This is not a valid UUID.')))]
     public string $id;
 
     // PHP 8.4+ property hook origin
@@ -366,7 +368,7 @@ class ImportProductDto
     public string $description;
 
     // Enum origin
-    #[Catch_(\ValueError::class, from: ProductStatus::class, match: enum_value, message: 'The value you selected is not a valid choice.')]
+    #[Catch_(\ValueError::class, from: ProductStatus::class, match: enum_value, format: new Violation(message: new Translate('The value you selected is not a valid choice.')))]
     public string $status;
 
     #[Catch_(CategoryNotFoundException::class, match: exception_value)]

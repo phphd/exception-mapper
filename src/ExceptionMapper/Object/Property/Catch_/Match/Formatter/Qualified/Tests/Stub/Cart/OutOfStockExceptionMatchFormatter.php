@@ -6,9 +6,9 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified
 
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\ConstraintViolationFormatServices;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationInterface;
-use Throwable;
 
 use function strtr;
 
@@ -19,19 +19,18 @@ final class OutOfStockExceptionMatchFormatter implements ExceptionMatchFormatter
 {
     /** @api */
     public function __construct(
-        /** @var ExceptionMatchFormatter<Throwable,ConstraintViolationInterface> */
-        private readonly ExceptionMatchFormatter $formatter,
+        private readonly ConstraintViolationFormatServices $services,
     ) {
     }
 
+    /** @param ExceptionMatch<covariant OutOfStockProductException> $exceptionMatch */
     public function format(ExceptionMatch $exceptionMatch): ConstraintViolationInterface
     {
-        $violation = $this->formatter->format($exceptionMatch);
-
         $exception = $exceptionMatch->getException();
+        $node = $exceptionMatch->getNode();
 
         /** @var AddProductToCartCommand $command */
-        $command = $exceptionMatch->getNode()->getLeafObject();
+        $command = $node->getLeafObject();
 
         $shortage = $command->quantity - $exception->getAvailableQuantity();
 
@@ -45,12 +44,13 @@ final class OutOfStockExceptionMatchFormatter implements ExceptionMatchFormatter
             : 'Only {{ available }} left in stock. Reduce the quantity by {{ shortage }} items.';
 
         return new ConstraintViolation(
-            strtr($messageTemplate, $parameters),
+            $this->services->translate?->__invoke($messageTemplate, $shortage, $parameters, null)
+                ?? strtr($messageTemplate, $parameters),
             $messageTemplate,
             $parameters,
-            $violation->getRoot(),
-            $violation->getPropertyPath(),
-            $violation->getInvalidValue(),
+            $node->getRootObject(),
+            $node->getPropertyPath()->join('.'),
+            $node->getValue(),
             $shortage,
         );
     }

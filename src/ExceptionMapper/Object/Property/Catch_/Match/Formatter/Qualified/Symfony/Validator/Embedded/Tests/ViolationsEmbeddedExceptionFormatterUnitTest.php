@@ -30,9 +30,12 @@ use function version_compare;
 
 /** @internal */
 #[CoversClass(Catch_\Match\Port\Symfony\Validator\ExceptionToViolationListMapper::class)]
+#[CoversClass(Catch_\Match\Formatter\EvaluatingExceptionMatchFormatter::class)]
+#[CoversClass(Catch_\Match\Formatter\FallingBackExceptionMatchFormatter::class)]
+#[CoversClass(Catch_\Match\Formatter\PortedExceptionMatchFormatter::class)]
 #[CoversClass(Catch_\Match\Formatter\Qualified\Symfony\Validator\Embedded\ViolationsEmbeddedExceptionFormatter::class)]
+#[CoversClass(Catch_\Match\Formatter\Qualified\Symfony\Validator\Embedded\ViolationsEmbeddedExceptionFormat::class)]
 #[CoversClass(Catch_\Match\Formatter\Translator\SymfonyTranslator::class)]
-#[CoversClass(Catch_\Match\Formatter\Qualified\Registry\Container\ChainContainer::class)]
 final class ViolationsEmbeddedExceptionFormatterUnitTest extends TestCase
 {
     use CatchException;

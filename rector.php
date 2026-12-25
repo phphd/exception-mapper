@@ -17,6 +17,7 @@ use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
 use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
 use Rector\Symfony\Configs\Rector\Closure\FromServicePublicToDefaultsPublicRector;
+use Rector\TypeDeclarationDocblocks\Rector\Class_\AddParamTypeToRefactorMethodRector;
 use Rector\TypeDeclarationDocblocks\Rector\Property\MergePhpstanDocTagIntoNativeRector;
 
 return RectorConfig::configure()
@@ -31,6 +32,7 @@ return RectorConfig::configure()
         ],
         ClassPropertyAssignToConstructorPromotionRector::class => [
             __DIR__.'/'.'src/ExceptionMapper/Object/Property/Catch_/Match/ExceptionReciprocal.php',
+            __DIR__.'/'.'src/ExceptionMapper/Object/Property/Catch_/Match/Formatter/Qualified/Symfony/Validator/Violation/Violation.php', // message: names the argument, $transcriber its role
         ],
         IssetOnPropertyObjectToPropertyExistsRector::class => [
             __DIR__.'/'.'src/ExceptionMapper/Object/Property/Catch_/Match/Condition/TraceOrigin/ExceptionTraceOriginMatchCondition.php',
@@ -53,6 +55,7 @@ function upgradeExclusions(): array
     return array_fill_keys([
         StringClassNameToClassConstantRector::class,
         ReduceAlwaysFalseIfOrRector::class,
+        AddParamTypeToRefactorMethodRector::class, // @param narrowing is contrary to static analysis
     ], [__DIR__.'/upgrade']);
 }
 
