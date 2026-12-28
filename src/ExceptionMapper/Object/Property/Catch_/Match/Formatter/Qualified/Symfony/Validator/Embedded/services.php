@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Embedded;
 
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormat;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\ConstraintViolationFormatServices;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -21,14 +21,14 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
 
     $services
         ->set($id = ViolationsEmbeddedExceptionFormatter::class, $id)
-        ->tag(ExceptionMatchFormatFormatter::class, ['id' => $id])
+        ->tag(ExceptionMatchFormatter::class, ['id' => $id])
     ;
     $services->alias(
-        ExceptionMatchFormatFormatter::class.'<'.ViolationsEmbeddedException::class.','.ConstraintViolationListInterface::class.'>',
+        ExceptionMatchFormatter::class.'<'.ViolationsEmbeddedException::class.','.ConstraintViolationListInterface::class.'>',
         $id,
     );
     $services->alias(
-        ExceptionMatchFormatFormatter::class.'<'.ValidationFailedException::class.','.ConstraintViolationListInterface::class.'>',
+        ExceptionMatchFormatter::class.'<'.ValidationFailedException::class.','.ConstraintViolationListInterface::class.'>',
         $id,
     );
 

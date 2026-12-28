@@ -13,7 +13,7 @@ use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 
 /**
- * @api
+ * @internal
  *
  * @implements ExceptionMatchFormat<ConstraintViolationInterface,ConstraintViolationFormatServices>
  */

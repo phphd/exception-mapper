@@ -10,7 +10,7 @@ use function array_any;
 use function array_map;
 
 /** @internal */
-final class ExceptionMatchFormatterGenericClassNameUnion
+final class ExceptionMatchFormatterGenericClassNameIntersection
 {
     /** @api */
     public function __construct(
@@ -43,6 +43,19 @@ final class ExceptionMatchFormatterGenericClassNameUnion
     {
         return array_map(
             static fn(ExceptionMatchFormatterGenericClassName $className): string => $className->getExceptionType(),
+            $this->classNames,
+        );
+    }
+
+    public function getResultType(): string
+    {
+        return implode('&', array_unique($this->getResultTypes()));
+    }
+
+    private function getResultTypes(): array
+    {
+        return array_map(
+            static fn(ExceptionMatchFormatterGenericClassName $className): string => $className->getResultType(),
             $this->classNames,
         );
     }

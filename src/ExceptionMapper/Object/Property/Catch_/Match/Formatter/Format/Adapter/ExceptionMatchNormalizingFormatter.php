@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Adapter;
 
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormat;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatServices;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -20,15 +20,16 @@ use Throwable;
  *
  * @implements ExceptionMatchFormatter<TException,TResult>
  */
-final class ExceptionMatchFormatFormatterAdapter implements ExceptionMatchFormatter
+final class ExceptionMatchNormalizingFormatter implements ExceptionMatchNormalizedFormatter
 {
     /** @api */
     public function __construct(
-        /** @var ExceptionMatchFormatFormatter<TException,TResult>|ExceptionMatchFormatter<TException,TResult> */
-        private readonly ExceptionMatchFormatFormatter|ExceptionMatchFormatter $formatter,
+        /** @var ExceptionMatchFormatter<TException,TResult> */
+        private readonly ExceptionMatchFormatter $formatter,
         /** @var ContainerInterface<class-string<ExceptionMatchFormat<TResult>>,ExceptionMatchFormatServices> */
         private readonly ContainerInterface $servicesContainer,
     ) {
+        // validate that $this->formatter->format() method's declared return type is in $servicesContainer or nullable
     }
 
     /** @return TResult */

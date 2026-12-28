@@ -18,7 +18,7 @@ use function array_map;
 use function strval;
 
 /** @internal */
-final class EvaluatingExceptionMatchFormatterRegistrationCompilerPass implements CompilerPassInterface
+final class ExceptionMatchTargetFormatterRegistrationCompilerPass implements CompilerPassInterface
 {
     use PriorityTaggedServiceTrait;
 
@@ -30,13 +30,13 @@ final class EvaluatingExceptionMatchFormatterRegistrationCompilerPass implements
 
     public function process(ContainerBuilder $container): void
     {
-        foreach ($this->getFormatFormatterServiceDefinitions($container) as $formatFormatter) {
-            $formatFormatter->registerEndFormatterServiceDefinition($container);
+        foreach ($this->getFormatterServiceDefinitions($container) as $formatFormatter) {
+            $formatFormatter->registerTargetFormatterServiceDefinition($container);
         }
     }
 
     /** @return Generator<ExceptionMatchFormatFormatterServiceDefinition> */
-    private function getFormatFormatterServiceDefinitions(ContainerBuilder $container): Generator
+    private function getFormatterServiceDefinitions(ContainerBuilder $container): Generator
     {
         /** @var array<string,Reference> $serviceReferences */
         $serviceReferences = $this->findAndSortTaggedServices(ExceptionMatchFormatFormatterServiceDefinition::iteratorTag(), $container);

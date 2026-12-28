@@ -74,7 +74,7 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
 #[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\Exception\UnregisteredExceptionMatchFormatterException::class)]
 #[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\Exception\ExceptionMatchFormatterDoesNotTakeExceptionTypeException::class)]
 #[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterGenericClassName::class)]
-#[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterGenericClassNameUnion::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterGenericClassNameIntersection::class)]
 #[CoversClass(_Object\Property\Catch_\Match\Formatter\Qualified\Registry\GenericParameterDoesNotTakeTypeException::class)]
 #[CoversClass(_Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionBlueprint::class)]
 #[CoversClass(_Object\Property\Catch_\Match\Condition\Composite\CompositeMatchConditionCompiler::class)]

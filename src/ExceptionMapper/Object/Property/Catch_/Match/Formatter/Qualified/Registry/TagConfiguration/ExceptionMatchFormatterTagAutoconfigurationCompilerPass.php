@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\AutoTag;
+namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\TagConfiguration;
 
 use Generator;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterServiceDefinition;
@@ -30,7 +30,7 @@ final class ExceptionMatchFormatterTagAutoconfigurationCompilerPass implements C
     public function process(ContainerBuilder $container): void
     {
         foreach ($this->getFormatterServiceDefinitions($container) as $formatter) {
-            $formatter->autoconfigureQualifiedTags();
+            $formatter->autoconfigureGenericClassTags();
         }
     }
 

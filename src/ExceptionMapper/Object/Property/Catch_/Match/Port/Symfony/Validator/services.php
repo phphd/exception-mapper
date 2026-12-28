@@ -8,7 +8,7 @@ use PhPhD\ExceptionMapper;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
 use PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapper;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatchList;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\Validator\ConstraintViolationInterface;
@@ -31,7 +31,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
         ->public()
         ->args([
             service(ExceptionMapper::class.'<'.ExceptionMatchList::class.'>'),
-            service(ExceptionMatchFormatter::class.'<*,'.ConstraintViolationInterface::class.'|'.ConstraintViolationListInterface::class.'>'),
+            service(ExceptionMatchNormalizedFormatter::class.'<*,'.ConstraintViolationInterface::class.'|'.ConstraintViolationListInterface::class.'>'),
         ])
         ->lazy($extension->hintLazy(ExceptionMapper::class))
         ->tag(FaultTolerantExceptionMapper::class)

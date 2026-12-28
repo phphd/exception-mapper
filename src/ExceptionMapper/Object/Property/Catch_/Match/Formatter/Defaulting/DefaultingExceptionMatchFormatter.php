@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Defaulting;
 
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use Throwable;
 
 /**
@@ -20,10 +21,10 @@ final class DefaultingExceptionMatchFormatter implements ExceptionMatchFormatter
 {
     /** @api */
     public function __construct(
-        /** @var ExceptionMatchFormatter<TException,?TResult> */
-        private readonly ExceptionMatchFormatter $formatter,
-        /** @var ExceptionMatchFormatter<TException,TResult> */
-        private readonly ExceptionMatchFormatter $defaultFormatter,
+        /** @var ExceptionMatchNormalizedFormatter<TException,?TResult> */
+        private readonly ExceptionMatchNormalizedFormatter $formatter,
+        /** @var ExceptionMatchNormalizedFormatter<TException,TResult> */
+        private readonly ExceptionMatchNormalizedFormatter $defaultFormatter,
     ) {
     }
 

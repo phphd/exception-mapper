@@ -32,11 +32,10 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\MatchCondition;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Value\ValueException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Compiler\ExceptionMatchFormatterCompiler;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchResultiveFormatter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Adapter\ExceptionMatchFormatFormatterAdapter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Adapter\ExceptionMatchNormalizingFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormat;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatServices;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Registry\ExceptionMatchFormatGenericClassName;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Registry\ExceptionMatchFormatServiceDefinition;
@@ -44,7 +43,7 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Registry
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatFormatterGenericClassName;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatFormatterServiceDefinition;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterGenericClassName;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterGenericClassNameUnion;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterGenericClassNameIntersection;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterServiceDefinition;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ServiceAliasIds;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Transcriber\ExceptionMatchTranscriber;
@@ -240,13 +239,13 @@ final class ArchitectureRuleSet
                     Selector::classname(MatchConditionCompiler::class),
                     Selector::classname(ExceptionMatchFormat::class),
                     Selector::classname(ExceptionMatchFormatGenericClassName::class),
-                    Selector::classname(ExceptionMatchFormatFormatter::class),
+                    Selector::classname(ExceptionMatchFormatter::class),
                     Selector::classname(ExceptionMatchFormatFormatterGenericClassName::class),
                     Selector::classname(ExceptionMatchFormatServices::class),
-                    Selector::classname(ExceptionMatchFormatFormatterAdapter::class),
+                    Selector::classname(ExceptionMatchNormalizingFormatter::class),
                     Selector::classname(ExceptionMatchFormatter::class),
                     Selector::classname(ExceptionMatchFormatterGenericClassName::class),
-                    Selector::classname(ExceptionMatchFormatterGenericClassNameUnion::class),
+                    Selector::classname(ExceptionMatchFormatterGenericClassNameIntersection::class),
                     Selector::classname(FaultTolerantExceptionMapper::class),
                     // Bundle & Extension
                     Selector::inNamespace('Symfony\Component'),
@@ -314,7 +313,7 @@ final class ArchitectureRuleSet
                 'deps' => [
                     $this->propertyType(),
                     $this->matchConditionBlueprint(),
-                    Selector::classname(ExceptionMatchResultiveFormatter::class),
+                    Selector::classname(ExceptionMatchFormatter::class),
                 ],
             ],
             'node' => [
@@ -501,7 +500,7 @@ final class ArchitectureRuleSet
                 Selector::Not(Selector::inNamespace($namespace.'\Port')),
             ),
             Selector::classname(ExceptionMatchFormatter::class),
-            Selector::classname(ExceptionMatchResultiveFormatter::class),
+            Selector::classname(ExceptionMatchFormatter::class),
             Selector::classname(ExceptionMatchFormat::class),
             Selector::classname(ExceptionMatchFormatServices::class),
             Selector::classname(ExceptionMatchTranscriber::class),

@@ -8,7 +8,7 @@ use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchResultiveFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
 use PhPhD\ExceptionMapper\Object\Property\PropertyExceptionMatcherNode;
 use Throwable;
 
@@ -25,8 +25,8 @@ final class CatchExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
     public function __construct(
         /** @var MatchConditionBlueprint<TException> */
         public readonly MatchConditionBlueprint $conditionPrint,
-        /** @var ?ExceptionMatchResultiveFormatter<TException,TResult> */
-        public readonly ?ExceptionMatchResultiveFormatter $formatter,
+        /** @var ?ExceptionMatchNormalizedFormatter<TException,TResult> */
+        public readonly ?ExceptionMatchNormalizedFormatter $formatter,
     ) {
     }
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Tests\Stub\Cart;
 
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\ConstraintViolationFormatServices;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationInterface;
@@ -14,8 +14,8 @@ use function strtr;
 
 const out_of_stock = OutOfStockExceptionMatchFormatter::class;
 
-/** @implements ExceptionMatchFormatter<OutOfStockProductException,ConstraintViolationInterface> */
-final class OutOfStockExceptionMatchFormatter implements ExceptionMatchFormatter
+/** @implements ExceptionMatchNormalizedFormatter<OutOfStockProductException,ConstraintViolationInterface> */
+final class OutOfStockExceptionMatchFormatter implements ExceptionMatchNormalizedFormatter
 {
     /** @api */
     public function __construct(

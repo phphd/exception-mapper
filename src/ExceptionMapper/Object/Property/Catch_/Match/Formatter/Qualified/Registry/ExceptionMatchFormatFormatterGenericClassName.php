@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry;
 
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use Webmozart\Assert\Assert;
 
 use function str_starts_with;
@@ -29,12 +29,12 @@ final class ExceptionMatchFormatFormatterGenericClassName
 
     public static function isGeneric(string $name): bool
     {
-        return str_starts_with($name, ExceptionMatchFormatFormatter::class.'<');
+        return str_starts_with($name, ExceptionMatchFormatter::class.'<');
     }
 
     public function toFormatterClassName(): ExceptionMatchFormatterGenericClassName
     {
-        $classArguments = substr($this->className, strlen(ExceptionMatchFormatFormatter::class));
+        $classArguments = substr($this->className, strlen(ExceptionMatchFormatter::class));
 
         return ExceptionMatchFormatterGenericClassName::fromArgumentQualifiedClassName(ExceptionMatchFormatter::class.$classArguments);
     }

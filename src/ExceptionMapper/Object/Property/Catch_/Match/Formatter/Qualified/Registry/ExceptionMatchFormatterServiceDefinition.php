@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry;
 
 use LogicException;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
@@ -40,9 +40,10 @@ final class ExceptionMatchFormatterServiceDefinition
 
     public static function iteratorTag(): TaggedIteratorArgument
     {
-        return tagged_iterator(ExceptionMatchFormatter::class, 'id');
+        return tagged_iterator(ExceptionMatchNormalizedFormatter::class, 'id');
     }
 
+    /** @deprecated ? */
     public function autoconfigureQualifiedTags(): void
     {
         if (!$this->definition->isAutoconfigured()) {
@@ -85,20 +86,29 @@ final class ExceptionMatchFormatterServiceDefinition
 
     private function genericClassNameUnionDefinition(): Definition
     {
-        return (new Definition(ExceptionMatchFormatterGenericClassNameUnion::class, [$this->genericClassNameDefinitions()]))
-            ->addTag(ExceptionMatchFormatterGenericClassNameUnion::class, ['id' => $this->formatterReferenceId])
+        return (new Definition(ExceptionMatchFormatterGenericClassNameIntersection::class, [$this->genericClassNameDefinitions()]))
+            ->addTag(ExceptionMatchFormatterGenericClassNameIntersection::class, ['id' => $this->formatterReferenceId])
         ;
     }
 
     /** @return list<Definition> */
     private function genericClassNameDefinitions(): array
     {
-        return array_map(self::genericClassNameDefinition(...), $this->tagGenericClassNames());
+        return array_map(
+            self::genericClassNameDefinition(...),
+            $this->tagGenericClassNames(),
+        );
     }
 
     private static function genericClassNameDefinition(ExceptionMatchFormatterGenericClassName $className): Definition
     {
-        return new Definition($className::class, [$className->getExceptionType(), $className->getResultType()]);
+        return new Definition(
+            $className::class,
+            [
+                $className->getExceptionType(),
+                $className->getResultType(),
+            ],
+        );
     }
 
     private function materializeClassTag(ExceptionMatchFormatterGenericClassName $genericClassName): void
@@ -140,9 +150,15 @@ final class ExceptionMatchFormatterServiceDefinition
     {
         // Must be kept on a separate line, lest PHP 8.1 fails with a segmentation fault:
         // https://github.com/php/php-src/issues/14003
-        $formatterNames = array_filter($names, ExceptionMatchFormatterGenericClassName::isGeneric(...));
+        $formatterNames = array_filter(
+            $names,
+            ExceptionMatchFormatterGenericClassName::isGeneric(...),
+        );
 
-        return array_values(array_map(ExceptionMatchFormatterGenericClassName::fromArgumentQualifiedClassName(...), $formatterNames));
+        return array_values(array_map(
+            ExceptionMatchFormatterGenericClassName::fromArgumentQualifiedClassName(...),
+            $formatterNames,
+        ));
     }
 
     private function retag(string $tagName, string $asName): void
@@ -171,5 +187,7 @@ final class ExceptionMatchFormatterServiceDefinition
         }
 
         $this->definition->addTag($tagName, $attributes);
+
+        $this->tagGenericClassNames = null;
     }
 }

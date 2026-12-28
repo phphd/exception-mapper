@@ -8,7 +8,7 @@ use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\MatchCondition;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionReciprocal;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchResultiveFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Path\PropertyPath;
 use Throwable;
 
@@ -19,16 +19,16 @@ use Throwable;
  * @template TResult = mixed
  *
  * @implements MatchCondition<TException>
- * @implements ExceptionMatchResultiveFormatter<TException,null|TResult>
+ * @implements ExceptionMatchNormalizedFormatter<TException,?TResult>
  */
-final class CatchExceptionMatcherNode implements ExceptionMatcherNode, MatchCondition, ExceptionMatchResultiveFormatter
+final class CatchExceptionMatcherNode implements ExceptionMatcherNode, MatchCondition, ExceptionMatchNormalizedFormatter
 {
     public function __construct(
         private readonly ExceptionMatcherNode $property,
         /** @var MatchCondition<TException> */
         private readonly MatchCondition $condition,
-        /** @var ?ExceptionMatchResultiveFormatter<TException,TResult> */
-        private readonly ?ExceptionMatchResultiveFormatter $formatter,
+        /** @var ?ExceptionMatchNormalizedFormatter<TException,TResult> */
+        private readonly ?ExceptionMatchNormalizedFormatter $formatter,
     ) {
     }
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry;
 
 use LogicException;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
 use Throwable;
 use Webmozart\Assert\Assert;
 
@@ -18,13 +18,13 @@ use function str_starts_with;
 /** @internal */
 final class ExceptionMatchFormatterGenericClassName
 {
-    private const GENERIC_CLASS_NAME_FORMAT = ExceptionMatchFormatter::class.'<TException,TResult>';
+    private const GENERIC_CLASS_NAME_FORMAT = ExceptionMatchNormalizedFormatter::class.'<TException,TResult>';
 
     /** @see \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterServiceDefinition::genericClassNameDefinition() */
     public function __construct(
         /** @var class-string<Throwable> */
         private readonly string $exceptionType,
-        private readonly string $resultType,
+        private readonly string $resultType,// seam
     ) {
     }
 
@@ -39,12 +39,12 @@ final class ExceptionMatchFormatterGenericClassName
 
     public static function getBaseClassName(): string
     {
-        return ExceptionMatchFormatter::class;
+        return ExceptionMatchNormalizedFormatter::class;
     }
 
     public static function isGeneric(string $name): bool
     {
-        return str_starts_with($name, ExceptionMatchFormatter::class.'<');
+        return str_starts_with($name, ExceptionMatchNormalizedFormatter::class.'<');
     }
 
     /** @return class-string<Throwable> */
@@ -66,19 +66,19 @@ final class ExceptionMatchFormatterGenericClassName
 
     public function getFullTypesQualifiedClassName(): string
     {
-        return ExceptionMatchFormatter::class.'<'.$this->exceptionType.','.$this->resultType.'>';
+        return ExceptionMatchNormalizedFormatter::class.'<'.$this->exceptionType.','.$this->resultType.'>';
     }
 
     public function getResultTypeQualifiedClassName(): string
     {
-        return ExceptionMatchFormatter::class.'<*,'.$this->resultType.'>';
+        return ExceptionMatchNormalizedFormatter::class.'<*,'.$this->resultType.'>';
     }
 
     /** @return array{TException:class-string<Throwable>,TResult:string} */
     private static function parseArguments(string $className): array
     {
         $typeNamePattern = '[\w\\\\]+';
-        $genericClassNamePattern = '/^'.preg_quote(ExceptionMatchFormatter::class, '/').'<(?<TException>'.$typeNamePattern.'),(?<TResult>'.$typeNamePattern.')>$/';
+        $genericClassNamePattern = '/^'.preg_quote(ExceptionMatchNormalizedFormatter::class, '/').'<(?<TException>'.$typeNamePattern.'),(?<TResult>'.$typeNamePattern.')>$/';
 
         if (1 !== preg_match($genericClassNamePattern, $className, $typeArguments)) {
             throw new LogicException(sprintf('Generic type "%s" must match "%s" format.', $className, self::GENERIC_CLASS_NAME_FORMAT));

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry;
 
 use LogicException;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Adapter\ExceptionMatchFormatFormatterAdapter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Adapter\ExceptionMatchNormalizingFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatServices;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -39,7 +39,7 @@ final class ExceptionMatchFormatFormatterServiceDefinition
 
     public static function iteratorTag(): TaggedIteratorArgument
     {
-        return tagged_iterator(ExceptionMatchFormatFormatter::class, 'id');
+        return tagged_iterator(ExceptionMatchNormalizedFormatter::class, 'id');
     }
 
     public function registerEndFormatterServiceDefinition(ContainerBuilder $container): void
@@ -69,12 +69,12 @@ final class ExceptionMatchFormatFormatterServiceDefinition
 
     private function mainFormatterDefinition(): Definition
     {
-        return (new Definition(ExceptionMatchFormatFormatterAdapter::class, [
+        return (new Definition(ExceptionMatchNormalizingFormatter::class, [
             new Reference($this->serviceId),
             tagged_locator(ExceptionMatchFormatServices::class, 'format'),
         ]))
             ->setAutoconfigured(autoconfigured: true)
-            ->addTag(ExceptionMatchFormatter::class, [
+            ->addTag(ExceptionMatchNormalizedFormatter::class, [
                 'id' => $this->formatterReferenceId,
             ])
         ;

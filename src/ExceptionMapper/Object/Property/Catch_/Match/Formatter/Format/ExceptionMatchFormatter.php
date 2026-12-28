@@ -2,21 +2,22 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter;
+namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format;
 
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormat;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
 use Throwable;
 
+//class ExceptionMatchFormatter_or_ExceptionMatchFormatFormatter
+
 /**
- * @internal
+ * @api
  *
  * @template TException of Throwable
  *
  * @template-covariant TResult of mixed
  */
-// ExceptionMatchFormatter<TException,TResult|ExceptionMatchFormat<TResult>>
-interface ExceptionMatchResultiveFormatter
+interface ExceptionMatchFormatter /* extends ExceptionMatchFormatFormatter<TException,TResult|ExceptionMatchFormat<TResult>> */
 {
     /**
      * @param ExceptionMatch<covariant TException> $exceptionMatch

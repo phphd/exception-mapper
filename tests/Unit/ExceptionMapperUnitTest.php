@@ -59,7 +59,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 #[CoversClass(_Object\Property\Catch_\Match\Condition\Class\ExceptionClassMatchCondition::class)]
 #[CoversClass(_Object\Property\Catch_\Match\Condition\Class\ExceptionClassMatchConditionCompiler::class)]
 #[CoversClass(_Object\Property\Catch_\Match\Condition\Qualified\QualifiedMatchConditionCompiler::class)]
-#[CoversClass(_Object\Property\Catch_\Match\Formatter\Format\Adapter\ExceptionMatchFormatFormatterAdapter::class)]
+#[CoversClass(_Object\Property\Catch_\Match\Formatter\Format\Adapter\ExceptionMatchNormalizingFormatter::class)]
 #[CoversClass(_Object\Property\Catch_\Match\Formatter\Defaulting\DefaultingExceptionMatchFormatter::class)]
 #[CoversClass(_Object\Property\Catch_\Match\Formatter\PortedExceptionMatchFormatter::class)]
 #[CoversClass(_Object\Property\Catch_\Match\Port\ExceptionToMatchListMapper::class)]

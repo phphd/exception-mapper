@@ -9,8 +9,8 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 
 return static function (ContainerConfigurator $configurator, ContainerBuilder $container): void {
     $container
-        ->registerForAutoconfiguration(ExceptionMatchFormatFormatter::class)
-        ->addTag(ExceptionMatchFormatFormatter::class)
+        ->registerForAutoconfiguration(ExceptionMatchFormatter::class)
+        ->addTag(ExceptionMatchFormatter::class)
     ;
     $container
         ->registerForAutoconfiguration(ExceptionMatchFormat::class)

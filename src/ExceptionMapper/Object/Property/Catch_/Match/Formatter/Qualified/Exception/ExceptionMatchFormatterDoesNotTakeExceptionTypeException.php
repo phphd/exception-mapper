@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Exception;
 
 use LogicException;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchResultiveFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\GenericParameterDoesNotTakeTypeException;
 use Throwable;
 
@@ -19,7 +19,7 @@ use function sprintf;
 final class ExceptionMatchFormatterDoesNotTakeExceptionTypeException extends LogicException
 {
     public function __construct(
-        /** @var class-string<ExceptionMatchResultiveFormatter<covariant TException,mixed>> */
+        /** @var class-string<ExceptionMatchFormatter<covariant TException,mixed>> */
         public string $formatterId,
         GenericParameterDoesNotTakeTypeException $previous,
     ) {

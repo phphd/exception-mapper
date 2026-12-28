@@ -7,7 +7,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Port\Symfony\Valida
 use Generator;
 use PhPhD\ExceptionMapper;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatchList;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Component\Validator\ConstraintViolationList;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
@@ -24,8 +24,8 @@ final class ExceptionToViolationListMapper implements ExceptionMapper
     public function __construct(
         /** @var ExceptionMapper<ExceptionMatchList> */
         private readonly ExceptionMapper $mapper,
-        /** @var ExceptionMatchFormatter<Throwable,ConstraintViolationInterface|ConstraintViolationListInterface> */
-        private readonly ExceptionMatchFormatter $formatter,
+        /** @var ExceptionMatchNormalizedFormatter<Throwable,ConstraintViolationInterface|ConstraintViolationListInterface> */
+        private readonly ExceptionMatchNormalizedFormatter $formatter,
     ) {
     }
 

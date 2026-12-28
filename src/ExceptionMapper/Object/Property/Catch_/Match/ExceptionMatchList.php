@@ -6,7 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match;
 
 use Countable;
 use Generator;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
 use Throwable;
 
 use function count;
@@ -23,11 +23,11 @@ final class ExceptionMatchList implements Countable
     /**
      * @template TResult
      *
-     * @param ExceptionMatchFormatter<Throwable,TResult> $formatter
+     * @param ExceptionMatchNormalizedFormatter<Throwable,TResult> $formatter
      *
      * @return Generator<TResult>
      */
-    public function format(ExceptionMatchFormatter $formatter): Generator
+    public function format(ExceptionMatchNormalizedFormatter $formatter): Generator
     {
         foreach ($this->exceptionMatches as $match) {
             yield $formatter->format($match);

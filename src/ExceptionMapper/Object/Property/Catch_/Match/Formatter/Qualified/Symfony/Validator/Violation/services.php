@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation;
 
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormat;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\ConstraintViolationFormatServices;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -20,8 +21,16 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     $services = $configurator->services();
 
     $services
-        ->set(ExceptionMatchFormatFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>', $id = Violation::class)
-        ->tag(ExceptionMatchFormatFormatter::class, ['id' => $id])
+        ->set(ExceptionMatchFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>', $id = Violation::class)
+        ->tag(ExceptionMatchFormatter::class, ['id' => $id])
+        ->tag(ExceptionMatchFormatter::class.'<'.Throwable::class.','.ConstraintViolationFormat::class.'>', ['id' => $id])
+    ;
+
+    $services
+        ->set($id = ConstraintViolationFormat::class, $id)
+        ->abstract()
+        ->tag(ExceptionMatchFormat::class)
+        ->tag(ExceptionMatchFormat::class.'<'.ConstraintViolationInterface::class.','.ConstraintViolationFormatServices::class.'>')
     ;
 
     // $services
@@ -32,11 +41,4 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     //     ])
     //     ->tag(ExceptionMatchFormatter::class, ['id' => $id])
     //     ->tag(ExceptionMatchFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>', ['id' => $id]);
-
-    $services
-        ->set($id = ConstraintViolationFormat::class, $id)
-        ->abstract()
-        ->tag(ExceptionMatchFormat::class)
-        ->tag(ExceptionMatchFormat::class.'<'.ConstraintViolationInterface::class.','.ConstraintViolationFormatServices::class.'>')
-    ;
 };

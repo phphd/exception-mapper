@@ -107,8 +107,10 @@ Create a custom formatter by implementing `ExceptionMatchFormatter` interface:
 
 ```php
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormat;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\Violation;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\ConstraintViolationFormat;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Transcriber\Translate;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
@@ -119,18 +121,45 @@ use Throwable;
 // Used for mapping: #[Catch_(OutOfStockProductException::class, format: out_of_stock)]
 const out_of_stock = OutOfStockProductExceptionMatchFormatter::class;
 
-/** @implements ExceptionMatchFormatFormatter<OutOfStockProductException,ConstraintViolationInterface> */
-#[AsAlias(ExceptionMatchFormatFormatter::class.'<'.OutOfStockProductException::class.','.ConstraintViolationInterface::class.'>')]
-final class OutOfStockProductExceptionMatchFormatter implements ExceptionMatchFormatFormatter
+/** * @implements ExceptionMatchFormatter<OutOfStockProductException,ConstraintViolationInterface> */
+#[AsAlias(ExceptionMatchFormatter::class.'<'.OutOfStockProductException::class.','.ConstraintViolationInterface::class.'>')]
+final class OutOfStockProductExceptionMatchFormatter implements ExceptionMatchFormatter
 {
     public function __construct(
-        #[Autowire(service: ExceptionMatchFormatFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>')]
-        private ExceptionMatchFormatFormatter $defaultFormatter,
+        #[Autowire(service: ExceptionMatchNormalizedFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>')]
+        private ExceptionMatchNormalizedFormatter $defaultFormatter,
+        //  #[Autowire(service: ExceptionMatchFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>')]
+        //  private ExceptionMatchFormatter $defaultFormatter,
     ) {
     }
 
-    /** @return ExceptionMatchFormat<ConstraintViolationInterface> */
-    public function format(ExceptionMatch $exceptionMatch): ExceptionMatchFormat
+    /** @return ConstraintViolationInterface|ExceptionMatchFormat<ConstraintViolationInterface> */
+    public function format(ExceptionMatch $exceptionMatch): ConstraintViolationInterface|ExceptionMatchFormat
+    {
+        if (0 === $exception->getAvailableQuantity()) {
+            return $this->defaultFormatter->format($exceptionMatch); // 'The product is out of stock'
+        }        
+    
+        return new ConstraintViolationFormat(
+            new Translate(/*...*/),
+        );
+    }
+}
+
+/** @implements ExceptionMatchNormalizedFormatter<OutOfStockProductException,ConstraintViolationInterface> */
+#[AsAlias(ExceptionMatchNormalizedFormatter::class.'<'.OutOfStockProductException::class.','.ConstraintViolationInterface::class.'>')]
+final class OutOfStockProductExceptionMatchFormatter implements ExceptionMatchNormalizedFormatter
+{
+    public function __construct(
+        #[Autowire(service: ExceptionMatchNormalizedFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>')]
+        private ExceptionMatchNormalizedFormatter $defaultFormatter,
+        //  #[Autowire(service: ExceptionMatchFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>')]
+        //  private ExceptionMatchFormatter $defaultFormatter,
+    ) {
+    }
+
+    /** @return ConstraintViolationInterface|ExceptionMatchFormat<ConstraintViolationInterface> */
+    public function format(ExceptionMatch $exceptionMatch): ConstraintViolationInterface|ExceptionMatchFormat
     {
         /** @var AddProductToCartCommand $command */
         $command = $exceptionMatch->getNode()->getLeafObject();
@@ -142,7 +171,7 @@ final class OutOfStockProductExceptionMatchFormatter implements ExceptionMatchFo
             return $this->defaultFormatter->format($exceptionMatch); // 'The product is out of stock'
         }
 
-        return new ConstraintViolationFormat(
+        return new Violation(
             new Translate(
                 'Only {{ available }} left in stock. Reduce the quantity by {{ shortage }} item.|Only {{ available }} left in stock. Reduce the quantity by {{ shortage }} items.',
                 $shortage = $command->quantity - $exception->getAvailableQuantity(),
@@ -151,8 +180,7 @@ final class OutOfStockProductExceptionMatchFormatter implements ExceptionMatchFo
                     '{{ shortage }}' => $shortage,
                 ],
             ),
-            $exceptionMatch->getNode(),
-        );
+        )->format($exceptionMatch);
     }
 }
 ```

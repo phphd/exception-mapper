@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Compiler;
 
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchResultiveFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormat;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatServices;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\QualifiedExceptionMatchFormatter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterGenericClassNameUnion;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterGenericClassNameIntersection;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -23,19 +26,21 @@ final class ExceptionMatchFormatterCompiler
 {
     /** @api */
     public function __construct(
-        /** @var ContainerInterface<class-string<ExceptionMatchResultiveFormatter<covariant TException,TResult>>,ExceptionMatchResultiveFormatter<TException,TResult>> */
+        /** @var ContainerInterface<class-string<ExceptionMatchNormalizedFormatter<covariant TException,TResult>>,ExceptionMatchNormalizedFormatter<TException,TResult>> */
         private readonly ContainerInterface $exceptionFormatterRegistry,
-        /** @var ContainerInterface<class-string<ExceptionMatchResultiveFormatter<covariant TException,TResult>>,ExceptionMatchFormatterGenericClassNameUnion> */
+        /** @var ContainerInterface<class-string<ExceptionMatchNormalizedFormatter<covariant TException,TResult>>,ExceptionMatchFormatterGenericClassNameIntersection> */
         private readonly ContainerInterface $formatterClassGenericNameRegistry,
+        /** @var ContainerInterface<class-string<ExceptionMatchFormat<TResult>>,ExceptionMatchFormatServices> */
+        private readonly ContainerInterface $servicesContainer,
     ) {
     }
 
     /**
      * @param Catch_<TException,TException,TResult> $catch
      *
-     * @return ?ExceptionMatchResultiveFormatter<TException,TResult>
+     * @return ?ExceptionMatchNormalizedFormatter<TException,TResult>
      */
-    public function compile(Catch_ $catch): ?ExceptionMatchResultiveFormatter
+    public function compile(Catch_ $catch): ?ExceptionMatchNormalizedFormatter
     {
         $formatter = $catch->getFormat();
 
@@ -43,28 +48,29 @@ final class ExceptionMatchFormatterCompiler
             return null;
         }
 
-        $formatterId = is_string($formatter) ? $formatter : $formatter::class;
-
-        $qualifiedFormatter = $this->qualify($formatterId);
-
-        if (null !== $e = $qualifiedFormatter->doesNotTakeExceptionType($catch->getExceptionClass())) {
-            throw $e;
-        }
-
         if (is_string($formatter)) {
-            return $qualifiedFormatter;
+            $formatter = $this->qualify($catch->getExceptionClass(), $formatter);
+        } else {
+            $this->qualify($catch->getExceptionClass(), $formatter::class);
         }
 
         return $formatter;
     }
 
     /**
-     * @param class-string<ExceptionMatchResultiveFormatter<covariant TException,TResult>> $formatterId
+     * @param class-string<TException> $exceptionClass
+     * @param class-string<ExceptionMatchNormalizedFormatter<covariant TException,TResult>> $formatterId
      *
      * @return QualifiedExceptionMatchFormatter<TException,TResult>
      */
-    public function qualify(string $formatterId): QualifiedExceptionMatchFormatter
+    private function qualify(string $exceptionClass, string $formatterId): QualifiedExceptionMatchFormatter
     {
-        return new QualifiedExceptionMatchFormatter($formatterId, $this->exceptionFormatterRegistry, $this->formatterClassGenericNameRegistry);
+        return QualifiedExceptionMatchFormatter::qualify(
+            $exceptionClass,
+            $formatterId,
+            $this->exceptionFormatterRegistry,
+            $this->formatterClassGenericNameRegistry,
+            $this->servicesContainer,
+        );
     }
 }
