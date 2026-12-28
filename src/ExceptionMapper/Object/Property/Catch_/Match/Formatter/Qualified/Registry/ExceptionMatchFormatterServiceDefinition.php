@@ -17,6 +17,7 @@ use function array_keys;
 use function array_map;
 use function array_values;
 use function class_exists;
+use function explode;
 use function sprintf;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 
@@ -25,12 +26,12 @@ class_exists(ContainerConfigurator::class);
 /** @internal */
 final class ExceptionMatchFormatterServiceDefinition
 {
-    /** @var ?list<ExceptionMatchFormatterClassGenericName> */
-    private ?array $genericFormatterTagClassNames = null;
+    /** @var ?list<ExceptionMatchFormatterGenericClassName> */
+    private ?array $tagGenericClassNames = null;
 
     public function __construct(
         private readonly Definition $definition,
-        private readonly string $formatterId,
+        private readonly string $formatterReferenceId,
         private readonly string $serviceId,
         /** @var null|list<string> */
         private readonly ?array $aliasIds,
@@ -48,77 +49,78 @@ final class ExceptionMatchFormatterServiceDefinition
             return;
         }
 
-        foreach ($this->genericFormatterServiceClassNames() as $formatterClassName) {
+        foreach ($this->serviceIdsGenericClassNames() as $formatterClassName) {
             $this->autoconfigureQualifiedGenericClassTag($formatterClassName);
         }
 
-        $this->genericFormatterTagClassNames = null;
+        $this->tagGenericClassNames = null;
     }
 
-    private function autoconfigureQualifiedGenericClassTag(ExceptionMatchFormatterClassGenericName $formatterClassName): void
+    private function autoconfigureQualifiedGenericClassTag(ExceptionMatchFormatterGenericClassName $formatterClassName): void
     {
         $this->retag(
             $formatterClassName::getBaseClassName(),
-            $formatterClassName->getArgumentTypesQualifiedClassName(),
+            $formatterClassName->getFullTypesQualifiedClassName(),
         );
     }
 
     /** Used to build a registry's type-scoped tagged_locator() */
-    public function materializeGenericClassTags(): void
+    public function materializeGenericClassNameTags(): void
     {
-        $formatterTagClassNames = $this->genericFormatterTagClassNames();
+        $tagGenericClassNames = $this->tagGenericClassNames();
 
-        if ([] === $formatterTagClassNames) {
+        if ([] === $tagGenericClassNames) {
             throw new LogicException(sprintf('Formatter service "%s" does not specify generic arguments. Define them in #[AsAlias(ExceptionMatchFormatter::class.\'<TException,TResult>\')], specifying your TException and TResult.', $this->serviceId));
         }
 
-        foreach ($formatterTagClassNames as $formatterClassName) {
-            $this->materializeClassTag($formatterClassName);
+        foreach ($tagGenericClassNames as $tagGenericClassName) {
+            $this->materializeClassTag($tagGenericClassName);
         }
     }
 
     public function registerGenericClassNameUnionServiceDefinition(ContainerBuilder $container): void
     {
-        $container->setDefinition($this->serviceId.'.formatterClassNameUnion', $this->genericFormatterClassNameUnionDefinition());
+        $container->setDefinition($this->serviceId.'.formatterClassNameUnion', $this->genericClassNameUnionDefinition());
     }
 
-    private function genericFormatterClassNameUnionDefinition(): Definition
+    private function genericClassNameUnionDefinition(): Definition
     {
-        return (new Definition(ExceptionMatchFormatterClassGenericNameUnion::class, [$this->genericFormatterClassNameDefinitions()]))
-            ->addTag(ExceptionMatchFormatterClassGenericNameUnion::class, ['id' => $this->formatterId])
+        return (new Definition(ExceptionMatchFormatterGenericClassNameUnion::class, [$this->genericClassNameDefinitions()]))
+            ->addTag(ExceptionMatchFormatterGenericClassNameUnion::class, ['id' => $this->formatterReferenceId])
         ;
     }
 
     /** @return list<Definition> */
-    private function genericFormatterClassNameDefinitions(): array
+    private function genericClassNameDefinitions(): array
     {
-        return array_map(self::formatterClassNameDefinition(...), $this->genericFormatterTagClassNames());
+        return array_map(self::genericClassNameDefinition(...), $this->tagGenericClassNames());
     }
 
-    private static function formatterClassNameDefinition(ExceptionMatchFormatterClassGenericName $className): Definition
+    private static function genericClassNameDefinition(ExceptionMatchFormatterGenericClassName $className): Definition
     {
         return new Definition($className::class, [$className->getExceptionType(), $className->getResultType()]);
     }
 
-    private function materializeClassTag(ExceptionMatchFormatterClassGenericName $formatterClassName): void
+    private function materializeClassTag(ExceptionMatchFormatterGenericClassName $genericClassName): void
     {
         // Registry scopes the services only by the result type:
         $this->retag(
-            $formatterClassName->getArgumentTypesQualifiedClassName(),
-            $formatterClassName->getResultTypeQualifiedClassName(),
+            $genericClassName->getFullTypesQualifiedClassName(),
+            $genericClassName->getResultTypeQualifiedClassName(),
         );
     }
 
-    /** @return list<ExceptionMatchFormatterClassGenericName> */
-    private function genericFormatterTagClassNames(): array
+    /** @return list<ExceptionMatchFormatterGenericClassName> */
+    private function tagGenericClassNames(): array
     {
-        return $this->genericFormatterTagClassNames ??= $this->genericFormatterClassNames(array_keys($this->definition->getTags()));
+        return $this->tagGenericClassNames
+            ??= self::genericClassNames(array_keys($this->definition->getTags()));
     }
 
-    /** @return list<ExceptionMatchFormatterClassGenericName> */
-    private function genericFormatterServiceClassNames(): array
+    /** @return list<ExceptionMatchFormatterGenericClassName> */
+    private function serviceIdsGenericClassNames(): array
     {
-        return $this->genericFormatterClassNames($this->serviceIds());
+        return self::genericClassNames($this->serviceIds());
     }
 
     /** @return non-empty-list<string> */
@@ -126,21 +128,21 @@ final class ExceptionMatchFormatterServiceDefinition
     {
         Assert::notNull($this->aliasIds);
 
-        return [$this->serviceId, ...$this->aliasIds];
+        return [...explode('&', $this->serviceId), ...$this->aliasIds];
     }
 
     /**
      * @param list<string> $names
      *
-     * @return list<ExceptionMatchFormatterClassGenericName>
+     * @return list<ExceptionMatchFormatterGenericClassName>
      */
-    private function genericFormatterClassNames(array $names): array
+    private static function genericClassNames(array $names): array
     {
         // Must be kept on a separate line, lest PHP 8.1 fails with a segmentation fault:
         // https://github.com/php/php-src/issues/14003
-        $formatterNames = array_filter($names, ExceptionMatchFormatterClassGenericName::isArgumentQualifiedClassName(...));
+        $formatterNames = array_filter($names, ExceptionMatchFormatterGenericClassName::isGeneric(...));
 
-        return array_values(array_map(ExceptionMatchFormatterClassGenericName::fromArgumentQualifiedClassName(...), $formatterNames));
+        return array_values(array_map(ExceptionMatchFormatterGenericClassName::fromArgumentQualifiedClassName(...), $formatterNames));
     }
 
     private function retag(string $tagName, string $asName): void

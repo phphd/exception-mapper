@@ -10,11 +10,11 @@ use function array_any;
 use function array_map;
 
 /** @internal */
-final class ExceptionMatchFormatterClassGenericNameUnion
+final class ExceptionMatchFormatterGenericClassNameUnion
 {
     /** @api */
     public function __construct(
-        /** @var non-empty-list<ExceptionMatchFormatterClassGenericName> */
+        /** @var non-empty-list<ExceptionMatchFormatterGenericClassName> */
         private readonly array $classNames,
     ) {
     }
@@ -34,7 +34,7 @@ final class ExceptionMatchFormatterClassGenericNameUnion
     {
         return array_any(
             $this->classNames,
-            static fn(ExceptionMatchFormatterClassGenericName $className): bool => $className->acceptsException($exceptionClass),
+            static fn(ExceptionMatchFormatterGenericClassName $className): bool => $className->acceptsException($exceptionClass),
         );
     }
 
@@ -42,7 +42,7 @@ final class ExceptionMatchFormatterClassGenericNameUnion
     private function getExceptionTypes(): array
     {
         return array_map(
-            static fn(ExceptionMatchFormatterClassGenericName $className): string => $className->getExceptionType(),
+            static fn(ExceptionMatchFormatterGenericClassName $className): string => $className->getExceptionType(),
             $this->classNames,
         );
     }

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format;
+namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Registry;
 
 use LogicException;
 use PhPhD\ExceptionMapper\Connector\Symfony\PhdExceptionMapperExtension;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormat;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatServices;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormat;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatServices;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\ConstraintViolationFormat;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -18,7 +18,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 #[CoversClass(ExceptionMatchFormatServicesTagCompilerPass::class)]
 #[CoversClass(ExceptionMatchFormatServiceDefinition::class)]
 #[CoversClass(ExceptionMatchFormatServicesServiceDefinition::class)]
-#[CoversClass(ExceptionMatchFormatClassGenericName::class)]
+#[CoversClass(ExceptionMatchFormatGenericClassName::class)]
 final class ExceptionMatchFormatServicesTagCompilerPassUnitTest extends TestCase
 {
     public function testServicesAreTaggedWithEachAbstractFormatThatUsesThem(): void

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format;
+namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Registry;
 
 use LogicException;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormat;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatServices;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormat;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatServices;
 use Webmozart\Assert\Assert;
 
 use function preg_match;
@@ -15,7 +15,7 @@ use function sprintf;
 use function str_starts_with;
 
 /** @internal */
-final class ExceptionMatchFormatClassGenericName
+final class ExceptionMatchFormatGenericClassName
 {
     private const GENERIC_CLASS_NAME_FORMAT = ExceptionMatchFormat::class.'<TResult,TServices>';
 
@@ -28,14 +28,14 @@ final class ExceptionMatchFormatClassGenericName
 
     public static function fromArgumentQualifiedClassName(string $className): self
     {
-        Assert::true(self::isArgumentQualifiedClassName($className));
+        Assert::true(self::isGeneric($className));
 
         $classArguments = self::parseArguments($className);
 
         return new self($classArguments['TResult'], $classArguments['TServices']);
     }
 
-    public static function isArgumentQualifiedClassName(string $name): bool
+    public static function isGeneric(string $name): bool
     {
         return str_starts_with($name, ExceptionMatchFormat::class.'<');
     }

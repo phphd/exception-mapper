@@ -7,8 +7,8 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified
 use LogicException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericName;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericNameUnion;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterGenericClassName;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterGenericClassNameUnion;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -21,7 +21,7 @@ use function array_map;
 /** @internal */
 #[CoversClass(Registry\Materialize\ExceptionMatchFormatterTagMaterializationCompilerPass::class)]
 #[CoversClass(Registry\ExceptionMatchFormatterServiceDefinition::class)]
-#[CoversClass(Registry\ExceptionMatchFormatterClassGenericName::class)]
+#[CoversClass(Registry\ExceptionMatchFormatterGenericClassName::class)]
 final class ExceptionMatchFormatterTagMaterializationCompilerPassUnitTest extends TestCase
 {
     private ExceptionMatchFormatterTagMaterializationCompilerPass $materializationPass;
@@ -104,19 +104,19 @@ final class ExceptionMatchFormatterTagMaterializationCompilerPassUnitTest extend
 
         $formatterClassNameUnionDefinition = $container->getDefinition('formatter.formatterClassNameUnion');
 
-        self::assertSame(ExceptionMatchFormatterClassGenericNameUnion::class, $formatterClassNameUnionDefinition->getClass());
+        self::assertSame(ExceptionMatchFormatterGenericClassNameUnion::class, $formatterClassNameUnionDefinition->getClass());
         self::assertFalse($formatterClassNameUnionDefinition->isPublic());
 
         /** @var list<Definition> $classNameDefinitions */
         [$classNameDefinitions] = $formatterClassNameUnionDefinition->getArguments();
 
         self::assertSame([
-            [ExceptionMatchFormatterClassGenericName::class, [LogicException::class, 'string']],
-            [ExceptionMatchFormatterClassGenericName::class, [RuntimeException::class, 'int']],
+            [ExceptionMatchFormatterGenericClassName::class, [LogicException::class, 'string']],
+            [ExceptionMatchFormatterGenericClassName::class, [RuntimeException::class, 'int']],
         ], array_map(static fn(Definition $definition): array => [$definition->getClass(), $definition->getArguments()], $classNameDefinitions));
 
         self::assertSame([
-            ExceptionMatchFormatterClassGenericNameUnion::class => [[
+            ExceptionMatchFormatterGenericClassNameUnion::class => [[
                 'id' => 'formatter',
             ]],
         ], $formatterClassNameUnionDefinition->getTags());
@@ -137,7 +137,7 @@ final class ExceptionMatchFormatterTagMaterializationCompilerPassUnitTest extend
         $this->materializationPass->process($container);
 
         self::assertSame([
-            ExceptionMatchFormatterClassGenericNameUnion::class => [[
+            ExceptionMatchFormatterGenericClassNameUnion::class => [[
                 'id' => 'custom',
             ]],
         ], $container->getDefinition('formatter.formatterClassNameUnion')->getTags());

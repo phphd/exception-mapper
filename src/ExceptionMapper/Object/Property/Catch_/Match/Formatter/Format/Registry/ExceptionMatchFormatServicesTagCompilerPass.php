@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format;
+namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Registry;
 
 use Generator;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormat;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormat;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -24,7 +24,7 @@ final class ExceptionMatchFormatServicesTagCompilerPass implements CompilerPassI
     public function process(ContainerBuilder $container): void
     {
         foreach ($this->getFormatServiceDefinitions($container) as $format) {
-            $formatServicesType = $format->genericFormatClassName()->getServicesType();
+            $formatServicesType = $format->tagGenericClassName()->getServicesType();
 
             $formatServices = new ExceptionMatchFormatServicesServiceDefinition($container->findDefinition($formatServicesType));
             $formatServices->addServicesTag($format->getFormatClass());

@@ -30,8 +30,8 @@ use function version_compare;
 
 /** @internal */
 #[CoversClass(Catch_\Match\Port\Symfony\Validator\ExceptionToViolationListMapper::class)]
-#[CoversClass(Catch_\Match\Formatter\EvaluatingExceptionMatchFormatter::class)]
-#[CoversClass(Catch_\Match\Formatter\DefaultingExceptionMatchFormatter::class)]
+#[CoversClass(Catch_\Match\Formatter\Format\Adapter\ExceptionMatchFormatFormatterAdapter::class)]
+#[CoversClass(Catch_\Match\Formatter\Defaulting\DefaultingExceptionMatchFormatter::class)]
 #[CoversClass(Catch_\Match\Formatter\PortedExceptionMatchFormatter::class)]
 #[CoversClass(Catch_\Match\Formatter\Qualified\Symfony\Validator\Embedded\ViolationsEmbeddedExceptionFormatter::class)]
 #[CoversClass(Catch_\Match\Formatter\Qualified\Symfony\Validator\Embedded\ViolationsEmbeddedExceptionFormat::class)]

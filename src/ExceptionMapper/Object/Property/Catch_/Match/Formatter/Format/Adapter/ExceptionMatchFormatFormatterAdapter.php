@@ -2,25 +2,30 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter;
+namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Adapter;
 
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormat;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatServices;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
  * @internal
  *
+ * @template TException of Throwable
  * @template TResult
  *
- * @implements ExceptionMatchFormatter<Throwable,TResult>
+ * @implements ExceptionMatchFormatter<TException,TResult>
  */
-final class EvaluatingExceptionMatchFormatter implements ExceptionMatchFormatter
+final class ExceptionMatchFormatFormatterAdapter implements ExceptionMatchFormatter
 {
     /** @api */
     public function __construct(
-        /** @var ExceptionMatchResultiveFormatter<Throwable,TResult> */
-        private readonly ExceptionMatchResultiveFormatter $formatter,
+        /** @var ExceptionMatchFormatFormatter<TException,TResult>|ExceptionMatchFormatter<TException,TResult> */
+        private readonly ExceptionMatchFormatFormatter|ExceptionMatchFormatter $formatter,
         /** @var ContainerInterface<class-string<ExceptionMatchFormat<TResult>>,ExceptionMatchFormatServices> */
         private readonly ContainerInterface $servicesContainer,
     ) {
@@ -29,14 +34,14 @@ final class EvaluatingExceptionMatchFormatter implements ExceptionMatchFormatter
     /** @return TResult */
     public function format(ExceptionMatch $exceptionMatch): mixed
     {
-        /** @var TResult|ExceptionMatchFormat<TResult,ExceptionMatchFormatServices> $format */
+        /** @var ExceptionMatchFormat<TResult,ExceptionMatchFormatServices>|TResult $format */
         $format = $this->formatter->format($exceptionMatch);
 
         if (!$format instanceof ExceptionMatchFormat) {
             return $format;
         }
 
-        /** @psalm-suppress PossiblyNullArgument - $services is optional */
+        /** @psalm-suppress PossiblyNullArgument - services are optional */
         return $format->__invoke($this->getServices($format)); // @phpstan-ignore argument.type
     }
 

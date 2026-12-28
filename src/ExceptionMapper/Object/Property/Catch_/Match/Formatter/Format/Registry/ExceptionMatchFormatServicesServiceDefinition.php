@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format;
+namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Registry;
 
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatServices;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatServices;
 use Symfony\Component\DependencyInjection\Definition;
 
 /** @internal */

@@ -17,7 +17,7 @@ use Throwable;
 /** @internal */
 #[CoversClass(Registry\AutoTag\ExceptionMatchFormatterTagAutoconfigurationCompilerPass::class)]
 #[CoversClass(Registry\ExceptionMatchFormatterServiceDefinition::class)]
-#[CoversClass(Registry\ExceptionMatchFormatterClassGenericName::class)]
+#[CoversClass(Registry\ExceptionMatchFormatterGenericClassName::class)]
 final class ExceptionMatchFormatterTagAutoconfigurationCompilerPassUnitTest extends TestCase
 {
     private ExceptionMatchFormatterTagAutoconfigurationCompilerPass $autoconfigurationPass;

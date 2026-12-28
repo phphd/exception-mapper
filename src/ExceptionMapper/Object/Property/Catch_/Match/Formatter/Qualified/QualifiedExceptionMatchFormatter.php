@@ -8,7 +8,7 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchResultiveFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Exception\ExceptionMatchFormatterDoesNotTakeExceptionTypeException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Exception\UnregisteredExceptionMatchFormatterException;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterClassGenericNameUnion;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterGenericClassNameUnion;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -27,7 +27,7 @@ final class QualifiedExceptionMatchFormatter implements ExceptionMatchResultiveF
         private readonly string $formatterId,
         /** @var ContainerInterface<class-string<ExceptionMatchResultiveFormatter<covariant TException,TResult>>,ExceptionMatchResultiveFormatter<TException,TResult>> */
         private readonly ContainerInterface $formatterRegistry,
-        /** @var ContainerInterface<class-string<ExceptionMatchResultiveFormatter<covariant TException,TResult>>,ExceptionMatchFormatterClassGenericNameUnion> */
+        /** @var ContainerInterface<class-string<ExceptionMatchResultiveFormatter<covariant TException,TResult>>,ExceptionMatchFormatterGenericClassNameUnion> */
         private readonly ContainerInterface $formatterClassGenericNameRegistry,
     ) {
         if (null !== $e = $this->isNotRegistered($formatterId)) {

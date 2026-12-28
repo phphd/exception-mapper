@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator;
 
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\DefaultingExceptionMatchFormatter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\EvaluatingExceptionMatchFormatter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatFormatter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatServices;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Defaulting\DefaultingExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Adapter\ExceptionMatchFormatFormatterAdapter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatServices;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\PortedExceptionMatchFormatter;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -30,14 +30,14 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     $services
         ->set(
             ExceptionMatchFormatter::class.'<*,'.ConstraintViolationInterface::class.'|'.ConstraintViolationListInterface::class.'>',
-            EvaluatingExceptionMatchFormatter::class,
+            DefaultingExceptionMatchFormatter::class
         )->args([
-            inline_service(DefaultingExceptionMatchFormatter::class)
+            inline_service(ExceptionMatchFormatFormatterAdapter::class,)
                 ->args([
                     inline_service(PortedExceptionMatchFormatter::class),
-                    service(ExceptionMatchFormatFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>'),
+                    tagged_locator(ExceptionMatchFormatServices::class, 'format'),
                 ]),
-            tagged_locator(ExceptionMatchFormatServices::class, 'format'),
+            service(ExceptionMatchFormatFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>'),
         ])
     ;
 

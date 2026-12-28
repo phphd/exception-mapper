@@ -16,10 +16,11 @@ use function sprintf;
 use function str_starts_with;
 
 /** @internal */
-final class ExceptionMatchFormatterClassGenericName
+final class ExceptionMatchFormatterGenericClassName
 {
     private const GENERIC_CLASS_NAME_FORMAT = ExceptionMatchFormatter::class.'<TException,TResult>';
 
+    /** @see \PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterServiceDefinition::genericClassNameDefinition() */
     public function __construct(
         /** @var class-string<Throwable> */
         private readonly string $exceptionType,
@@ -29,7 +30,7 @@ final class ExceptionMatchFormatterClassGenericName
 
     public static function fromArgumentQualifiedClassName(string $className): self
     {
-        Assert::true(self::isArgumentQualifiedClassName($className));
+        Assert::true(self::isGeneric($className));
 
         $classArguments = self::parseArguments($className);
 
@@ -41,7 +42,7 @@ final class ExceptionMatchFormatterClassGenericName
         return ExceptionMatchFormatter::class;
     }
 
-    public static function isArgumentQualifiedClassName(string $name): bool
+    public static function isGeneric(string $name): bool
     {
         return str_starts_with($name, ExceptionMatchFormatter::class.'<');
     }
@@ -63,7 +64,7 @@ final class ExceptionMatchFormatterClassGenericName
         return is_a($exceptionClass, $this->exceptionType, allow_string: true);
     }
 
-    public function getArgumentTypesQualifiedClassName(): string
+    public function getFullTypesQualifiedClassName(): string
     {
         return ExceptionMatchFormatter::class.'<'.$this->exceptionType.','.$this->resultType.'>';
     }

@@ -6,15 +6,13 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified
 
 use Generator;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterServiceDefinition;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ServiceAliasIds;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\PriorityTaggedServiceTrait;
 use Symfony\Component\DependencyInjection\Compiler\ResolveInstanceofConditionalsPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
 use Symfony\Component\DependencyInjection\Reference;
 
-use function array_fill_keys;
-use function array_keys;
 use function array_map;
 use function strval;
 
@@ -42,7 +40,7 @@ final class ExceptionMatchFormatterTagAutoconfigurationCompilerPass implements C
         /** @var array<string,Reference> $formatterServiceReferences */
         $formatterServiceReferences = $this->findAndSortTaggedServices(ExceptionMatchFormatterServiceDefinition::iteratorTag(), $container);
 
-        $aliasIdsByFormatterServiceId = $this->getAliasIdsByServiceIds($container, array_map(strval(...), $formatterServiceReferences));
+        $aliasIdsByFormatterServiceId = (new ServiceAliasIds(array_map(strval(...), $formatterServiceReferences)))->__invoke($container);
 
         foreach ($formatterServiceReferences as $formatterId => $formatterServiceReference) {
             yield new ExceptionMatchFormatterServiceDefinition(
@@ -52,44 +50,5 @@ final class ExceptionMatchFormatterTagAutoconfigurationCompilerPass implements C
                 aliasIds: $aliasIdsByFormatterServiceId[$formatterServiceId],
             );
         }
-    }
-
-    /**
-     * @param array<string> $formatterServiceIds
-     *
-     * @return array<string,list<string>> [service id => alias ids]
-     */
-    private function getAliasIdsByServiceIds(ContainerBuilder $container, array $formatterServiceIds): array
-    {
-        $aliasIdsByFormatterServiceId = array_fill_keys($formatterServiceIds, []);
-
-        foreach (array_keys($container->getAliases()) as $aliasId) {
-            $formatterServiceId = $this->aliasTarget($container, $aliasId);
-
-            if (!isset($aliasIdsByFormatterServiceId[$formatterServiceId])) {
-                continue;
-            }
-
-            $aliasIdsByFormatterServiceId[$formatterServiceId][] = $aliasId;
-        }
-
-        return $aliasIdsByFormatterServiceId;
-    }
-
-    private function aliasTarget(ContainerBuilder $container, string $aliasId): string
-    {
-        $aliasChain = [];
-        $serviceId = $aliasId;
-
-        while ($container->hasAlias($serviceId)) {
-            if (isset($aliasChain[$serviceId])) {
-                throw new ServiceCircularReferenceException($serviceId, [...array_keys($aliasChain), $serviceId]);
-            }
-
-            $aliasChain[$serviceId] = true;
-            $serviceId = (string)$container->getAlias($serviceId);
-        }
-
-        return $serviceId;
     }
 }

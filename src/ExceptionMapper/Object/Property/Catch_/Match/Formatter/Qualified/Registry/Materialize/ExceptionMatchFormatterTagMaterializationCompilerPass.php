@@ -28,7 +28,7 @@ final class ExceptionMatchFormatterTagMaterializationCompilerPass implements Com
         foreach ($this->getFormatterServiceDefinitions($container) as $formatter) {
             $formatter->registerGenericClassNameUnionServiceDefinition($container);
 
-            $formatter->materializeGenericClassTags();
+            $formatter->materializeGenericClassNameTags();
         }
     }
 

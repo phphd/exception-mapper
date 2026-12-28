@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format;
+namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Registry;
 
 use LogicException;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormat;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormat;
 use Symfony\Component\DependencyInjection\Definition;
 
 use function array_keys;
@@ -31,28 +31,30 @@ final class ExceptionMatchFormatServiceDefinition
         );
     }
 
-    public function genericFormatClassName(): ExceptionMatchFormatClassGenericName
+    public function tagGenericClassName(): ExceptionMatchFormatGenericClassName
     {
-        $formatClassName = null;
+        $genericClassName = null;
 
         foreach (array_keys($this->definition->getTags()) as $tagName) {
-            if (!ExceptionMatchFormatClassGenericName::isArgumentQualifiedClassName($tagName)) {
+            if (!ExceptionMatchFormatGenericClassName::isGeneric($tagName)) {
                 continue;
             }
 
-            if (null !== $formatClassName) {
+            if (null !== $genericClassName) {
                 throw new LogicException(sprintf('Format service "%s" must not specify generic arguments more than once.', $this->serviceId));
             }
 
-            $formatClassName = ExceptionMatchFormatClassGenericName::fromArgumentQualifiedClassName($tagName);
+            $genericClassName = ExceptionMatchFormatGenericClassName::fromArgumentQualifiedClassName($tagName);
         }
 
-        if (null === $formatClassName) {
-            throw new LogicException(sprintf('Format service "%s" does not specify generic arguments. Tag it with ExceptionMatchFormat::class.\'<TResult,TServices>\', specifying your TResult and TServices.',
-                $this->serviceId));
+        if (null === $genericClassName) {
+            throw new LogicException(sprintf(
+                'Format service "%s" does not specify generic arguments. Tag it with ExceptionMatchFormat::class.\'<TResult,TServices>\', specifying your TResult and TServices.',
+                $this->serviceId,
+            ));
         }
 
-        return $formatClassName;
+        return $genericClassName;
     }
 
     public function getFormatClass(): string
