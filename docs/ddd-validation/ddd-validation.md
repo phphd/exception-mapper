@@ -1,147 +1,238 @@
-## What is Exceptional Validation? ⏪
+## What is Domain-Driven Validation? ⏪
 
-Exceptional Validation is the approach of relying solely on exception checks, fully omitting any upfront validation.
+Domain-Driven Validation is entity-driven:
+entity throws an exception whenever the check fails:
 
-Of itself, validation is part of the business code, not ad-hoc code. \
-The best enforcement of business rules is only done via exceptions.
+```php
+#[ORM\Entity]
+class Transfer
+{
+// @@
+    #[ORM\Embedded]
+    private(set) Money $amount {
+        set (Money $amount) {
+            if ($amount->greaterThan($this->fromCard->balance)) {
+                throw new InsufficientBalanceException($this->fromCard, $amount);
+            }
 
-It's similar to _sending money_ to a friend:
+            if ($amount->add($this->fromCard->usedTransferLimit)->greaterThan($this->fromCard->tranferLimit)) {
+                throw new TransferLimitExceededException($this->fromCard, $amount); 
+            }
 
-- You don't question if their card's active.
-- You don't question if their limit is not exceeded.
-- You don't check if a proper transfer route is set up in the bank.
+            $this->amount = $amount;
+        }
+    }
+}
+```
 
-Instead, just send them money and watch. None of these are any of your business in the first place. \
-If it doesn't work out, then you'll "catch" the issue and will undertake some action.
+Doing this, entity takes over all the rules. \
+Of itself, validation is not part of ad-hoc code: it is intrinsic to business logic (entity) code.
+
+Imagine you're _sending money_ to a friend in the real world:
+
+- You don't call bank to know whether your transfer limit is enough; 
+- You don't ask if your friend's card is active;
+- You don't try to google if a proper transfer route is set up from your bank to their bank.
+
+> ```diff
+> -   #[AppAssert\TransferRouteExists]
+>     class TransferDto
+>     {
+> -       #[AppAssert\CardIsActive]
+>         public int $fromCardId;
+> 
+> -       #[AppAssert\CardIsActive]
+>         public string $toCardNumber;
+> 
+> -       #[AppAssert\SufficientBalance]
+> -       #[AppAssert\TransferLimitNotReached]
+>         public int $amount;
+>     }
+> ```
+
+None of these questions are any of your business.
 
 ![Sending money to a friend.png](./Sending%20money%20to%20a%20friend.png)
 
-Similarly, exceptional validation brings the rule enforcement responsibility back to the code where it belongs. \
-&emsp; It takes the weight off the client code and puts it to the domain layer – where the rules live.
+You, as a client, just send the money and watch. No upfront checks. \
+If it doesn't work out, you'll "get" the issue and will undertake some action:
 
-Otherwise, you'll face `Client -> (Validation < Scenario)` problem: \
-&emsp; The `Scenario` expects `Validation` to have already been performed
-(instead of performing it within itself). \
+```diff
++   #[Try_]
+    class TransferDto
+    {
++       #[Catch_(CardInactiveException::class, from: [Transfer::class, '$fromCard::set'])]
+        public int $fromCardId;
+
++       #[Catch_(CardInactiveException::class, from: [Transfer::class, '$toCard::set'])]
++       #[Catch_(TransferRouteNotFoundException::class)]
+        public string $toCardNumber;
+
++       #[Catch_(InsufficientBalanceException::class)]
++       #[Catch_(TransferLimitExceededException::class)]
+        public int $amount;
+    }
+```
+
+Domain-Driven Validation brings rule enforcement back to the domain code. \
+&emsp; It takes over the weight off the client code and puts it to the domain layer – where the rules live.
+
+## Why Domain-Driven Validation? ✨
+
+### `Validation <- UseCase` problem
+
+In many applications, validation is ripped out off the domain code:
+
+```text
+Client (Controller)
+├── Validation (DTO / Form / Controller)
+└── Scenario (Service / Entity)
+```
+
+`Scenario` expects `Validation` to have already been performed by the client
+(why not performing it within itself?): \
 &emsp; The responsibility for `Validation` is on the `Client`.
 
-This is fraught with another `Client` calling same `Scenario`, having:
+It leads to **duplication and inconsistencies** across DTO / Form / Controller validation rules:
 
-- skipped part of the `Validation`;
-- executed a corrupt copy of `Validation`;
-- excluded the `Validation` at all.
+Another `Client2` calls the same `Scenario`, having:
 
-> Imagine if in bank transfers the clients 💸 were responsible for rule validation. \
+- skipped some of the `Validation`;
+- executed a corrupt replica of `Validation`;
+- forgotten the `Validation` at all.
+
+> Imagine if in bank transfers 💸 the clients were responsible for rule validation. \
 > What mess would that result in?
 >
 > Do you know that this's the case for many applications?
 
-Exceptional Validation shifts that focus. Clients are lightened, Scenarios are loadened.
-Validation moves off on a Scenario – until the very moment it's inescapable.
+#### Solution: Scenario-owned Validation 
+
+Domain-Driven Validation puts it right back:
+- Clients (DTOs / Forms / Controllers) are cleaned off the validation;
+- Scenarios (Services / Entities) take it over (instead of taking it for granted).
+
+```text
+Client
+└── Scenario (with validation)
+```
+
+Therefore, validation is put off to the very moment it's inescapable - 
+and it just happens that this is the most convenient moment for it.
 
 > Note: A similar strategy is used for Optimistic Concurrency Control. \
 > You don't lock out everything that might go wrong. \
 > You go ahead with the flow, and only at commit time check if something went wrong, \
 > rolling back the changes in the case.
 
-## Why Exceptional Validation? ✨
-
-Ordinarily, validation flows through two different layers:
-
-`(Controller / Form / Dto) ----> Domain`
-
-leading to duplication and entropy (possible inconsistencies) of validation rules across Controllers / Forms / Dtos.
-
 ### Single Source of Truth ☝️
 
-Oftentimes there are multiple actions that use the same validation rules. \
-Exceptional Validation shifts focus totally into the `Domain`.
+Oftentimes multiple DTOs / Controllers share the same validation rules pulled from the `Domain`. \
+You'll inevitably find duplication here.
 
-For example, consider a password validation. \
-It is used both in registration (`Dto`) and in password reset (`Dto`).
+For example: password validation. \
+It is performed both in registration and in password reset flows:
 
 ```php
 class RegisterUserDto
 {
-    #[Assert\NotBlank]
+// @@
+    #[Assert\NotBlank] // Rules
     #[Assert\Length(min: 8, max: 31)]
     #[Assert\PasswordStrength(minScore: Assert\PasswordStrength::STRENGTH_MEDIUM)]
     #[AppAssert\PasswordNotCompromised]
     public string $password;
 }
+```
+
+Then:
+
+```php
+class ChangePasswordDto
+{
+// @@
+    #[Assert\NotBlank] // 🤔 Deja vu
+    #[Assert\Length(min: 8, max: 31)]
+    #[Assert\PasswordStrength(minScore: Assert\PasswordStrength::STRENGTH_STRONG)]
+    #[AppAssert\PasswordNotCompromised]
+    public string $password;
+}
+```
+
+Validation `#[Assert\]` attributes totally duplicate the assertions across the two. \
+Did you notice that some dto classes have deviated from the truth (e.g. different `PasswordStrength`)?
+
+`NotBlank`, `Length()`, `PasswordStrength()` etc, - these are the direct business rules.
+
+#### Duplication: Problems
+
+_Duplication_ of rules:
+
+- makes them harder to change (multiple places to alter);
+- subjects them to entropy (variations of the same rule in different DTOs).
+
+##### Places to change
+
+Say we'd want to _increase_&thinsp; the _min length_ to `10`:
+
+```diff
+--- a/RegisterUserDto.php
++++ b/RegisterUserDto.php
+@@
+-    #[Assert\Length(min: 8, max: 31)]
++    #[Assert\Length(min: 10, max: 31)]
+```
+
+We'd necessarily have to change the second place:
+
+```diff
+--- a/ChangePasswordDto.php
++++ b/ChangePasswordDto.php
+@@
+-    #[Assert\Length(min: 8, max: 31)]
++    #[Assert\Length(min: 10, max: 31)]
+```
+
+The more use cases we have (`ResetPasswordDto`, `ChangeExpiredPasswordDto`), the more code must change.
+
+##### Divergence
+
+Let's _find out_&thinsp; the configured _password strength_. \
+We have it in two places:
+
+```php
+// RegisterUserDto.php
+#[Assert\PasswordStrength(minScore: Assert\PasswordStrength::STRENGTH_MEDIUM)]
+public string $password;
 ```
 
 ```php
-class ResetPasswordDto
-{
-    #[Assert\NotBlank] // 🤔 Deja vu
-    #[Assert\Length(min: 8, max: 31)]
-    #[Assert\PasswordStrength(minScore: Assert\PasswordStrength::STRENGTH_MEDIUM)]
-    #[AppAssert\PasswordNotCompromised]
-    public string $password;
-}
+// ChangePasswordDto.php
+#[Assert\PasswordStrength(minScore: Assert\PasswordStrength::STRENGTH_STRONG)] // 🤔 Which one is true?
+public string $password;
 ```
 
-> The rest of the fields are omitted for the sake of demonstration.
-
-Using the validation assert attributes results in totally duplicated assertions across the board. \
-Did you notice how they are scattered through many dto classes?
-
-All these `NotBlank`, `Length()`, `PasswordStrength()` etc. are the direct business rules.
-
-What's wrong with _duplication_ of business logic:
-
-- makes rules harder to change (due to many places);
-- encourages entropy (corrupt rules, variations).
-
-Consider we'd want to _increase_&thinsp; the _min length_ to `10`. \
-We'd do it in two places:
-
-```diff
---- a/RegisterUserDto.php
-+++ b/RegisterUserDto.php
-@@
--    #[Assert\Length(min: 8, max: 31)]
-+    #[Assert\Length(min: 10, max: 31)]
-```
-
-```diff
---- a/ResetPasswordDto.php
-+++ b/ResetPasswordDto.php
-@@
--    #[Assert\Length(min: 8, max: 31)]
-+    #[Assert\Length(min: 10, max: 31)]
-```
-
-Let's say we'd want to _change_&thinsp; the _password strength threshold_ to `STRENGTH_STRONG`. \
-We'd have to do it in two places:
-
-```diff
---- a/RegisterUserDto.php
-+++ b/RegisterUserDto.php
-@@
--    #[Assert\PasswordStrength(minScore: Assert\PasswordStrength::STRENGTH_MEDIUM)]
-+    #[Assert\PasswordStrength(minScore: Assert\PasswordStrength::STRENGTH_STRONG)]
-```
-
-```diff
---- a/ResetPasswordDto.php
-+++ b/ResetPasswordDto.php
-@@
--    #[Assert\PasswordStrength(minScore: Assert\PasswordStrength::STRENGTH_MEDIUM)]
-+    #[Assert\PasswordStrength(minScore: Assert\PasswordStrength::STRENGTH_STRONG)]
-```
-
-The more use cases we have, the more code is needed to change.
+A user registers with a medium-strength password, \
+but can only change to a stronger one: is it _a bug_, or a feature?
 
 Such rules fragmentation poses serious fragility to the design. \
 It's like bank clients being obliged to verify their transactions themselves.
 
-Idiomatically, it's a single concept used in both `RegisterUserDto::$password` and `ResetPasswordDto::$password`. \
-Thus, it should be represented as a `Password` [Value Object](https://www.google.com/search?q=value+object):
+#### Single Concept
+
+Idiomatically, `RegisterUserDto::$password` and `ChangePasswordDto::$password` refer to one concept. \
+We'd better name it explicitly: a `Password` [Value Object](https://www.google.com/search?q=value+object):
 
 ```php
+#[ORM\Embeddable]
 final readonly class Password
 {
+    private const VALIDATION_RULES = [
+        new Assert\NotBlank(),
+        new Assert\Length(min: 8, max: 31),
+        new Assert\PasswordStrength(minScore: PasswordStrength::STRENGTH_MEDIUM),
+    ];
+
     private function __construct(
         public string $hash,
     ) {
@@ -153,11 +244,7 @@ final readonly class Password
         ValidatorInterface $validator,
         PasswordHasherInterface $passwordHasher,
     ): self {
-        $violationList = $validator->validate($password, new Assert\Sequentially([
-            new Assert\NotBlank(),
-            new Assert\Length(min: 8, max: 31),
-            new Assert\PasswordStrength(minScore: PasswordStrength::STRENGTH_MEDIUM),
-        ]));
+        $violationList = $validator->validate($password, new Assert\Sequentially(self::VALIDATION_RULES));
 
         if (0 !== $violationList->count()) {
             throw new ValidationFailedException($password, $violationList);
@@ -168,9 +255,9 @@ final readonly class Password
 }
 ```
 
-Then rule is centralised. It's not scattered across many places. It's kept in place, locked in.
+The rule is then centralised: it is no longer scattered across many places; it is kept in place, locked in.
 
-The positions of previous duplication now point to the well-organised value object:
+The previous duplications now point to the well-organised value object:
 
 ```php
 #[Try_]
@@ -183,28 +270,30 @@ class RegisterUserDto
 
 ```php
 #[Try_]
-class ResetPasswordDto
+class ChangePasswordDto
 {
     #[Catch_(ValidationFailedException::class, from: Password::class, match: validated_value, format: embedded_violations)]
     public string $password;
 }
 ```
 
-These dto classes do not drive validation but respond to it. \
-They are outer to the logic, Password is the logic.
+The DTO classes no longer drive the validation but instead respond to it. \
+DTOs embed no logic: Password is the logic.
 
-> Furthermore, with value objects, you can have such nifty methods like this:
+> Furthermore, value objects can encapsulate such nifty methods as this:
 >
 > ```php
-> public function verify(#[SensitiveParameter] string $password, PasswordHasherInterface $passwordHasher): void
+> public function verify(#[SensitiveParameter] string $password, PasswordHasherInterface $passwordHasher): ?PasswordMismatchException
 > {
->     if (!$passwordHasher->verify($this->hash, $password)) {
->         throw new PasswordMismatchException($password);
+>     if ($passwordHasher->verify($this->hash, $password)) {
+>         return null;
 >     }
+>
+>     return new PasswordMismatchException($password);
 > }
 > ```
 >
-> Then, calling `$user->password->verify($password, $hasher)` produces extreme fluency.
+> Then, `if (null !== $e = $user->password->verify($password, $hasher)) {throw $e;}` produces ultimate fluency.
 
 Now, an attentive reader might have noticed that our last snippet didn't include `PasswordNotCompromised` rule. \
 It's distinct from value object rules.
@@ -252,7 +341,7 @@ Truly now they do support business rules, not drive them.
 ### Hit the nail on the head 🎯
 
 When running "normal" validation, for each custom use-case you usually create custom validators. \
-Exceptional Validation relieves you from writing business logic in such validators.
+Domain-Driven Validation relieves you from writing business logic in such validators.
 
 Consider, for example, an `OrderItemDto`.
 
@@ -396,7 +485,7 @@ Should I tell you that these five lines of code are worth the same amount of cod
 
 > Simple things should be done simple way.
 
-With exceptional validation you write business logic naturally "as is" and then retroactively relate violations to the
+With Domain-Driven Validation, you write business logic naturally "as is" and then retroactively relate violations to the
 fields. \
 <u>Retroactively</u> — after your business logic has worked out — it means later (not earlier).
 
@@ -424,11 +513,11 @@ Domain Code you write expresses the rules of business much better than any frame
 This approach to validation gives a lot of flexibility for your business logic, \
 removing the need of custom validators, validation groups, ad-hoc duplicate codes.
 
-Exceptional Validation, as Jesus, breaks the bondage, delivering your captive domain code, setting it free.
+Domain-Driven Validation, as Jesus, breaks the bondage, delivering your captive domain code, setting it free.
 
 ### Liberty 🗽
 
-Exceptional Validation liberates you to implement the business code in the domain objects with anything you like.
+Domain-Driven Validation liberates you to implement the business code in the domain objects with anything you like.
 
 It's not a strict requirement to use Symfony Validator (or any other validation mechanism),
 although this library integrates it well.
@@ -460,9 +549,9 @@ It's all for the sake of being able to display a nice validation message on the 
 Thus, the **domain model _ends up_ naked**, \
 all business rules having been leaked elsewhere.
 
-### Exceptional Validation 💡
+### Domain-Driven Validation 💡
 
-On the other hand, Exceptional Validation is a **domain-driven** approach that expects domain objects to be responsible
+On the other hand, Domain-Driven Validation is a **domain-driven** approach that expects domain objects to be responsible
 for their own validation:
 
 - `Email` validates its own format and throws an exception if value is not valid;
@@ -484,7 +573,7 @@ that thoroughly demarcates responsibility contours, delegating contextual valida
 
 ### Key Takeaways 👉
 
-Exceptional Validation:
+Domain-Driven Validation:
 
 - Settles business rules where they naturally habitate — in the domain;
 - Factors out duplicate `Controller / Form / Dto` client validation into a central place;

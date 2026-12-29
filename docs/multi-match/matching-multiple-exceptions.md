@@ -4,7 +4,7 @@ Typically, validation should return all violations at once (not one by one), so 
 
 Yet, in a sequential computation model, only one exception is thrown at a time – as only one instruction is executed at
 a time.
-This leads to a situation that exceptional validation might end up with only the first violation, the rest not even
+This leads to a situation that Domain-Driven Validation might end up with only the first violation, the rest not even
 being evaluated.
 
 For example, consider `RegisterUserDto` that catches validation exceptions from value-objects:

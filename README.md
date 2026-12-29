@@ -14,7 +14,7 @@ A lightweight bridge from domain exceptions to validation violations.
 
 ![Exceptional Matcher.svg](https://raw.githubusercontent.com/phphd/exception-mapper/refs/heads/main/assets/Exceptional%20Matcher.svg)
 
-Your domain code that processes Dto (i.e. services / entities) can run [validation by throwing](./docs/exceptional-validation/exceptional-validation.md) business exceptions. \
+Your domain code that processes Dto (i.e. services / entities) can run [validation by throwing](docs/ddd-validation/ddd-validation.md) business exceptions. \
 Using Mapper, you can correlate it to the property that originated it –
 thereby allowing to return precise field-specific validation errors inferred from the exceptions.
 
@@ -129,19 +129,18 @@ try {
 
 ### 3. Catch and Match 🎣
 
-[Exceptional Validation](./docs/exceptional-validation/exceptional-validation.md) is like a parable of fisherman.
+[Domain-Driven Validation](docs/ddd-validation/ddd-validation.md) is like a parable of fisherman.
 
-> One man went out to **fish carps**. \
-> Having cast a fishing rod, he waits... \
-> And there it is! It's biting! \
-> In anticipation of a catch, he starts reeling up... \
+> One man cast a fishing rod to **fish carps**. \
+> He's waiting in hope of a good catch... \
+> And here it is! It's biting! He's reeling up... \
 > Yet, to his disappointment, it's a fry and not a fish! \
-> He throws it back.
+> He throws it back into the lake.
 > 
-> The second time he casts the line... \
+> The second time does he cast the line... \
 > In faith of a good catch, he waits... \
 > And now at last, he pulls a fine 5-pound carp. \
-> He takes it home and roasts it to eat.
+> He takes it home and roasts it for kids to eat.
 
 The code:
 
@@ -149,6 +148,7 @@ The code:
 use PhPhD\ExceptionMapper;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 
@@ -159,39 +159,36 @@ class RegisterUserApiPoint
         /** @var ExceptionMapper<ConstraintViolationListInterface> */
         #[Autowire(service: ExceptionMapper::class.'<'.ConstraintViolationListInterface::class.'>')]
         private ExceptionMapper $mapper,
-        private UserRegistrationServices $services,
     ) { }
 
-    #[Route(path: '/register', name: 'user_register', methods: ['POST'])]
-    public function __invoke(#[MapRequestPayload] UserRegistration $registration): Response
-    {
+    #[Route(path: '/register', methods: ['POST'])]
+    public function __invoke(
+        #[MapRequestPayload]
+        UserRegistration $registration,
+        UserRegistrationServices $services,
+    ): Response {
         try {
-            $registration->process($this->services);
+            $registration->process($services);
         } catch (Throwable $exception) {
-            return $this->handleError($exception, $registration);
+            /** @var ?ConstraintViolationListInterface $violationList */
+            $violationList = $this->mapper->map($exception, $registration);
+    
+            if (null === $violationList) {
+                throw $exception;
+            }
+    
+            return new JsonResponse($violationList, HTTP_UNPROCESSABLE_ENTITY);
         }
 
         return new Response(status: HTTP_CREATED);
     }
-
-    private function handleError(Throwable $exception, UserRegistration $registration): Response
-    {
-        /** @var ?ConstraintViolationListInterface $violationList */
-        $violationList = $this->mapper->map($exception, $registration);
-
-        if (null === $violationList) {
-            throw $exception;
-        }
-
-        return new JsonResponse($violationList, HTTP_UNPROCESSABLE_ENTITY);   
-    }
 }
 ```
 
-The cue to a parable:
-- Exception is the fish;
+The cue to the parable:
 - Code that catches is the fisherman;
-- Data object's mappings – man's expectation of a carp;
+- Object's `#[Catch_]` mappings is a man's expectation of a carp;
+- Exception is the fish;
 - ConstraintViolation – the fish after roasting.
 
 Fisherman evaluates the fish against his expectation - \
@@ -219,7 +216,7 @@ You can serialize it into a json-response or render on a form.
 
 ## Why Exception Mapper ✨
 
-Exception Mapper opens the way for [Exceptional Validation](./docs/exceptional-validation/exceptional-validation.md),
+Exception Mapper opens the way for [Domain-Driven Validation](docs/ddd-validation/ddd-validation.md),
 wherewith you can **omit** any **peripheral validation** off of your dto objects, \
 and rely solely on validation in real code (services, value objects) – that belongs to and resides in the domain.
 
@@ -261,7 +258,7 @@ The second declaratively states the fact.
 
 Moreover, now you don't restrain yourself with the limitations of the framework. \
 You don't have limitations at all. \
-[Exceptional Validation](./docs/exceptional-validation/exceptional-validation.md) enables you to implement everything at the highest quality possible.
+[Domain-Driven Validation](docs/ddd-validation/ddd-validation.md) enables you to implement everything at the highest quality possible.
 
 The mapping for profile update `Dto` is just as high-level as it was for [registration `Dto`](#map-and-throw-):
 
@@ -311,7 +308,7 @@ This communicates the design much better than what we've seen thus far.
 This is where the power comes from. You don't cram the validation into the framework. \
 You broaden the framework so that it embraces your validation in a way that it naturally fits in.
 
-Read more in: [Exceptional Validation](docs/exceptional-validation/exceptional-validation.md).
+Read more in: [Domain-Driven Validation](docs/ddd-validation/ddd-validation.md).
 
 ## Interaction approaches 🔁
 
