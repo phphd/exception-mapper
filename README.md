@@ -492,20 +492,20 @@ Herein, you create a Container, compile it, and use to get `ExceptionMapper`.
 ## Upgrading 👻
 
 The basic upgrade should be performed by [Rector](https://getrector.com/documentation) using
-`ExceptionMapperSetList` \
+`ExceptionMapperSet` \
 that comes with the library and contains automatic upgrade rules.
 
 To upgrade a project to the latest version of `exception-mapper`, \
 make the following configuration to your `rector.php` file:
 
 ```php
-use PhPhD\ExceptionMapper\Upgrade\ExceptionMapperSetList;
+use PhPhD\ExceptionMapper\Upgrade\ExceptionMapperSet;
 
 return RectorConfig::configure()
     ->withPaths([ __DIR__ . '/src'])
     ->withImportNames(removeUnusedImports: true)
     // Upgrading from your version (e.g. 1.4) to the latest version
-    ->withSets(ExceptionMapperSetList::fromVersion('1.4')->getSetList());
+    ->withSets([ExceptionMapperSet::fromVersion('1.4')->getConfig()]);
 ```
 
 Make sure to specify your current version of the library so that upgrade sets will be matched correctly.
