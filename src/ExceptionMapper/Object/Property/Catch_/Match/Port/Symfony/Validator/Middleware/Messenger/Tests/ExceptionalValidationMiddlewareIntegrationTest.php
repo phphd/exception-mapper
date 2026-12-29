@@ -96,7 +96,7 @@ final class ExceptionalValidationMiddlewareIntegrationTest extends BundleTestCas
         );
 
         self::assertSame(
-            'Message of type "PhPhD\ExceptionMapper\Tests\Unit\Stub\HandleableMessageStub" has failed exceptional validation.',
+            'Message of type "'.HandleableMessageStub::class.'" has failed exceptional validation.',
             $e->getMessage(),
         );
         self::assertSame($messengerException, $e->getPrevious());

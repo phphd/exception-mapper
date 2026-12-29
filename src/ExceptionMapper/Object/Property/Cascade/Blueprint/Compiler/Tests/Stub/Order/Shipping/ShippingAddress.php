@@ -16,5 +16,5 @@ final class ShippingAddress
 
     /** Neighbour's address, should the courier find no one home */
     #[ProbeOf(CascadeInclusionRule::FinalExceptionMappedClassTypedPropertyIsIncluded, 'self-referencing')]
-    public ?ShippingAddress $fallbackAddress = null;
+    public ?self $fallbackAddress = null;
 }

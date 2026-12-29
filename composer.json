@@ -43,8 +43,7 @@
         "phpbench/phpbench": "^1.2.8",
         "composer/class-map-generator": "^1.1",
         "symfony/console": ">=6.0",
-        "jetbrains/phpstorm-stubs": "dev-master",
-        "rector/rector": "dev-main as 2.9.7"
+        "jetbrains/phpstorm-stubs": "dev-master"
     },
     "suggest": {
         "symfony/validator": "Install Validator component to format matched exceptions into ConstraintViolationList format",
