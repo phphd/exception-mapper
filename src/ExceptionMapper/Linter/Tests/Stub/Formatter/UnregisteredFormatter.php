@@ -6,10 +6,10 @@ namespace PhPhD\ExceptionMapper\Linter\Tests\Stub\Formatter;
 
 use DivisionByZeroError;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchTargetFormatter;
 
-/** @implements ExceptionMatchNormalizedFormatter<DivisionByZeroError,array{}> */
-final class UnregisteredFormatter implements ExceptionMatchNormalizedFormatter
+/** @implements ExceptionMatchTargetFormatter<DivisionByZeroError,array{}> */
+final class UnregisteredFormatter implements ExceptionMatchTargetFormatter
 {
     /** @return array{} */
     public function format(ExceptionMatch $exceptionMatch): array

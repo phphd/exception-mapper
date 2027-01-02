@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Compiler;
 
 use PhPhD\ExceptionMapper\Object\Property\Catch_;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchTargetFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormat;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatServices;
@@ -26,9 +26,9 @@ final class ExceptionMatchFormatterCompiler
 {
     /** @api */
     public function __construct(
-        /** @var ContainerInterface<class-string<ExceptionMatchNormalizedFormatter<covariant TException,TResult>>,ExceptionMatchNormalizedFormatter<TException,TResult>> */
+        /** @var ContainerInterface<class-string<ExceptionMatchTargetFormatter<covariant TException,TResult>>,ExceptionMatchTargetFormatter<TException,TResult>> */
         private readonly ContainerInterface $exceptionFormatterRegistry,
-        /** @var ContainerInterface<class-string<ExceptionMatchNormalizedFormatter<covariant TException,TResult>>,ExceptionMatchFormatterGenericClassNameIntersection> */
+        /** @var ContainerInterface<class-string<ExceptionMatchTargetFormatter<covariant TException,TResult>>,ExceptionMatchFormatterGenericClassNameIntersection> */
         private readonly ContainerInterface $formatterClassGenericNameRegistry,
         /** @var ContainerInterface<class-string<ExceptionMatchFormat<TResult>>,ExceptionMatchFormatServices> */
         private readonly ContainerInterface $servicesContainer,
@@ -38,9 +38,9 @@ final class ExceptionMatchFormatterCompiler
     /**
      * @param Catch_<TException,TException,TResult> $catch
      *
-     * @return ?ExceptionMatchNormalizedFormatter<TException,TResult>
+     * @return ?ExceptionMatchTargetFormatter<TException,TResult>
      */
-    public function compile(Catch_ $catch): ?ExceptionMatchNormalizedFormatter
+    public function compile(Catch_ $catch): ?ExceptionMatchTargetFormatter
     {
         $formatter = $catch->getFormat();
 
@@ -59,7 +59,7 @@ final class ExceptionMatchFormatterCompiler
 
     /**
      * @param class-string<TException> $exceptionClass
-     * @param class-string<ExceptionMatchNormalizedFormatter<covariant TException,TResult>> $formatterId
+     * @param class-string<ExceptionMatchTargetFormatter<covariant TException,TResult>> $formatterId
      *
      * @return QualifiedExceptionMatchFormatter<TException,TResult>
      */

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry;
 
 use LogicException;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchTargetFormatter;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
@@ -40,24 +40,23 @@ final class ExceptionMatchFormatterServiceDefinition
 
     public static function iteratorTag(): TaggedIteratorArgument
     {
-        return tagged_iterator(ExceptionMatchNormalizedFormatter::class, 'id');
+        return tagged_iterator(ExceptionMatchTargetFormatter::class, 'id');
     }
 
-    /** @deprecated ? */
-    public function autoconfigureQualifiedTags(): void
+    public function autoconfigureGenericClassTags(): void
     {
         if (!$this->definition->isAutoconfigured()) {
             return;
         }
 
         foreach ($this->serviceIdsGenericClassNames() as $formatterClassName) {
-            $this->autoconfigureQualifiedGenericClassTag($formatterClassName);
+            $this->autoconfigureGenericClassTag($formatterClassName);
         }
 
         $this->tagGenericClassNames = null;
     }
 
-    private function autoconfigureQualifiedGenericClassTag(ExceptionMatchFormatterGenericClassName $formatterClassName): void
+    private function autoconfigureGenericClassTag(ExceptionMatchFormatterGenericClassName $formatterClassName): void
     {
         $this->retag(
             $formatterClassName::getBaseClassName(),
@@ -65,7 +64,9 @@ final class ExceptionMatchFormatterServiceDefinition
         );
     }
 
-    /** Used to build a registry's type-scoped tagged_locator() */
+    /**
+     * Used to build a registry's type-scoped tagged_locator()
+     */
     public function materializeGenericClassNameTags(): void
     {
         $tagGenericClassNames = $this->tagGenericClassNames();

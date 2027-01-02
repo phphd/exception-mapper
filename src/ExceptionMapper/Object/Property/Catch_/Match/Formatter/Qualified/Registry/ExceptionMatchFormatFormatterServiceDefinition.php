@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry;
 
 use LogicException;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Adapter\ExceptionMatchNormalizingFormatter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchTargetFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Adapter\ExceptionMatchTargetFormatterAdapter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatServices;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -26,7 +25,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_lo
 
 class_exists(ContainerConfigurator::class);
 
-/** @internal */
+/** @deprecated  */
 final class ExceptionMatchFormatFormatterServiceDefinition
 {
     public function __construct(
@@ -37,17 +36,18 @@ final class ExceptionMatchFormatFormatterServiceDefinition
     ) {
     }
 
+    /** @deprecated  */
     public static function iteratorTag(): TaggedIteratorArgument
     {
-        return tagged_iterator(ExceptionMatchNormalizedFormatter::class, 'id');
+        return tagged_iterator(ExceptionMatchTargetFormatter::class, 'id');
     }
 
-    public function registerEndFormatterServiceDefinition(ContainerBuilder $container): void
+    public function registerTargetFormatterServiceDefinition(ContainerBuilder $container): void
     {
         $formatFormatterGenericClassNames = $this->genericClassNames();
 
         if ([] === $formatFormatterGenericClassNames) {
-            throw new LogicException(sprintf('Formatter service "%s" does not specify generic arguments. Define them in #[AsAlias(ExceptionMatchFormatFormatter::class.\'<TException,TResult>\')], specifying your TException and TResult.', $this->serviceId));
+            throw new LogicException(sprintf('Formatter service "%s" does not specify generic arguments. Define them in #[AsAlias(ExceptionMatchFormatter::class.\'<TException,TResult>\')], specifying your TException and TResult.', $this->serviceId));
         }
 
         $formatterGenericClassNames = array_map(
@@ -69,12 +69,12 @@ final class ExceptionMatchFormatFormatterServiceDefinition
 
     private function mainFormatterDefinition(): Definition
     {
-        return (new Definition(ExceptionMatchNormalizingFormatter::class, [
+        return (new Definition(ExceptionMatchTargetFormatterAdapter::class, [
             new Reference($this->serviceId),
             tagged_locator(ExceptionMatchFormatServices::class, 'format'),
         ]))
             ->setAutoconfigured(autoconfigured: true)
-            ->addTag(ExceptionMatchNormalizedFormatter::class, [
+            ->addTag(ExceptionMatchTargetFormatter::class, [
                 'id' => $this->formatterReferenceId,
             ])
         ;

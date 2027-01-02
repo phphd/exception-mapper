@@ -32,8 +32,8 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\MatchCondition;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Value\ValueException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Compiler\ExceptionMatchFormatterCompiler;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Adapter\ExceptionMatchNormalizingFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchTargetFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Adapter\ExceptionMatchTargetFormatterAdapter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormat;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatServices;
@@ -242,7 +242,7 @@ final class ArchitectureRuleSet
                     Selector::classname(ExceptionMatchFormatter::class),
                     Selector::classname(ExceptionMatchFormatFormatterGenericClassName::class),
                     Selector::classname(ExceptionMatchFormatServices::class),
-                    Selector::classname(ExceptionMatchNormalizingFormatter::class),
+                    Selector::classname(ExceptionMatchTargetFormatterAdapter::class),
                     Selector::classname(ExceptionMatchFormatter::class),
                     Selector::classname(ExceptionMatchFormatterGenericClassName::class),
                     Selector::classname(ExceptionMatchFormatterGenericClassNameIntersection::class),

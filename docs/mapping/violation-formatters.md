@@ -107,7 +107,7 @@ Create a custom formatter by implementing `ExceptionMatchFormatter` interface:
 
 ```php
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchTargetFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormat;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\Violation;
@@ -126,8 +126,8 @@ const out_of_stock = OutOfStockProductExceptionMatchFormatter::class;
 final class OutOfStockProductExceptionMatchFormatter implements ExceptionMatchFormatter
 {
     public function __construct(
-        #[Autowire(service: ExceptionMatchNormalizedFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>')]
-        private ExceptionMatchNormalizedFormatter $defaultFormatter,
+        #[Autowire(service: ExceptionMatchTargetFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>')]
+        private ExceptionMatchTargetFormatter $defaultFormatter,
         //  #[Autowire(service: ExceptionMatchFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>')]
         //  private ExceptionMatchFormatter $defaultFormatter,
     ) {
@@ -146,13 +146,13 @@ final class OutOfStockProductExceptionMatchFormatter implements ExceptionMatchFo
     }
 }
 
-/** @implements ExceptionMatchNormalizedFormatter<OutOfStockProductException,ConstraintViolationInterface> */
-#[AsAlias(ExceptionMatchNormalizedFormatter::class.'<'.OutOfStockProductException::class.','.ConstraintViolationInterface::class.'>')]
-final class OutOfStockProductExceptionMatchFormatter implements ExceptionMatchNormalizedFormatter
+/** @implements ExceptionMatchTargetFormatter<OutOfStockProductException,ConstraintViolationInterface> */
+#[AsAlias(ExceptionMatchTargetFormatter::class.'<'.OutOfStockProductException::class.','.ConstraintViolationInterface::class.'>')]
+final class OutOfStockProductExceptionMatchFormatter implements ExceptionMatchTargetFormatter
 {
     public function __construct(
-        #[Autowire(service: ExceptionMatchNormalizedFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>')]
-        private ExceptionMatchNormalizedFormatter $defaultFormatter,
+        #[Autowire(service: ExceptionMatchTargetFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>')]
+        private ExceptionMatchTargetFormatter $defaultFormatter,
         //  #[Autowire(service: ExceptionMatchFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>')]
         //  private ExceptionMatchFormatter $defaultFormatter,
     ) {

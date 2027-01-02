@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator;
 
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Defaulting\DefaultingExceptionMatchFormatter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Adapter\ExceptionMatchNormalizingFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchTargetFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Adapter\ExceptionMatchTargetFormatterAdapter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatServices;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\PortedExceptionMatchFormatter;
@@ -29,15 +29,16 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
 
     $services
         ->set(
-            ExceptionMatchNormalizedFormatter::class.'<*,'.ConstraintViolationInterface::class.'|'.ConstraintViolationListInterface::class.'>',
+            ExceptionMatchTargetFormatter::class.'<*,'.ConstraintViolationInterface::class.'|'.ConstraintViolationListInterface::class.'>',
             DefaultingExceptionMatchFormatter::class
         )->args([
-            inline_service(ExceptionMatchNormalizingFormatter::class,)
+            // to be changed:
+            inline_service(ExceptionMatchTargetFormatterAdapter::class,)
                 ->args([
                     inline_service(PortedExceptionMatchFormatter::class),
                     tagged_locator(ExceptionMatchFormatServices::class, 'format'),
                 ]),
-            service(ExceptionMatchNormalizedFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>'),
+            service(ExceptionMatchTargetFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>'),
         ])
     ;
 

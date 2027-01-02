@@ -8,13 +8,15 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatch;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use Throwable;
 
-/** @noinspection PhpIgnoredClassAliasDeclaration */
-if (class_alias(ExceptionMatchFormatter::class, ExceptionMatchNormalizedFormatter::class)) {
-    return; // Interface is not necessary beyond the static analysis
-}
+///** @noinspection PhpIgnoredClassAliasDeclaration */
+//if (class_alias(ExceptionMatchFormatter::class, ExceptionMatchTargetFormatter::class)) {
+//    return; // Interface is not necessary beyond the static analysis
+//}
 
 /**
  * @api
+ *
+ * TResult-targeted formatter.
  *
  * @template TException of Throwable
  *
@@ -22,7 +24,7 @@ if (class_alias(ExceptionMatchFormatter::class, ExceptionMatchNormalizedFormatte
  *
  * @extends ExceptionMatchFormatter<TException,TResult>
  */
-interface ExceptionMatchNormalizedFormatter extends ExceptionMatchFormatter // does it really need to extend?
+interface ExceptionMatchTargetFormatter extends ExceptionMatchFormatter // does it really need to extend?
 {
     /**
      * @param ExceptionMatch<covariant TException> $exceptionMatch

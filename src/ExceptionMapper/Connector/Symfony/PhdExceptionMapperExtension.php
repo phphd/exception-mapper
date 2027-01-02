@@ -11,9 +11,9 @@ use LogicException;
 use PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapperDecorationCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsAutoloadingCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Registry\ExceptionMatchFormatServicesTagCompilerPass;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\AutoTag\ExceptionMatchFormatterTagAutoconfigurationCompilerPass;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\Evaluating\EvaluatingExceptionMatchFormatterRegistrationCompilerPass;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\Materialize\ExceptionMatchFormatterTagMaterializationCompilerPass;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\TagConfiguration\ExceptionMatchFormatterTagAutoconfigurationCompilerPass;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\TagMaterialization\ExceptionMatchFormatterTagMaterializationCompilerPass;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\Target\ExceptionMatchTargetFormatterRegistrationCompilerPass;
 use PhPhD\ExceptionToolkit\Bundle\DependencyInjection\PhdExceptionToolkitExtension;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
@@ -107,7 +107,7 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
 
         yield new FaultTolerantExceptionMapperDecorationCompilerPass() => FaultTolerantExceptionMapperDecorationCompilerPass::PRIORITY;
 
-        yield new EvaluatingExceptionMatchFormatterRegistrationCompilerPass() => EvaluatingExceptionMatchFormatterRegistrationCompilerPass::PRIORITY;
+        yield new ExceptionMatchTargetFormatterRegistrationCompilerPass() => ExceptionMatchTargetFormatterRegistrationCompilerPass::PRIORITY;
 
         yield new ExceptionMatchFormatterTagAutoconfigurationCompilerPass() => ExceptionMatchFormatterTagAutoconfigurationCompilerPass::PRIORITY;
 

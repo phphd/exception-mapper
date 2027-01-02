@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry;
 
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use Webmozart\Assert\Assert;
 
@@ -12,7 +11,7 @@ use function str_starts_with;
 use function strlen;
 use function substr;
 
-/** @internal */
+/** @deprecated  */
 final class ExceptionMatchFormatFormatterGenericClassName
 {
     private function __construct(

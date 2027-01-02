@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation;
 
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchNormalizedFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormat;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\ConstraintViolationFormatServices;
@@ -34,9 +33,9 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     ;
 
     // $services
-    //     ->set(ExceptionMatchFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>', EvaluatingExceptionMatchFormatter::class)
+    //     ->set(ExceptionMatchTargetFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>', ExceptionMatchTargetFormatterAdapter::class)
     //     ->args([
-    //         service(ExceptionMatchFormatFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>'),
+    //         service(ExceptionMatchFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>'),
     //         tagged_locator(ExceptionMatchFormatServices::class, 'format'),
     //     ])
     //     ->tag(ExceptionMatchFormatter::class, ['id' => $id])

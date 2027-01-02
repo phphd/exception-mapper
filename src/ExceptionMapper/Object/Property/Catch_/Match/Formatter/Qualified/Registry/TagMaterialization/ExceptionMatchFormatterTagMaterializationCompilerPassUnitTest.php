@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\Materialization;
+namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\TagMaterialization;
 
 use LogicException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchTargetFormatter;
@@ -19,7 +19,7 @@ use Throwable;
 use function array_map;
 
 /** @internal */
-#[CoversClass(Registry\Materialization\ExceptionMatchFormatterTagMaterializationCompilerPass::class)]
+#[CoversClass(Registry\TagMaterialization\ExceptionMatchFormatterTagMaterializationCompilerPass::class)]
 #[CoversClass(Registry\ExceptionMatchFormatterServiceDefinition::class)]
 #[CoversClass(Registry\ExceptionMatchFormatterGenericClassName::class)]
 final class ExceptionMatchFormatterTagMaterializationCompilerPassUnitTest extends TestCase

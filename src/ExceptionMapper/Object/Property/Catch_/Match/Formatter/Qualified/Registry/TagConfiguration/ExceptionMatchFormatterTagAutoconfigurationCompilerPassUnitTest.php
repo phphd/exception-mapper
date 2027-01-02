@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\AutoTag;
+namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\TagConfiguration;
 
 use LogicException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchTargetFormatter;
@@ -15,7 +15,7 @@ use Symfony\Component\DependencyInjection\Definition;
 use Throwable;
 
 /** @internal */
-#[CoversClass(Registry\AutoTag\ExceptionMatchFormatterTagAutoconfigurationCompilerPass::class)]
+#[CoversClass(Registry\TagConfiguration\ExceptionMatchFormatterTagAutoconfigurationCompilerPass::class)]
 #[CoversClass(Registry\ExceptionMatchFormatterServiceDefinition::class)]
 #[CoversClass(Registry\ExceptionMatchFormatterGenericClassName::class)]
 final class ExceptionMatchFormatterTagAutoconfigurationCompilerPassUnitTest extends TestCase
