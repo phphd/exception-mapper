@@ -64,28 +64,16 @@ final class ExceptionMatchFormatterServiceDefinition
         );
     }
 
-    /**
-     * Used to build a registry's type-scoped tagged_locator()
-     */
-    public function materializeGenericClassNameTags(): void
+    public function registerGenericClassNameIntersectionServiceDefinition(ContainerBuilder $container): void
     {
-        $tagGenericClassNames = $this->tagGenericClassNames();
-
-        if ([] === $tagGenericClassNames) {
+        if ([] === $this->tagGenericClassNames()) {
             throw new LogicException(sprintf('Formatter service "%s" does not specify generic arguments. Define them in #[AsAlias(ExceptionMatchFormatter::class.\'<TException,TResult>\')], specifying your TException and TResult.', $this->serviceId));
         }
 
-        foreach ($tagGenericClassNames as $tagGenericClassName) {
-            $this->materializeClassTag($tagGenericClassName);
-        }
+        $container->setDefinition($this->serviceId.'.formatterClassNameIntersection', $this->genericClassNameIntersectionDefinition());
     }
 
-    public function registerGenericClassNameUnionServiceDefinition(ContainerBuilder $container): void
-    {
-        $container->setDefinition($this->serviceId.'.formatterClassNameUnion', $this->genericClassNameUnionDefinition());
-    }
-
-    private function genericClassNameUnionDefinition(): Definition
+    private function genericClassNameIntersectionDefinition(): Definition
     {
         return (new Definition(ExceptionMatchFormatterGenericClassNameIntersection::class, [$this->genericClassNameDefinitions()]))
             ->addTag(ExceptionMatchFormatterGenericClassNameIntersection::class, ['id' => $this->formatterReferenceId])
@@ -109,15 +97,6 @@ final class ExceptionMatchFormatterServiceDefinition
                 $className->getExceptionType(),
                 $className->getResultType(),
             ],
-        );
-    }
-
-    private function materializeClassTag(ExceptionMatchFormatterGenericClassName $genericClassName): void
-    {
-        // Registry scopes the services only by the result type:
-        $this->retag(
-            $genericClassName->getFullTypesQualifiedClassName(),
-            $genericClassName->getResultTypeQualifiedClassName(),
         );
     }
 

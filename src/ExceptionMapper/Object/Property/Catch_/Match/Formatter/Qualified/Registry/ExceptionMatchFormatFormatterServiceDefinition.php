@@ -57,7 +57,7 @@ final class ExceptionMatchFormatFormatterServiceDefinition
 
         $container->setDefinition(
             $formatterServiceId = self::intersection($formatterGenericClassNames),
-            $this->mainFormatterDefinition(),
+            $this->targetFormatterDefinition(),
         );
 
         foreach ($formatterGenericClassNames as $formatterClassName) {
@@ -67,7 +67,7 @@ final class ExceptionMatchFormatFormatterServiceDefinition
         }
     }
 
-    private function mainFormatterDefinition(): Definition
+    private function targetFormatterDefinition(): Definition
     {
         return (new Definition(ExceptionMatchTargetFormatterAdapter::class, [
             new Reference($this->serviceId),

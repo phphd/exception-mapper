@@ -19,77 +19,21 @@ use Throwable;
 use function array_map;
 
 /** @internal */
-#[CoversClass(Registry\TagMaterialization\ExceptionMatchFormatterTagMaterializationCompilerPass::class)]
+#[CoversClass(Registry\TagMaterialization\ExceptionMatchFormatterGenericClassNameRegistrationCompilerPass::class)]
 #[CoversClass(Registry\ExceptionMatchFormatterServiceDefinition::class)]
 #[CoversClass(Registry\ExceptionMatchFormatterGenericClassName::class)]
 final class ExceptionMatchFormatterTagMaterializationCompilerPassUnitTest extends TestCase
 {
-    private ExceptionMatchFormatterTagMaterializationCompilerPass $materializationPass;
+    private ExceptionMatchFormatterGenericClassNameRegistrationCompilerPass $materializationPass;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->materializationPass = new ExceptionMatchFormatterTagMaterializationCompilerPass();
+        $this->materializationPass = new ExceptionMatchFormatterGenericClassNameRegistrationCompilerPass();
     }
 
-    public function testQualifiedFormatterTagIsMaterializedIntoAResultTypeQualifiedFormatterTag(): void
-    {
-        $formatterDefinition = $this->formatterDefinition($initialTags = [
-            ExceptionMatchTargetFormatter::class => [[]],
-            ExceptionMatchTargetFormatter::class.'<'.Throwable::class.',string>' => [[]],
-        ]);
-
-        $container = new ContainerBuilder();
-        $container->setDefinition('formatter', $formatterDefinition);
-
-        $this->materializationPass->process($container);
-
-        self::assertSame($initialTags + [
-            ExceptionMatchTargetFormatter::class.'<*,string>' => [[]],
-        ], $formatterDefinition->getTags());
-    }
-
-    public function testQualifiedFormatterTagsMaterializeIntoAOneTypeQualifiedTagPerResultType(): void
-    {
-        $formatterDefinition = $this->formatterDefinition($initialTags = [
-            ExceptionMatchTargetFormatter::class => [[]],
-            ExceptionMatchTargetFormatter::class.'<'.Throwable::class.',string>' => [[]],
-            ExceptionMatchTargetFormatter::class.'<'.LogicException::class.',string>' => [[]],
-            ExceptionMatchTargetFormatter::class.'<'.RuntimeException::class.',int>' => [[]],
-        ]);
-
-        $container = new ContainerBuilder();
-        $container->setDefinition('formatter', $formatterDefinition);
-
-        $this->materializationPass->process($container);
-
-        self::assertSame($initialTags + [
-            ExceptionMatchTargetFormatter::class.'<*,string>' => [[]],
-            ExceptionMatchTargetFormatter::class.'<*,int>' => [[]],
-        ], $formatterDefinition->getTags());
-    }
-
-    public function testQualifiedFormatterTagAttributesAreCopied(): void
-    {
-        $formatterDefinition = $this->formatterDefinition($initialTags = [
-            ExceptionMatchTargetFormatter::class => [[]],
-            ExceptionMatchTargetFormatter::class.'<'.Throwable::class.',string>' => [$attributes = [
-                'id' => 'custom',
-            ]],
-        ]);
-
-        $container = new ContainerBuilder();
-        $container->setDefinition('formatter', $formatterDefinition);
-
-        $this->materializationPass->process($container);
-
-        self::assertSame($initialTags + [
-            ExceptionMatchTargetFormatter::class.'<*,string>' => [$attributes],
-        ], $formatterDefinition->getTags());
-    }
-
-    public function testFormatterClassGenericNameUnionServiceIsRegistered(): void
+    public function testFormatterClassGenericNameIntersectionServiceIsRegistered(): void
     {
         $formatterDefinition = $this->formatterDefinition([
             ExceptionMatchTargetFormatter::class => [[]],
@@ -102,13 +46,13 @@ final class ExceptionMatchFormatterTagMaterializationCompilerPassUnitTest extend
 
         $this->materializationPass->process($container);
 
-        $formatterClassNameUnionDefinition = $container->getDefinition('formatter.formatterClassNameUnion');
+        $formatterClassNameIntersectionDefinition = $container->getDefinition('formatter.formatterClassNameIntersection');
 
-        self::assertSame(ExceptionMatchFormatterGenericClassNameIntersection::class, $formatterClassNameUnionDefinition->getClass());
-        self::assertFalse($formatterClassNameUnionDefinition->isPublic());
+        self::assertSame(ExceptionMatchFormatterGenericClassNameIntersection::class, $formatterClassNameIntersectionDefinition->getClass());
+        self::assertFalse($formatterClassNameIntersectionDefinition->isPublic());
 
         /** @var list<Definition> $classNameDefinitions */
-        [$classNameDefinitions] = $formatterClassNameUnionDefinition->getArguments();
+        [$classNameDefinitions] = $formatterClassNameIntersectionDefinition->getArguments();
 
         self::assertSame([
             [ExceptionMatchFormatterGenericClassName::class, [LogicException::class, 'string']],
@@ -119,10 +63,10 @@ final class ExceptionMatchFormatterTagMaterializationCompilerPassUnitTest extend
             ExceptionMatchFormatterGenericClassNameIntersection::class => [[
                 'id' => 'formatter',
             ]],
-        ], $formatterClassNameUnionDefinition->getTags());
+        ], $formatterClassNameIntersectionDefinition->getTags());
     }
 
-    public function testFormatterClassGenericNameUnionServiceIsTaggedWithExplicitlyProvidedFormatterId(): void
+    public function testFormatterClassGenericNameIntersectionServiceIsTaggedWithExplicitlyProvidedFormatterId(): void
     {
         $formatterDefinition = $this->formatterDefinition([
             ExceptionMatchTargetFormatter::class => [[
@@ -140,7 +84,7 @@ final class ExceptionMatchFormatterTagMaterializationCompilerPassUnitTest extend
             ExceptionMatchFormatterGenericClassNameIntersection::class => [[
                 'id' => 'custom',
             ]],
-        ], $container->getDefinition('formatter.formatterClassNameUnion')->getTags());
+        ], $container->getDefinition('formatter.formatterClassNameIntersection')->getTags());
     }
 
     public function testMalformedQualifiedFormatterTagIsRejected(): void

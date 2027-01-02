@@ -69,11 +69,6 @@ final class ExceptionMatchFormatterGenericClassName
         return ExceptionMatchTargetFormatter::class.'<'.$this->exceptionType.','.$this->resultType.'>';
     }
 
-    public function getResultTypeQualifiedClassName(): string
-    {
-        return ExceptionMatchTargetFormatter::class.'<*,'.$this->resultType.'>';
-    }
-
     /** @return array{TException:class-string<Throwable>,TResult:string} */
     private static function parseArguments(string $className): array
     {

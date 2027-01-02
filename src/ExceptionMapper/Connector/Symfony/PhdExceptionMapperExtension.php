@@ -12,7 +12,7 @@ use PhPhD\ExceptionMapper\FaultTolerant\FaultTolerantExceptionMapperDecorationCo
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Blueprint\Compiler\Autoload\ConstantsAutoloadingCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Registry\ExceptionMatchFormatServicesTagCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\TagConfiguration\ExceptionMatchFormatterTagAutoconfigurationCompilerPass;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\TagMaterialization\ExceptionMatchFormatterTagMaterializationCompilerPass;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\TagMaterialization\ExceptionMatchFormatterGenericClassNameRegistrationCompilerPass;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\Target\ExceptionMatchTargetFormatterRegistrationCompilerPass;
 use PhPhD\ExceptionToolkit\Bundle\DependencyInjection\PhdExceptionToolkitExtension;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -121,7 +121,7 @@ final class PhdExceptionMapperExtension extends AbstractExtension implements Com
      */
     public static function optimizationPasses(): iterable
     {
-        yield new ExceptionMatchFormatterTagMaterializationCompilerPass() => ExceptionMatchFormatterTagMaterializationCompilerPass::PRIORITY;
+        yield new ExceptionMatchFormatterGenericClassNameRegistrationCompilerPass() => ExceptionMatchFormatterGenericClassNameRegistrationCompilerPass::PRIORITY;
 
         yield new ExceptionMatchFormatServicesTagCompilerPass() => ExceptionMatchFormatServicesTagCompilerPass::PRIORITY;
 
