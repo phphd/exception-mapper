@@ -7,7 +7,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Port\Symfony\Valida
 use Generator;
 use PhPhD\ExceptionMapper;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\ExceptionMatchList;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchTargetFormatter;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Component\Validator\ConstraintViolationList;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
@@ -24,8 +24,8 @@ final class ExceptionToViolationListMapper implements ExceptionMapper
     public function __construct(
         /** @var ExceptionMapper<ExceptionMatchList> */
         private readonly ExceptionMapper $mapper,
-        /** @var ExceptionMatchFormatter<Throwable,ConstraintViolationInterface|ConstraintViolationListInterface> */
-        private readonly ExceptionMatchFormatter $formatter,
+        /** @var ExceptionMatchTargetFormatter<Throwable,ConstraintViolationInterface|ConstraintViolationListInterface> */
+        private readonly ExceptionMatchTargetFormatter $formatter,
     ) {
     }
 
@@ -37,7 +37,9 @@ final class ExceptionToViolationListMapper implements ExceptionMapper
             return null;
         }
 
-        $violations = $this->unwrapViolations($exceptionMatches->format($this->formatter));
+        $formattedMatches = $exceptionMatches->format($this->formatter);
+
+        $violations = $this->flattenViolations($formattedMatches);
 
         return new ConstraintViolationList($violations);
     }
@@ -47,7 +49,7 @@ final class ExceptionToViolationListMapper implements ExceptionMapper
      *
      * @return Generator<ConstraintViolationInterface>
      */
-    private function unwrapViolations(iterable $violations): Generator
+    private function flattenViolations(iterable $violations): Generator
     {
         foreach ($violations as $violationOrList) {
             if ($violationOrList instanceof ConstraintViolationListInterface) {

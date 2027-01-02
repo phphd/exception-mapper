@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Tests\Stub\Cart;
 
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchTargetFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\ConstraintViolationFormatServices;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\ResolveInstanceofConditionalsPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Validator\ConstraintViolationInterface;
-use Throwable;
 
 /** @internal */
 final class OutOfStockExceptionMatchFormatterCompilerPass implements CompilerPassInterface
@@ -22,16 +22,13 @@ final class OutOfStockExceptionMatchFormatterCompilerPass implements CompilerPas
     public function process(ContainerBuilder $container): void
     {
         $container->setAlias(
-            ExceptionMatchFormatter::class.'<'.OutOfStockProductException::class.','.ConstraintViolationInterface::class.'>',
+            ExceptionMatchTargetFormatter::class.'<'.OutOfStockProductException::class.','.ConstraintViolationInterface::class.'>',
             OutOfStockExceptionMatchFormatter::class,
         );
 
         $container->setDefinition(
             OutOfStockExceptionMatchFormatter::class,
-            new Definition(
-                OutOfStockExceptionMatchFormatter::class,
-                [new Reference(ExceptionMatchFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>')],
-            ),
+            new Definition(OutOfStockExceptionMatchFormatter::class, [new Reference(ConstraintViolationFormatServices::class)]),
         )->setAutoconfigured(autoconfigured: true);
     }
 }

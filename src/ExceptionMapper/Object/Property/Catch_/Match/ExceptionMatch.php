@@ -33,4 +33,9 @@ final class ExceptionMatch
     {
         return $this->node;
     }
+
+    public function format(): mixed
+    {
+        return $this->node->format($this);
+    }
 }

@@ -32,8 +32,9 @@ use function PhPhD\ExceptionMapper\Blueprint\Compiler\Deriver\Handle\target;
  * @internal
  *
  * @template TException of Throwable = Throwable
+ * @template TResult = mixed
  *
- * @implements ExceptionMappingCompiler<ReflectionAttribute<Catch_<TException,TException>>,CatchExceptionMatcherBlueprint<TException>>
+ * @implements ExceptionMappingCompiler<ReflectionAttribute<Catch_<TException,TException,TResult>>,CatchExceptionMatcherBlueprint<TException,TResult>>
  */
 final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
 {
@@ -41,7 +42,7 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     public function __construct(
         /** @var MatchConditionCompiler<TException> */
         private readonly MatchConditionCompiler $matchConditionCompiler,
-        /** @var ExceptionMatchFormatterCompiler<TException> */
+        /** @var ExceptionMatchFormatterCompiler<TException,TResult> */
         private readonly ExceptionMatchFormatterCompiler $formatterCompiler,
     ) {
     }
@@ -49,11 +50,11 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     /** @psalm-suppress InvalidArgument - Psalm doesn't cascade the covariance */
     public function deriveWith(ExceptionMappingCompilerDeriver $deriver): ExceptionMappingCompiler
     {
-        /** @var ExceptionMappingCompiler<ReflectionAttribute<Catch_<TException,TException>>,CatchExceptionMatcherBlueprint<TException>> */
+        /** @var ExceptionMappingCompiler<ReflectionAttribute<Catch_<TException,TException,TResult>>,CatchExceptionMatcherBlueprint<TException,TResult>> */
         return $deriver->catch(target($this));
     }
 
-    /** @param ReflectionAttribute<Catch_<TException,TException>> $reflector */
+    /** @param ReflectionAttribute<Catch_<TException,TException,TResult>> $reflector */
     public function wrapException(Throwable $exception, Reflector $reflector, ?ReflectionProperty $property = null): CatchExceptionMappingPrintCompilationFailedException
     {
         Assert::notNull($property);
@@ -62,9 +63,9 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /**
-     * @param ReflectionAttribute<Catch_<TException,TException>> $reflector
+     * @param ReflectionAttribute<Catch_<TException,TException,TResult>> $reflector
      *
-     * @return CatchExceptionMatcherBlueprint<TException>
+     * @return CatchExceptionMatcherBlueprint<TException,TResult>
      */
     public function compile(Reflector $reflector, ?ReflectionProperty $property = null): CatchExceptionMatcherBlueprint
     {
@@ -73,14 +74,13 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
         return new CatchExceptionMatcherBlueprint(
             $this->compileMatchConditionPrint($property, $catch = $this->instantiateCatch($reflector)),
             $this->formatterCompiler->compile($catch),
-            $catch->getMessage(),
         );
     }
 
     /**
-     * @param ReflectionAttribute<Catch_<TException,TException>> $reflector
+     * @param ReflectionAttribute<Catch_<TException,TException,TResult>> $reflector
      *
-     * @return Catch_<TException,TException>
+     * @return Catch_<TException,TException,TResult>
      */
     private function instantiateCatch(ReflectionAttribute $reflector): Catch_
     {
@@ -92,7 +92,7 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /**
-     * @param Catch_<TException,TException> $catch
+     * @param Catch_<TException,TException,TResult> $catch
      *
      * @return MatchConditionBlueprint<TException>
      */
@@ -110,9 +110,9 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
     }
 
     /**
-     * @param CatchExceptionMatcherBlueprint<TException> $print
+     * @param CatchExceptionMatcherBlueprint<TException,TResult> $print
      *
-     * @return CatchExceptionMatcherBlueprint<TException>
+     * @return CatchExceptionMatcherBlueprint<TException,TResult>
      */
     public function materialize(ExceptionMatcherBlueprint $print): CatchExceptionMatcherBlueprint
     {
@@ -127,13 +127,12 @@ final class CatchExceptionMappingCompiler implements ExceptionMappingCompiler
 
         return new CatchExceptionMatcherBlueprint(
             CompositeMatchConditionCompiler::materialize($print->conditionPrint),
-            $print->formatterId,
-            $print->messageTemplate,
+            $print->formatter,
         );
     }
 
     /**
-     * @param CatchExceptionMatcherBlueprint<TException> $print
+     * @param CatchExceptionMatcherBlueprint<TException,TResult> $print
      *
      * @phpstan-assert-if-false CompositeMatchConditionBlueprint<TException> $print->conditionPrint
      * @psalm-assert CompositeMatchConditionBlueprint<TException> $print->conditionPrint

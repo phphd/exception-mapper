@@ -10,6 +10,8 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Qualified\Value\Tests\Stub\SomeValueException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\Tests\Stub\MessageContainingException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\Tests\Stub\ObjectPropertyMatchedException;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Violation\Violation;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Transcriber\Translate;
 use PhPhD\ExceptionMapper\Object\Try_;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\Exception\AnException;
 use PhPhD\ExceptionMapper\Tests\Unit\Stub\Exception\StaticPropertyMatchedException;
@@ -27,13 +29,13 @@ use const PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified
 #[Try_]
 final class HandleableMessageStub
 {
-    #[Catch_(AnException::class, message: 'oops')]
+    #[Catch_(AnException::class, format: new Violation(message: new Translate('oops')))]
     private int $property;
 
-    #[Catch_(ObjectPropertyMatchedException::class, message: 'oops')]
+    #[Catch_(ObjectPropertyMatchedException::class, format: new Violation(message: new Translate('oops')))]
     private object $objectProperty;
 
-    #[Catch_(StaticPropertyMatchedException::class, message: 'oops')]
+    #[Catch_(StaticPropertyMatchedException::class, format: new Violation(message: new Translate('oops')))]
     private static string $staticProperty = 'foo';
 
     private stdClass|NestedHandleableMessage $nestedObject;
@@ -42,17 +44,17 @@ final class HandleableMessageStub
 
     private ArrayObject $nestedIterableItems; // @phpstan-ignore missingType.generics
 
-    #[Catch_(LogicException::class, message: 'oops')]
+    #[Catch_(LogicException::class, format: new Violation(message: new Translate('oops')))]
     private string $messageText;
 
-    #[Catch_(SomeValueException::class, match: exception_value, message: 'oops')]
+    #[Catch_(SomeValueException::class, match: exception_value, format: new Violation(message: new Translate('oops')))]
     #[Catch_(ValidationFailedException::class, match: validated_value, format: embedded_violations)]
     private string $matchedProperty = 'matched!';
 
     #[Catch_(MessageContainingException::class)]
     private int $fallBackToExceptionMessage;
 
-    #[Catch_(MessageContainingException::class, message: '')]
+    #[Catch_(MessageContainingException::class, format: new Violation(message: new Translate('')))]
     private string $emptyTranslationMessage;
 
     private function __construct()

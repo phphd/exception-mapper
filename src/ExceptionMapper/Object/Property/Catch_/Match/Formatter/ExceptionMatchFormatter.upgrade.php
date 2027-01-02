@@ -9,6 +9,6 @@ use Rector\Renaming\Rector\Name\RenameClassRector;
 
 return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->ruleWithConfiguration(RenameClassRector::class, [
-        'PhPhD\ExceptionalValidation\Formatter\ExceptionViolationFormatter' => ExceptionMatchFormatter::class,
+        'PhPhD\ExceptionalValidation\Formatter\ExceptionViolationFormatter' => ExceptionMatchTargetFormatter::class,
     ]);
 };

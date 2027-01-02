@@ -6,7 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Property;
 
 use Attribute;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\MatchCondition;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use Throwable;
 
 use function is_array;
@@ -17,6 +17,7 @@ use function is_callable;
  *
  * @template T1 of Throwable
  * @template T2 of Throwable (redundant, but can't be omitted due to {@see https://github.com/phpstan/phpstan/issues/13875})
+ * @template TResult = mixed
  */
 #[Attribute(flags: Attribute::TARGET_PROPERTY | Attribute::IS_REPEATABLE)]
 final class Catch_
@@ -30,9 +31,8 @@ final class Catch_
         private readonly ?string $match = null,
         /** @var ?array{object|class-string,string} */
         private readonly ?array $if = null,
-        /** @var ?class-string<ExceptionMatchFormatter<contravariant T2,mixed>> The formatter class contravariant to exception */
-        private readonly ?string $format = null,
-        private readonly ?string $message = null,
+        /** @var null|ExceptionMatchFormatter<contravariant T2,TResult>|class-string<ExceptionMatchFormatter<contravariant T2,TResult>> The formatter (class) contravariant to exception */
+        private readonly ExceptionMatchFormatter|string|null $format = null,
     ) {
     }
 
@@ -80,20 +80,15 @@ final class Catch_
         return $this->if;
     }
 
-    /** @return ?class-string<ExceptionMatchFormatter<T2,mixed>> */
-    public function getFormat(): ?string
+    /** @return null|ExceptionMatchFormatter<T2,TResult>|class-string<ExceptionMatchFormatter<T2,TResult>> */
+    public function getFormat(): ExceptionMatchFormatter|string|null
     {
         /**
          * Formatter<contravariant T> is Formatter<T>:
          * Formatter<Throwable> is Formatter<RuntimeException>
          *
-         * @phpstan-var ?class-string<ExceptionMatchFormatter<T2,mixed>>
+         * @phpstan-var null|ExceptionMatchFormatter<T2,TResult>|class-string<ExceptionMatchFormatter<T2,TResult>>
          */
         return $this->format;
-    }
-
-    public function getMessage(): ?string
-    {
-        return $this->message;
     }
 }

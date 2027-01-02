@@ -8,7 +8,7 @@ use PhPhD\ExceptionMapper\Blueprint\ExceptionMatcherBlueprint;
 use PhPhD\ExceptionMapper\ExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\CatchExceptionMatcherNode;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Condition\Blueprint\MatchConditionBlueprint;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchTargetFormatter;
 use PhPhD\ExceptionMapper\Object\Property\PropertyExceptionMatcherNode;
 use Throwable;
 
@@ -16,32 +16,31 @@ use Throwable;
  * @internal
  *
  * @template TException of Throwable
+ * @template TResult = mixed
  *
- * @implements ExceptionMatcherBlueprint<PropertyExceptionMatcherNode,CatchExceptionMatcherNode<TException>>
+ * @implements ExceptionMatcherBlueprint<PropertyExceptionMatcherNode,CatchExceptionMatcherNode<TException,TResult>>
  */
 final class CatchExceptionMatcherBlueprint implements ExceptionMatcherBlueprint
 {
     public function __construct(
         /** @var MatchConditionBlueprint<TException> */
         public readonly MatchConditionBlueprint $conditionPrint,
-        /** @var ?class-string<ExceptionMatchFormatter<TException,mixed>> */
-        public readonly ?string $formatterId,
-        public readonly ?string $messageTemplate,
+        /** @var ?ExceptionMatchTargetFormatter<TException,TResult> */
+        public readonly ?ExceptionMatchTargetFormatter $formatter,
     ) {
     }
 
     /**
      * @param PropertyExceptionMatcherNode $embracingNode
      *
-     * @return CatchExceptionMatcherNode<TException>
+     * @return CatchExceptionMatcherNode<TException,TResult>
      */
     public function instantiateFor(ExceptionMatcherNode $embracingNode): CatchExceptionMatcherNode
     {
         return new CatchExceptionMatcherNode(
             $embracingNode,
             $this->conditionPrint->instantiateFor($embracingNode),
-            $this->formatterId,
-            $this->messageTemplate,
+            $this->formatter,
         );
     }
 }

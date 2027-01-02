@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property;
 
+use PhPhD\ExceptionMapper\Object\Property\upgrade\CatchMessageToTranslateRector;
 use PhPhD\ExceptionMapper\Object\Property\upgrade\RenameCatchArgumentRector;
 use Rector\Config\RectorConfig;
 use Rector\Renaming\Rector\Name\RenameClassRector;
@@ -17,4 +18,5 @@ return static function (RectorConfig $rectorConfig): void {
         'condition' => 'match',
         'formatter' => 'format',
     ]);
+    $rectorConfig->rule(CatchMessageToTranslateRector::class);
 };
