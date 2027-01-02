@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\Embedded;
 
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchTargetFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Adapter\ExceptionMatchTargetFormatterAdapter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormat;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Symfony\Validator\ConstraintViolationFormatServices;
@@ -22,6 +24,8 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     $services
         ->set($id = ViolationsEmbeddedExceptionFormatter::class, $id)
         ->tag(ExceptionMatchFormatter::class, ['id' => $id])
+        ->tag(ExceptionMatchFormatter::class.'<'.ViolationsEmbeddedException::class.','.ConstraintViolationListInterface::class.'>', ['id' => $id])
+        ->tag(ExceptionMatchFormatter::class.'<'.ValidationFailedException::class.','.ConstraintViolationListInterface::class.'>', ['id' => $id])
     ;
     $services->alias(
         ExceptionMatchFormatter::class.'<'.ViolationsEmbeddedException::class.','.ConstraintViolationListInterface::class.'>',
@@ -34,26 +38,23 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
 
     // $services
     //     ->set(
-    //         $evaluatingServiceId
-    //             = ExceptionMatchFormatter::class.'<'.ViolationsEmbeddedException::class.','.ConstraintViolationListInterface::class.'>'
-    //             .'&'.ExceptionMatchFormatter::class.'<'.ValidationFailedException::class.','.ConstraintViolationListInterface::class.'>',
-    //         EvaluatingExceptionMatchFormatter::class,
+    //         $targetFormatterServiceId
+    //             = ExceptionMatchTargetFormatter::class.'<'.ViolationsEmbeddedException::class.','.ConstraintViolationListInterface::class.'>'
+    //             .'&'.ExceptionMatchTargetFormatter::class.'<'.ValidationFailedException::class.','.ConstraintViolationListInterface::class.'>',
+    //         ExceptionMatchTargetFormatterAdapter::class,
     //     )->args([
     //         service($id),
     //         tagged_locator(ExceptionMatchFormatServices::class, 'format'),
     //     ])
-    //     ->tag(ExceptionMatchFormatter::class, ['id' => $id])
-    //     ->tag(ExceptionMatchFormatter::class.'<'.ViolationsEmbeddedException::class.','.ConstraintViolationListInterface::class.'>', ['id' => $id])
-    //     ->tag(ExceptionMatchFormatter::class.'<'.ValidationFailedException::class.','.ConstraintViolationListInterface::class.'>', ['id' => $id])
     // ;
     //
     // $services->alias(
-    //     ExceptionMatchFormatter::class.'<'.ViolationsEmbeddedException::class.','.ConstraintViolationListInterface::class.'>',
-    //     $evaluatingServiceId,
+    //     ExceptionMatchTargetFormatter::class.'<'.ViolationsEmbeddedException::class.','.ConstraintViolationListInterface::class.'>',
+    //     $targetFormatterServiceId,
     // );
     // $services->alias(
-    //     ExceptionMatchFormatter::class.'<'.ValidationFailedException::class.','.ConstraintViolationListInterface::class.'>',
-    //     $evaluatingServiceId,
+    //     ExceptionMatchTargetFormatter::class.'<'.ValidationFailedException::class.','.ConstraintViolationListInterface::class.'>',
+    //     $targetFormatterServiceId,
     // );
 
     $services

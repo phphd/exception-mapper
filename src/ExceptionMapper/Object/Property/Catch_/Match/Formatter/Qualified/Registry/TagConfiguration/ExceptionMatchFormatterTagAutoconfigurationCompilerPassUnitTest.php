@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\TagConfiguration;
 
 use LogicException;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchTargetFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -34,13 +34,13 @@ final class ExceptionMatchFormatterTagAutoconfigurationCompilerPassUnitTest exte
         $formatterDefinition = $this->formatterDefinition();
 
         $container = new ContainerBuilder();
-        $container->setDefinition(ExceptionMatchTargetFormatter::class.'<'.Throwable::class.',string>', $formatterDefinition);
+        $container->setDefinition(ExceptionMatchFormatter::class.'<'.Throwable::class.',string>', $formatterDefinition);
 
         $this->autoconfigurationPass->process($container);
 
         self::assertSame([
-            ExceptionMatchTargetFormatter::class => [[]],
-            ExceptionMatchTargetFormatter::class.'<'.Throwable::class.',string>' => [[]],
+            ExceptionMatchFormatter::class => [[]],
+            ExceptionMatchFormatter::class.'<'.Throwable::class.',string>' => [[]],
         ], $formatterDefinition->getTags());
     }
 
@@ -51,13 +51,13 @@ final class ExceptionMatchFormatterTagAutoconfigurationCompilerPassUnitTest exte
         $container = new ContainerBuilder();
         $container->setDefinition('formatter', $formatterDefinition);
         $container->setAlias('formatter_alias', 'formatter');
-        $container->setAlias(ExceptionMatchTargetFormatter::class.'<'.Throwable::class.',string>', 'formatter_alias');
+        $container->setAlias(ExceptionMatchFormatter::class.'<'.Throwable::class.',string>', 'formatter_alias');
 
         $this->autoconfigurationPass->process($container);
 
         self::assertSame([
-            ExceptionMatchTargetFormatter::class => [[]],
-            ExceptionMatchTargetFormatter::class.'<'.Throwable::class.',string>' => [[]],
+            ExceptionMatchFormatter::class => [[]],
+            ExceptionMatchFormatter::class.'<'.Throwable::class.',string>' => [[]],
         ], $formatterDefinition->getTags());
     }
 
@@ -68,15 +68,15 @@ final class ExceptionMatchFormatterTagAutoconfigurationCompilerPassUnitTest exte
         ]);
 
         $container = new ContainerBuilder();
-        $container->setDefinition(ExceptionMatchTargetFormatter::class.'<'.Throwable::class.',string>', $formatterDefinition);
+        $container->setDefinition(ExceptionMatchFormatter::class.'<'.Throwable::class.',string>', $formatterDefinition);
 
         $this->autoconfigurationPass->process($container);
 
         self::assertSame([
-            ExceptionMatchTargetFormatter::class => [[
+            ExceptionMatchFormatter::class => [[
                 'id' => 'custom',
             ]],
-            ExceptionMatchTargetFormatter::class.'<'.Throwable::class.',string>' => [[
+            ExceptionMatchFormatter::class.'<'.Throwable::class.',string>' => [[
                 'id' => 'custom',
             ]],
         ], $formatterDefinition->getTags());
@@ -87,20 +87,20 @@ final class ExceptionMatchFormatterTagAutoconfigurationCompilerPassUnitTest exte
         $formatterDefinition = $this->formatterDefinition([
             'id' => 'custom',
         ]);
-        $formatterDefinition->addTag(ExceptionMatchTargetFormatter::class.'<'.Throwable::class.',string>', [
+        $formatterDefinition->addTag(ExceptionMatchFormatter::class.'<'.Throwable::class.',string>', [
             'priority' => 10,
         ]);
 
         $container = new ContainerBuilder();
-        $container->setDefinition(ExceptionMatchTargetFormatter::class.'<'.Throwable::class.',string>', $formatterDefinition);
+        $container->setDefinition(ExceptionMatchFormatter::class.'<'.Throwable::class.',string>', $formatterDefinition);
 
         $this->autoconfigurationPass->process($container);
 
         self::assertSame([
-            ExceptionMatchTargetFormatter::class => [[
+            ExceptionMatchFormatter::class => [[
                 'id' => 'custom',
             ]],
-            ExceptionMatchTargetFormatter::class.'<'.Throwable::class.',string>' => [[
+            ExceptionMatchFormatter::class.'<'.Throwable::class.',string>' => [[
                 'priority' => 10,
             ]],
         ], $formatterDefinition->getTags());
@@ -111,12 +111,12 @@ final class ExceptionMatchFormatterTagAutoconfigurationCompilerPassUnitTest exte
         $formatterDefinition = $this->formatterDefinition(isAutoconfigured: false);
 
         $container = new ContainerBuilder();
-        $container->setDefinition(ExceptionMatchTargetFormatter::class.'<'.Throwable::class.',string>', $formatterDefinition);
+        $container->setDefinition(ExceptionMatchFormatter::class.'<'.Throwable::class.',string>', $formatterDefinition);
 
         $this->autoconfigurationPass->process($container);
 
         self::assertSame([
-            ExceptionMatchTargetFormatter::class => [[]],
+            ExceptionMatchFormatter::class => [[]],
         ], $formatterDefinition->getTags());
     }
 
@@ -125,12 +125,12 @@ final class ExceptionMatchFormatterTagAutoconfigurationCompilerPassUnitTest exte
         $formatterDefinition = $this->formatterDefinition();
 
         $container = new ContainerBuilder();
-        $container->setDefinition(ExceptionMatchTargetFormatter::class, $formatterDefinition);
+        $container->setDefinition(ExceptionMatchFormatter::class, $formatterDefinition);
 
         $this->autoconfigurationPass->process($container);
 
         self::assertSame([
-            ExceptionMatchTargetFormatter::class => [[]],
+            ExceptionMatchFormatter::class => [[]],
         ], $formatterDefinition->getTags());
     }
 
@@ -139,12 +139,12 @@ final class ExceptionMatchFormatterTagAutoconfigurationCompilerPassUnitTest exte
         $formatterDefinition = $this->formatterDefinition();
 
         $container = new ContainerBuilder();
-        $container->setDefinition(ExceptionMatchTargetFormatter::class.'Factory', $formatterDefinition);
+        $container->setDefinition(ExceptionMatchFormatter::class.'Factory', $formatterDefinition);
 
         $this->autoconfigurationPass->process($container);
 
         self::assertSame([
-            ExceptionMatchTargetFormatter::class => [[]],
+            ExceptionMatchFormatter::class => [[]],
         ], $formatterDefinition->getTags());
     }
 
@@ -155,7 +155,7 @@ final class ExceptionMatchFormatterTagAutoconfigurationCompilerPassUnitTest exte
         $container->setDefinition($malformedGenericFormatterId, $this->formatterDefinition());
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Generic type "'.$malformedGenericFormatterId.'" must match "'.ExceptionMatchTargetFormatter::class.'<TException,TResult>" format.');
+        $this->expectExceptionMessage('Generic type "'.$malformedGenericFormatterId.'" must match "'.ExceptionMatchFormatter::class.'<TException,TResult>" format.');
 
         $this->autoconfigurationPass->process($container);
     }
@@ -163,26 +163,26 @@ final class ExceptionMatchFormatterTagAutoconfigurationCompilerPassUnitTest exte
     /** @return iterable<string,array{string}> */
     public static function malformedGenericFormatterServiceClassNamesIds(): iterable
     {
-        yield 'one argument' => [ExceptionMatchTargetFormatter::class.'<string>'];
+        yield 'one argument' => [ExceptionMatchFormatter::class.'<string>'];
 
-        yield 'three arguments' => [ExceptionMatchTargetFormatter::class.'<'.Throwable::class.',string,string>'];
+        yield 'three arguments' => [ExceptionMatchFormatter::class.'<'.Throwable::class.',string,string>'];
 
-        yield 'empty argument' => [ExceptionMatchTargetFormatter::class.'<'.Throwable::class.',>'];
+        yield 'empty argument' => [ExceptionMatchFormatter::class.'<'.Throwable::class.',>'];
 
-        yield 'nested argument' => [ExceptionMatchTargetFormatter::class.'<'.Throwable::class.',list<string>>'];
+        yield 'nested argument' => [ExceptionMatchFormatter::class.'<'.Throwable::class.',list<string>>'];
 
-        yield 'whitespace' => [ExceptionMatchTargetFormatter::class.'<'.Throwable::class.', string>'];
+        yield 'whitespace' => [ExceptionMatchFormatter::class.'<'.Throwable::class.', string>'];
 
-        yield 'unclosed' => [ExceptionMatchTargetFormatter::class.'<'.Throwable::class.',string'];
+        yield 'unclosed' => [ExceptionMatchFormatter::class.'<'.Throwable::class.',string'];
     }
 
     /** @param array<string,string> $tagAttributes */
     private function formatterDefinition(array $tagAttributes = [], bool $isAutoconfigured = true): Definition
     {
-        $definition = new Definition(ExceptionMatchTargetFormatter::class);
+        $definition = new Definition(ExceptionMatchFormatter::class);
         $definition
             ->setAutoconfigured(autoconfigured: $isAutoconfigured)
-            ->addTag(ExceptionMatchTargetFormatter::class, $tagAttributes)
+            ->addTag(ExceptionMatchFormatter::class, $tagAttributes)
         ;
 
         return $definition;

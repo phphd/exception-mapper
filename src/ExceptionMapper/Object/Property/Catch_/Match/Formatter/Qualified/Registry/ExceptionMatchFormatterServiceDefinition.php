@@ -6,10 +6,14 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified
 
 use LogicException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchTargetFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Adapter\ExceptionMatchTargetFormatterAdapter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatServices;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\DependencyInjection\Reference;
 use Webmozart\Assert\Assert;
 
 use function array_filter;
@@ -18,8 +22,10 @@ use function array_map;
 use function array_values;
 use function class_exists;
 use function explode;
+use function implode;
 use function sprintf;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_locator;
 
 class_exists(ContainerConfigurator::class);
 
@@ -40,7 +46,7 @@ final class ExceptionMatchFormatterServiceDefinition
 
     public static function iteratorTag(): TaggedIteratorArgument
     {
-        return tagged_iterator(ExceptionMatchTargetFormatter::class, 'id');
+        return tagged_iterator(ExceptionMatchFormatter::class, 'id');
     }
 
     public function autoconfigureGenericClassTags(): void
@@ -66,9 +72,7 @@ final class ExceptionMatchFormatterServiceDefinition
 
     public function registerGenericClassNameIntersectionServiceDefinition(ContainerBuilder $container): void
     {
-        if ([] === $this->tagGenericClassNames()) {
-            throw new LogicException(sprintf('Formatter service "%s" does not specify generic arguments. Define them in #[AsAlias(ExceptionMatchFormatter::class.\'<TException,TResult>\')], specifying your TException and TResult.', $this->serviceId));
-        }
+        $this->assertGenericArgumentsSpecified($this->tagGenericClassNames());
 
         $container->setDefinition($this->serviceId.'.formatterClassNameIntersection', $this->genericClassNameIntersectionDefinition());
     }
@@ -98,6 +102,47 @@ final class ExceptionMatchFormatterServiceDefinition
                 $className->getResultType(),
             ],
         );
+    }
+
+    /** @param list<ExceptionMatchFormatterGenericClassName> $genericClassNames */
+    private function assertGenericArgumentsSpecified(array $genericClassNames): void
+    {
+        if ([] === $genericClassNames) {
+            throw new LogicException(sprintf('Formatter service "%s" does not specify generic arguments. Define them in #[AsAlias(ExceptionMatchFormatter::class.\'<TException,TResult>\')], specifying your TException and TResult.', $this->serviceId));
+        }
+    }
+
+    public function registerTargetFormatterServiceDefinition(ContainerBuilder $container): void
+    {
+        $genericClassNames = $this->tagGenericClassNames();
+
+        $this->assertGenericArgumentsSpecified($genericClassNames);
+
+        $targetFormatterClassNames = array_map(
+            static fn(ExceptionMatchFormatterGenericClassName $className): string => $className->getTargetFormatterClassName(),
+            $genericClassNames,
+        );
+
+        $container->setDefinition(
+            $targetFormatterServiceId = implode('&', $targetFormatterClassNames),
+            $this->targetFormatterDefinition(),
+        );
+
+        foreach ($targetFormatterClassNames as $targetFormatterClassName) {
+            if ($targetFormatterServiceId !== $targetFormatterClassName) {
+                $container->setAlias($targetFormatterClassName, $targetFormatterServiceId);
+            }
+        }
+    }
+
+    private function targetFormatterDefinition(): Definition
+    {
+        return (new Definition(ExceptionMatchTargetFormatterAdapter::class, [
+            new Reference($this->serviceId),
+            tagged_locator(ExceptionMatchFormatServices::class, 'format'),
+        ]))
+            ->addTag(ExceptionMatchTargetFormatter::class, ['id' => $this->formatterReferenceId])
+            ;
     }
 
     /** @return list<ExceptionMatchFormatterGenericClassName> */

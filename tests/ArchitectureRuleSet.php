@@ -40,8 +40,6 @@ use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Exceptio
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Registry\ExceptionMatchFormatGenericClassName;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Registry\ExceptionMatchFormatServiceDefinition;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\Registry\ExceptionMatchFormatServicesServiceDefinition;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatFormatterGenericClassName;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatFormatterServiceDefinition;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterGenericClassName;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterGenericClassNameIntersection;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterServiceDefinition;
@@ -240,7 +238,6 @@ final class ArchitectureRuleSet
                     Selector::classname(ExceptionMatchFormat::class),
                     Selector::classname(ExceptionMatchFormatGenericClassName::class),
                     Selector::classname(ExceptionMatchFormatter::class),
-                    Selector::classname(ExceptionMatchFormatFormatterGenericClassName::class),
                     Selector::classname(ExceptionMatchFormatServices::class),
                     Selector::classname(ExceptionMatchTargetFormatterAdapter::class),
                     Selector::classname(ExceptionMatchFormatter::class),
@@ -393,7 +390,6 @@ final class ArchitectureRuleSet
             Selector::implements(ConstantsAutoloadingClassDiscovery::class),
             Selector::classname(ExceptionMatchFormatServiceDefinition::class),
             Selector::classname(ExceptionMatchFormatServicesServiceDefinition::class),
-            Selector::classname(ExceptionMatchFormatFormatterServiceDefinition::class),
             Selector::classname(ExceptionMatchFormatterServiceDefinition::class),
             Selector::classname(ServiceAliasIds::class),
         );

@@ -22,7 +22,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
     $services
         ->set(ExceptionMatchFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>', $id = Violation::class)
         ->tag(ExceptionMatchFormatter::class, ['id' => $id])
-        ->tag(ExceptionMatchFormatter::class.'<'.Throwable::class.','.ConstraintViolationFormat::class.'>', ['id' => $id])
+        ->tag(ExceptionMatchFormatter::class.'<'.Throwable::class.','.ConstraintViolationInterface::class.'>', ['id' => $id])
     ;
 
     $services

@@ -6,6 +6,7 @@ namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified
 
 use LogicException;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\ExceptionMatchTargetFormatter;
+use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Format\ExceptionMatchFormatter;
 use Throwable;
 use Webmozart\Assert\Assert;
 
@@ -18,7 +19,7 @@ use function str_starts_with;
 /** @internal */
 final class ExceptionMatchFormatterGenericClassName
 {
-    private const GENERIC_CLASS_NAME_FORMAT = ExceptionMatchTargetFormatter::class.'<TException,TResult>';
+    private const GENERIC_CLASS_NAME_FORMAT = ExceptionMatchFormatter::class.'<TException,TResult>';
 
     /** @see ExceptionMatchFormatterServiceDefinition::genericClassNameDefinition() */
     public function __construct(
@@ -39,12 +40,12 @@ final class ExceptionMatchFormatterGenericClassName
 
     public static function getBaseClassName(): string
     {
-        return ExceptionMatchTargetFormatter::class;
+        return ExceptionMatchFormatter::class;
     }
 
     public static function isGeneric(string $name): bool
     {
-        return str_starts_with($name, ExceptionMatchTargetFormatter::class.'<');
+        return str_starts_with($name, ExceptionMatchFormatter::class.'<');
     }
 
     /** @return class-string<Throwable> */
@@ -66,6 +67,11 @@ final class ExceptionMatchFormatterGenericClassName
 
     public function getFullTypesQualifiedClassName(): string
     {
+        return ExceptionMatchFormatter::class.'<'.$this->exceptionType.','.$this->resultType.'>';
+    }
+
+    public function getTargetFormatterClassName(): string
+    {
         return ExceptionMatchTargetFormatter::class.'<'.$this->exceptionType.','.$this->resultType.'>';
     }
 
@@ -73,7 +79,7 @@ final class ExceptionMatchFormatterGenericClassName
     private static function parseArguments(string $className): array
     {
         $typeNamePattern = '[\w\\\\]+';
-        $genericClassNamePattern = '/^'.preg_quote(ExceptionMatchTargetFormatter::class, '/').'<(?<TException>'.$typeNamePattern.'),(?<TResult>'.$typeNamePattern.')>$/';
+        $genericClassNamePattern = '/^'.preg_quote(ExceptionMatchFormatter::class, '/').'<(?<TException>'.$typeNamePattern.'),(?<TResult>'.$typeNamePattern.')>$/';
 
         if (1 !== preg_match($genericClassNamePattern, $className, $typeArguments)) {
             throw new LogicException(sprintf('Generic type "%s" must match "%s" format.', $className, self::GENERIC_CLASS_NAME_FORMAT));

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\TagMaterialization;
 
 use Generator;
-use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterGenericClassNameIntersection;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\ExceptionMatchFormatterServiceDefinition;
 use PhPhD\ExceptionMapper\Object\Property\Catch_\Match\Formatter\Qualified\Registry\TagConfiguration\ExceptionMatchFormatterTagAutoconfigurationCompilerPass;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -20,13 +19,15 @@ final class ExceptionMatchFormatterGenericClassNameRegistrationCompilerPass impl
 
     /**
      * After {@see ExceptionMatchFormatterTagAutoconfigurationCompilerPass} and every before-optimization pass (default for passes).
-     * Before {@see ServiceLocatorTagPass} (0): it collects the {@see ExceptionMatchFormatterGenericClassNameIntersection} services tagged here.
+     * Before {@see ServiceLocatorTagPass} (0): it collects the services tagged here.
      */
     public const PRIORITY = 100;
 
     public function process(ContainerBuilder $container): void
     {
         foreach ($this->getFormatterServiceDefinitions($container) as $formatter) {
+            $formatter->registerTargetFormatterServiceDefinition($container);
+
             $formatter->registerGenericClassNameIntersectionServiceDefinition($container);
         }
     }
